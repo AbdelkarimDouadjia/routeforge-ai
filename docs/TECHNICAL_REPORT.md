@@ -76,7 +76,7 @@ Exploration focuses 80% of $\epsilon_{\text{explore}}$ on statistically non-domi
 
 ## 5. Phase 2 (`v0.2`): Adversarial Correctness, Anytime-Valid Meta-Routing, External Validation & Real Local LLM Execution
 
-All Phase 2 work was developed on branch `v0.2-phase2` while preserving `main @ b6e34ff` and all historical v0.1 artifacts untouched in `results/v0.1/`. Confirmatory outputs are sealed in `results/phase2_results.json` (`run_id=p2_confirmatory_v020`) and verified by `scripts/verify_phase2.py` (`results/phase2_audit_report.json`: **22/22 checks passed, `audit_passed: true`**).
+All Phase 2 work was developed on branch `v0.2-phase2` while preserving `main @ b6e34ff` and all historical v0.1 artifacts untouched in `results/v0.1/`. Confirmatory outputs are sealed in `results/phase2_results.json` (`run_id=p2_confirmatory_v020`) and verified by `scripts/verify_phase2.py` (`results/phase2_audit_report.json`: **23/23 checks passed, `audit_passed: true`**).
 
 ### 5.1 Critical Correctness & Statistical Safety Upgrades (`P2_01`, `P2_05`, `P2_06`)
 1. **Immutable Event-Bound Attribution (Eliminating v0.1 `ForgeGuard` Bugs)**:
@@ -89,7 +89,7 @@ All Phase 2 work was developed on branch `v0.2-phase2` while preserving `main @ 
    - Replaced single-point `|y - q_hat| > 0.78` thresholding (which caught `0.0` binary label flips in v0.1) with exact per-arm + global Page-CUSUM over Bernoulli log-likelihood ratios $\ell_t = (1-2y_t)\log\frac{p_t}{1-p_t}$.
    - Under sustained 500-step binary `{0,1}` label-flip poisoning (`steps 1200–1700`), `RouteForge-Meta` quarantines **`132.7`** poisoned observations and `RouteForge-SGA v0.2` quarantines **`49.7`** (up from **`0.0`** in v0.1), both with **`0.0` false quarantines** on clean (`0%`) and `15%`-noisy streams.
 4. **Eliminating Catastrophic Forgetting (`gamma_ctx = 1.0` Cumulative Bayesian Ridge)**:
-   - Replacing exponential contextual discounting (`0.998`, which erased 99.985% of warm-start weights over 4,400 OOD steps) with cumulative decoupled Bayesian ridge (`RouteForge-SGA v0.2`) eliminated frozen-test forgetting: post-stream `frozen_test` accuracy jumped from `65.4%` (v0.1) to **`70.3%`** (`xRouteBench (1.0,0.0)`) and **`67.9%` / `0.5198` utility** (`xRouteBench (0.8,0.2)`, beating warm-start `0.5144`!), and **`75.0%`** on `RouterBench (0.8,0.2)`.
+   - Replacing exponential contextual discounting (`0.998`, which erased 99.985% of warm-start weights over 4,400 OOD steps) with cumulative decoupled Bayesian ridge (`RouteForge-SGA v0.2`) eliminated frozen-test forgetting: on seed-42 post-stream `frozen_test` evaluation (`N=3,432` xRB / `N=3,500` RB), accuracy jumped from `65.4%` (v0.1) to **`70.3%` (`blocks`) / `69.3%` (`interleaved`)** on `xRouteBench (1.0,0.0)`, **`67.9%` / `0.5198` (`blocks`) & `67.5%` / `0.5140` (`interleaved`)** on `xRouteBench (0.8,0.2)` (beating warm-start `0.5144` on blocks!), and **`75.0%` (`blocks`) / `74.7%` (`interleaved`)** on `RouterBench (0.8,0.2)`.
 
 ### 5.2 Safe-by-Default Meta-Routing (`RouteForge-Meta v0.2`) & Cross-Benchmark SOTA Comparison (`P2_02`, `P2_03`, `P2_04`)
 We evaluate 12 policies — including 6 matched-resource late-2026 competitors (`PriceAwareFixed`, `ZeroRouter`, `OrcaRouter`, `BaRP`, `WISERouter`, `ConservativeLinUCB`) — across **8 `(benchmark × objective × stream_mode)` 5-seed regimes** spanning **`ulab-ai/xRouteBench`** (18 open-weight LLMs) and the independent external benchmark **`withmartian/routerbench`** (36,497 complete prompts × 11 proprietary & open LLMs × 86 tasks, SHA256-verified, 0 cross-split text overlap).
@@ -100,6 +100,7 @@ We evaluate 12 policies — including 6 matched-resource late-2026 competitors (
 | `honest_best_fixed` | `0.3407` | `0.3407` | `0.4831` | `0.4831` | `0.4643` | `0.4643` | `0.7591` | `0.7591` | `0.0000` |
 | `price_aware_fixed` | `0.3460` (`+0.0054`) | `0.3460` (`+0.0054`) | `0.4831` (`0.0000`) | `0.4831` (`0.0000`) | `0.4556` (`-0.0087`) | `0.4556` (`-0.0087`) | `0.7591` (`0.0000`) | `0.7591` (`0.0000`) | `-0.0087` |
 | `zero_router_pareto` | `0.3414` (`+0.0007`) | `0.3410` (`+0.0004`) | `0.4848` (`+0.0017`) | `0.4820` (`-0.0011`) | `0.4620` (`-0.0023`) | `0.4619` (`-0.0024`) | `0.7324` (`-0.0267`) | `0.7335` (`-0.0256`) | `-0.0267` |
+| `frozen_sga_offline` | `0.3120` (`-0.0287`) | `0.3120` (`-0.0287`) | `0.5007` (`+0.0176`) | `0.5007` (`+0.0176`) | `0.5016` (`+0.0373`) | `0.5016` (`+0.0373`) | `0.7591` (`0.0000`) | `0.7591` (`0.0000`) | `-0.0287` |
 | `discounted_tracker` | `0.3108` (`-0.0299`) | `0.2838` (`-0.0568`) | `0.4702` (`-0.0129`) | `0.4430` (`-0.0400`) | `0.5141` (`+0.0498`) | `0.4839` (`+0.0196`) | `0.7462` (`-0.0129`) | `0.7529` (`-0.0062`) | `-0.0568` |
 | `discounted_linucb` | `0.3007` (`-0.0399`) | `0.2991` (`-0.0416`) | `0.4791` (`-0.0040`) | `0.4805` (`-0.0026`) | `0.4936` (`+0.0293`) | `0.4806` (`+0.0163`) | `0.6796` (`-0.0795`) | `0.6571` (`-0.1020`) | `-0.1020` |
 | `wiserouter_online` | `0.3068` (`-0.0339`) | `0.3241` (`-0.0166`) | `0.4534` (`-0.0297`) | `0.4678` (`-0.0153`) | `0.4894` (`+0.0251`) | `0.4984` (`+0.0340`) | `0.7436` (`-0.0156`) | `0.7425` (`-0.0166`) | `-0.0339` |
@@ -132,7 +133,7 @@ We explicitly benchmark our Phase 2 reassessment against the independent v0.1 ex
 | Criterion | Max | v0.1 Ext. Review | v0.2 Assessment | Evidence & Remaining Gaps |
 |---|---:|---:|---:|---|
 | Originality & research direction | 15 | 12.0 | **13.5** | Safe-by-default minimax meta-routing (`RouteForge-Meta`) + anytime-valid time-paired CS validated across 2 distinct benchmarks; not yet peer-reviewed |
-| Scientific & experimental rigor | 20 | 13.0 | **17.5** | Fixed attribution/selection bias, 22/22 verified checks, 2 benchmarks, 6 late-2026 SOTA baselines, true 2D Pareto HV, corrected economics; online streams remain cached-execution replay (not live commercial traffic) |
+| Scientific & experimental rigor | 20 | 13.0 | **17.5** | Fixed attribution/selection bias, 23/23 verified checks, 2 benchmarks, 6 late-2026 SOTA baselines, true 2D Pareto HV, corrected economics; online streams remain cached-execution replay (not live commercial traffic) |
 | Machine learning performance | 15 | 11.0 | **13.0** | Best minimax worst-case regret (`-0.0007`) across 8 cells, #1 2D Pareto HV on both corpora, zero forgetting; `OrcaRouter`/`ConservativeLinUCB` still edge on 3 high-headroom cells without safety canary |
 | Software engineering | 15 | 12.0 | **14.0** | Green remote CI (30/30 tests incl. concurrency, SQLite restarts, both dataset manifests), clean modular policies & providers |
 | Production readiness & security | 10 | 5.0 | **8.0** | WAL SQLite persistence, atomic per-tenant budgets (HTTP 402), real local multi-LLM execution & outage fallback, Bernoulli-CUSUM; single-node SQLite (multi-replica Postgres/Redis + KMS still future work) |

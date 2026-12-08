@@ -15,7 +15,7 @@
 - **Six Matched-Resource Late-2026 SOTA Competitors**: `PriceAwareFixedPolicy`, `ZeroRouterPolicy`, `OrcaRouterAdaptivePolicy`, `BaRPLinearPolicy`, `WISERouterOnlinePolicy` (K-means + ALP `linprog`), and `ConservativeLinUCBPolicy`.
 - **Durable WAL SQLite Persistence & Real Multi-LLM Execution**: `SQLiteStateStore` (restart-safe decisions, idempotency, checkpoints, atomic HTTP 402 tenant budgets), `OllamaBackend` / `OpenAICompatibleBackend` / `RoutedInferenceExecutor` with live outage fallback, and `scripts/run_live_local_demo.py` (`results/live_local_inference_demo.json`, 2 real local GGUF models, 9/10 verified quality + live outage recovery).
 - **Verified Upstream Patches (`docs/contribution/`)**: `vllm_sr_decision_model_eval_harness.patch` (passes `go test` on `00e263c54d` in `0.030s`) and `llmrouter_issue210_tie_fix.patch` (passes `pytest` on `f026119a18` across 50,544 rows).
-- **Phase 2 Confirmatory Suite (`P2_01`–`P2_11`)**: `src/routeforge/experiments/run_phase2.py` + `scripts/verify_phase2.py` (`22/22` checks passed, `results/v0.1/` strictly preserved).
+- **Phase 2 Confirmatory Suite (`P2_01`–`P2_11`)**: `src/routeforge/experiments/run_phase2.py` + `scripts/verify_phase2.py` (`23/23` checks passed, `results/v0.1/` strictly preserved).
 
 ## [0.1.0] - 2026-12-08
 ### Added

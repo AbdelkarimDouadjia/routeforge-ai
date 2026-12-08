@@ -18,7 +18,7 @@
       "id": "C02",
       "claim": "Offline tie-free hierarchical RouteForge-SGA achieves #1 2D Pareto hypervolume across both ulab-ai/xRouteBench (0.6693 vs 0.6516 LightGBM / 0.6366 fixed envelope) and independent external withmartian/routerbench (0.7021 vs 0.6519 LightGBM / 0.6291 fixed envelope).",
       "experiment_id": "E03, E04, P2_04",
-      "data_version": "xRouteBench frozen_test (N=3,432) + RouterBench frozen_test (N=7,299)",
+      "data_version": "xRouteBench frozen_test (N=3,432) + RouterBench frozen_test (N=3,500)",
       "statistical_support": "Exact 2D Pareto hypervolume over 7 beta points + paired bootstrap 95% CI",
       "verification_status": "VERIFIED"
     },
@@ -41,10 +41,10 @@
     },
     {
       "id": "C05",
-      "claim": "Cumulative decoupled Bayesian ridge (gamma_ctx=1.0) in RouteForge-SGA v0.2 eliminates v0.1 OOD catastrophic forgetting: post-stream frozen_test accuracy improves from 65.4% (v0.1) to 70.3% on xRouteBench (1.0,0.0), 67.9% (0.5198 utility > 0.5144 warm-start) on xRouteBench (0.8,0.2), and 75.0% on RouterBench (0.8,0.2).",
+      "claim": "Cumulative decoupled Bayesian ridge (gamma_ctx=1.0) in RouteForge-SGA v0.2 eliminates v0.1 OOD catastrophic forgetting: on seed-42 post-stream frozen_test evaluation, accuracy improves from 65.4% (v0.1) to 70.3% (blocks) / 69.3% (interleaved) on xRouteBench (1.0,0.0), 67.9% (0.5198 utility, blocks) / 67.5% (0.5140, interleaved) on xRouteBench (0.8,0.2), and 75.0% (blocks) / 74.7% (interleaved) on RouterBench (0.8,0.2).",
       "experiment_id": "P2_02, P2_03, E16",
-      "data_version": "xRouteBench + RouterBench untouched frozen_test",
-      "statistical_support": "5-seed mean post-stream frozen_test evaluation",
+      "data_version": "xRouteBench frozen_test (N=3,432) + RouterBench frozen_test (N=3,500)",
+      "statistical_support": "Seed-42 (blocks and interleaved) post-stream frozen_test evaluation",
       "verification_status": "VERIFIED"
     },
     {

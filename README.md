@@ -50,7 +50,7 @@
     <img alt="RouteForge CI" src="https://github.com/AbdelkarimDouadjia/routeforge-ai/actions/workflows/ci.yml/badge.svg?branch=v0.2-phase2">
   </a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white">
-  <img alt="Phase 2 Audit: 22/22 Passed" src="https://img.shields.io/badge/Phase%202%20Audit-22%2F22%20Passed-0F766E?style=flat-square">
+  <img alt="Phase 2 Audit: 23/23 Passed" src="https://img.shields.io/badge/Phase%202%20Audit-23%2F23%20Passed-0F766E?style=flat-square">
   <img alt="Benchmarks: xRouteBench + RouterBench" src="https://img.shields.io/badge/Benchmarks-xRouteBench%20%2B%20RouterBench-6D28D9?style=flat-square">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-D97706?style=flat-square">
 </p>
@@ -116,6 +116,7 @@ Selected-action bandit utility ($\Delta$ vs. `honest_best_fixed` in parentheses)
 | `honest_best_fixed` | `0.3407` | `0.3407` | `0.4831` | `0.4831` | `0.4643` | `0.4643` | `0.7591` | `0.7591` | `0.0000` |
 | `price_aware_fixed` | `0.3460` (`+0.0054`) | `0.3460` (`+0.0054`) | `0.4831` (`0.0000`) | `0.4831` (`0.0000`) | `0.4556` (`-0.0087`) | `0.4556` (`-0.0087`) | `0.7591` (`0.0000`) | `0.7591` (`0.0000`) | `-0.0087` |
 | `zero_router_pareto` | `0.3414` (`+0.0007`) | `0.3410` (`+0.0004`) | `0.4848` (`+0.0017`) | `0.4820` (`-0.0011`) | `0.4620` (`-0.0023`) | `0.4619` (`-0.0024`) | `0.7324` (`-0.0267`) | `0.7335` (`-0.0256`) | `-0.0267` |
+| `frozen_sga_offline` | `0.3120` (`-0.0287`) | `0.3120` (`-0.0287`) | `0.5007` (`+0.0176`) | `0.5007` (`+0.0176`) | `0.5016` (`+0.0373`) | `0.5016` (`+0.0373`) | `0.7591` (`0.0000`) | `0.7591` (`0.0000`) | `-0.0287` |
 | `discounted_tracker` | `0.3108` (`-0.0299`) | `0.2838` (`-0.0568`) | `0.4702` (`-0.0129`) | `0.4430` (`-0.0400`) | `0.5141` (`+0.0498`) | `0.4839` (`+0.0196`) | `0.7462` (`-0.0129`) | `0.7529` (`-0.0062`) | `-0.0568` |
 | `discounted_linucb` | `0.3007` (`-0.0399`) | `0.2991` (`-0.0416`) | `0.4791` (`-0.0040`) | `0.4805` (`-0.0026`) | `0.4936` (`+0.0293`) | `0.4806` (`+0.0163`) | `0.6796` (`-0.0795`) | `0.6571` (`-0.1020`) | `-0.1020` |
 | `wiserouter_online` | `0.3068` (`-0.0339`) | `0.3241` (`-0.0166`) | `0.4534` (`-0.0297`) | `0.4678` (`-0.0153`) | `0.4894` (`+0.0251`) | `0.4984` (`+0.0340`) | `0.7436` (`-0.0156`) | `0.7425` (`-0.0166`) | `-0.0339` |
@@ -178,7 +179,7 @@ flowchart LR
 | [`dashboard/index.html`](dashboard/index.html) | **RouteForge Studio**: self-contained offline interactive explorer backed by verified v0.1 + v0.2 experimental JSON and live local LLM traces. |
 | [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) | Complete Phase 1 + Phase 2 research report, derivations, cross-benchmark SOTA comparisons, and honest revised rubric assessment (`89.0 / 100` vs. v0.1 external `76.0 / 100`). |
 | [`results/phase2_results.json`](results/phase2_results.json) | Provenance-locked Phase 2 confirmatory suite (`P2_01–P2_11`, `run_id=p2_confirmatory_v020`) plus CSVs (`P2_xroutebench_5seeds.csv`, `P2_routerbench_5seeds.csv`). |
-| [`results/phase2_audit_report.json`](results/phase2_audit_report.json) | Automated Phase 2 verification output (`22/22` checks passed, `audit_passed: true`, zero leakage on both corpora). |
+| [`results/phase2_audit_report.json`](results/phase2_audit_report.json) | Automated Phase 2 verification output (`23/23` checks passed, `audit_passed: true`, zero leakage on both corpora). |
 | [`results/live_local_inference_demo.json`](results/live_local_inference_demo.json) | Real 2-LLM local CPU execution trace (`SmolLM2-135M` + `Qwen2.5-0.5B`) + live outage fallback proof. |
 | [`results/v0.1/`](results/v0.1/) | Preserved historical v0.1 experimental artifacts (`E01–E16`) for transparent v0.1 → v0.2 comparison. |
 | [`docs/claims_registry.json`](docs/claims_registry.json) | Machine-readable mapping from every quantitative claim (`C01–C10`) to its exact artifact and limitations. |

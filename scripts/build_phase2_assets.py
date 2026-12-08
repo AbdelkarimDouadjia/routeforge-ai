@@ -151,7 +151,7 @@ def _update_dashboard_html(p2: dict, live: dict) -> None:
 
     html = html.replace(
         "Audit Passed · 18/18 Tests",
-        "Phase 2 Audit 22/22 · 30/30 Tests",
+        "Phase 2 Audit 23/23 · 30/30 Tests",
     ).replace(
         "ulab-ai/xRouteBench · 212,058 Executions",
         "xRouteBench (212K) + RouterBench (36.5K) + Live 2-LLM",

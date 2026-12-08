@@ -17,7 +17,7 @@ Mathematical guarantees:
        with an immutable `(pair_id, pair_role)` in `DecisionEvent`.
      - When BOTH members of a pair receive feedback (in ANY order, after ANY delay!),
        the pair closes and emits a single bounded paired difference
-         D_m = u_challenger - u_baseline  in [-2, 2].
+         D_m = u_challenger - u_baseline  clipped to [-2*utility_bound, +2*utility_bound] (default [-1.1, +1.1]).
      - Runs a single anytime-valid `EmpiricalBernsteinCS` directly on {D_m}, guaranteeing
        exact time-uniform Type I error <= delta with zero window confounding and zero
        selection bias even when policies select identical models.

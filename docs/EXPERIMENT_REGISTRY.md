@@ -25,7 +25,7 @@
 
 ## Phase 2 Confirmatory Suite (`P2_01`–`P2_11`, Branch `v0.2-phase2`)
 
-**Protocol**: `v2.0-phase2` (`run_id=p2_confirmatory_v020`) | **Datasets**: `ulab-ai/xRouteBench` + `withmartian/routerbench` (both SHA256-verified, 0 cross-split leakage) | **Evidence**: `results/phase2_results.json`, `results/P2_xroutebench_5seeds.csv`, `results/P2_routerbench_5seeds.csv`, `results/live_local_inference_demo.json` | **Verification**: `results/phase2_audit_report.json` (`22/22` checks passed, `audit_passed: true`)
+**Protocol**: `v2.0-phase2` (`run_id=p2_confirmatory_v020`) | **Datasets**: `ulab-ai/xRouteBench` + `withmartian/routerbench` (both SHA256-verified, 0 cross-split leakage) | **Evidence**: `results/phase2_results.json`, `results/P2_xroutebench_5seeds.csv`, `results/P2_routerbench_5seeds.csv`, `results/live_local_inference_demo.json` | **Verification**: `results/phase2_audit_report.json` (`23/23` checks passed, `audit_passed: true`)
 
 | ID | Experiment | Seeds / N | Key Verified Outcome | Status | Reproduction Command |
 |---|---|---:|---|---|---|

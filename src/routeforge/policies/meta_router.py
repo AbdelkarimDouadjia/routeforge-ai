@@ -223,7 +223,7 @@ class RouteForgeMetaPolicy(RoutingPolicy):
 
             # Safe-by-Default warm-validation certification (ZERO test leakage!):
             # Start on ONLINE_SGA_BANDIT ONLY if offline contextual routing proves statistically
-            # significant paired lift (lower 95% bound > +0.015) over PRICE_AWARE_FIXED on warm_val;
+            # significant paired lift (lower 95% bound > +0.030) over PRICE_AWARE_FIXED on warm_val;
             # otherwise start conservatively on PRICE_AWARE_FIXED and require anytime-valid CS
             # certification online before promoting any challenger.
             init_active = "PRICE_AWARE_FIXED"
