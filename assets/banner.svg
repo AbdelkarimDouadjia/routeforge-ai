@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="RouteForge AI banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="52%" stop-color="#111d33"/>
+      <stop offset="100%" stop-color="#0d232b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="320" rx="18" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#334155" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <!-- Subtle background routing waves -->
+  <circle cx="990" cy="160" r="170" fill="url(#glow)"/>
+  <g fill="none" stroke-linecap="round" opacity="0.28">
+    <path d="M 730 70 C 830 70, 860 140, 960 155 C 1030 165, 1080 110, 1170 105" stroke="url(#tealGrad)" stroke-width="2.5"/>
+    <path d="M 730 160 C 830 160, 880 160, 960 160 C 1040 160, 1080 160, 1170 160" stroke="url(#accent)" stroke-width="3"/>
+    <path d="M 730 250 C 830 250, 860 180, 960 165 C 1030 155, 1080 215, 1170 220" stroke="url(#amberGrad)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Right-side geometric ForgeGuard emblem -->
+  <g transform="translate(978, 160)">
+    <polygon points="0,-92 80,-46 80,46 0,92 -80,46 -80,-46" fill="#0f1b2e" stroke="url(#accent)" stroke-width="2.6"/>
+    <polygon points="0,-72 62,-36 62,36 0,72 -62,36 -62,-36" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <path d="M -52,-20 L -22,-20 L -8,0 L -22,20 L -52,20" fill="none" stroke="url(#tealGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 52,-20 L 22,-20 L 8,0 L 22,20 L 52,20" fill="none" stroke="url(#amberGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 0,-60 L 0,-14 M 0,14 L 0,60" stroke="url(#accent)" stroke-width="3.2" stroke-linecap="round"/>
+    <polygon points="0,-16 12,0 0,16 -12,0" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="-52" cy="-20" r="4" fill="#2dd4bf"/>
+    <circle cx="-52" cy="20" r="4" fill="#2dd4bf"/>
+    <circle cx="52" cy="-20" r="4" fill="#f59e0b"/>
+    <circle cx="52" cy="20" r="4" fill="#f59e0b"/>
+  </g>
+
+  <!-- Left typography block -->
+  <g transform="translate(56, 56)">
+    <rect x="0" y="0" width="292" height="28" rx="14" fill="#132a3e" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4.5" fill="#2dd4bf"/>
+    <text x="30" y="19" fill="#99f6e4" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="0.8">SAFE-GATED ADAPTIVE LLM ROUTING</text>
+
+    <text x="0" y="84" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.2">RouteForge <tspan fill="url(#accent)">AI</tspan></text>
+
+    <text x="0" y="122" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400">Self-learning, cost-aware, and uncertainty-gated routing &amp; evaluation infrastructure.</text>
+    <text x="0" y="148" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15">Decoupled quality/cost bandits · ForgeGuard sequential arbitration · OpenAI-compatible FastAPI · Zero GPU</text>
+
+    <!-- Verified metric pills -->
+    <g transform="translate(0, 178)">
+      <rect x="0" y="0" width="166" height="54" rx="10" fill="#0f1b2e" stroke="#1e3a5f" stroke-width="1.2"/>
+      <text x="14" y="24" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">-42.4% cost</text>
+      <text x="14" y="42" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">E04 Pareto @ +0.3% acc</text>
+
+      <rect x="180" y="0" width="184" height="54" rx="10" fill="#0f1b2e" stroke="#1e3a5f" stroke-width="1.2"/>
+      <text x="194" y="24" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">82.1% less regret</text>
+      <text x="194" y="42" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">E06 Bandit vs LinUCB</text>
+
+      <rect x="378" y="0" width="176" height="54" rx="10" fill="#0f1b2e" stroke="#1e3a5f" stroke-width="1.2"/>
+      <text x="392" y="24" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">-65.8% spend</text>
+      <text x="392" y="42" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">E10 3x–4x price hike</text>
+
+      <rect x="568" y="0" width="168" height="54" rx="10" fill="#0f1b2e" stroke="#1e3a5f" stroke-width="1.2"/>
+      <text x="582" y="24" fill="#a78bfa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">0.56 ms P50</text>
+      <text x="582" y="42" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">E15 2-vCPU policy select</text>
+    </g>
+  </g>
+</svg>
