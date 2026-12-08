@@ -1,0 +1,28 @@
+# RouteForge AI — Default Configuration
+service:
+  host: "0.0.0.0"
+  port: 8000
+  data_root: "data/xroutebench"
+  warm_start: true
+
+routing:
+  default_quality_weight: 0.8
+  default_cost_weight: 0.2
+  policy: "routeforge_sga"
+  sga:
+    ridge_lambda: 20.0
+    gamma_arm: 0.990
+    gamma_ctx: 0.997
+    arm_prior_strength: 5.0
+    warm_ctx_weight: 0.12
+    shrinkage_tau: 0.35
+    ucb_kappa: 0.12
+    epsilon_explore: 0.02
+    guard_window: 120
+    guard_margin: 0.015
+    poison_z_threshold: 2.6
+
+security:
+  rate_limit_per_minute: 120
+  max_prompt_chars: 64000
+  store_raw_prompts: false

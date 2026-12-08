@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "project": "RouteForge AI",
+  "audit_date": "2026-12-08",
+  "independent_audit_passed": true,
+  "claims": [
+    {
+      "id": "C01",
+      "claim": "93.54% of ulab-ai/xRouteBench llmrouter_generic/train queries have multi-model top-score ties, causing row-order-dependent idxmax winner-label kNN to underperform honest_best_fixed by -0.1562 [-0.1723, -0.1397] on untouched frozen_test.",
+      "experiment_id": "E01, E02, E03",
+      "data_version": "ulab-ai/xRouteBench (SHA256 verified)",
+      "statistical_support": "Paired bootstrap 95% CI (B=1000, N=3432); independently recomputed from raw Parquet",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C02",
+      "claim": "Offline tie-free hierarchical RouteForge-SGA achieves #1 utility across all 5 cost-quality trade-off points beta in {0.0, 0.1, 0.2, 0.4, 0.6} on untouched frozen_test (N=3,432), beating honest_best_fixed (+0.0121 [+0.0023, +0.0218] at beta=0.0 at 16.6% lower cost; 42.4% lower cost at higher accuracy at beta=0.4) and decoupled LightGBM.",
+      "experiment_id": "E03, E04, E16",
+      "data_version": "ulab-ai/xRouteBench frozen_test (N=3,432)",
+      "statistical_support": "Paired bootstrap 95% CI (B=1000)",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C03",
+      "claim": "Under realistic selected-action bandit feedback at (0.8, 0.2) across 5 seeds, RouteForge-SGA outperforms un-gated DiscountedLinUCB by +0.0328 on blocks (0.3335 vs 0.3007, slashing regret vs honest_best_fixed by 82.1%) and by +0.0212 on interleaved (0.3202 vs 0.2991, cutting cost by 30.2%).",
+      "experiment_id": "E06, E13",
+      "data_version": "ulab-ai/xRouteBench stream (N=4,418 x 5 seeds)",
+      "statistical_support": "Student-t 95% CI (student-t-95-df4, n=5)",
+      "limitations": "Does not beat honest_best_fixed (gpt-oss-120b, 0.3407) under bandit feedback when domain headroom is only 0.0160.",
+      "verification_status": "VERIFIED_QUALIFIED"
+    },
+    {
+      "id": "C04",
+      "claim": "Under sparse bandit feedback (10%, 25%, 50%, 100% rates on blocks), RouteForge-SGA ranks #1 at every feedback rate (0.3264 at 10% vs 0.3172 LinUCB and 0.3024 Tracker) with lowest spend.",
+      "experiment_id": "E07",
+      "data_version": "ulab-ai/xRouteBench blocks stream (3 seeds)",
+      "statistical_support": "Student-t 95% CI (student-t-95-df2, n=3)",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C05",
+      "claim": "Under a mid-stream 3x-4x provider price hike (step 1500), decoupled RouteForge-SGA adapts with zero quality-model retraining to outperform honest_best_fixed by +0.0697 post-event utility (0.2904 vs 0.2206) while cutting post-hike spend by 65.8% ($0.1631/1k vs $0.4763/1k), with 0 eligibility violations during outages.",
+      "experiment_id": "E10",
+      "data_version": "ulab-ai/xRouteBench interleaved stream (3 seeds)",
+      "statistical_support": "Student-t 95% CI (student-t-95-df2, n=3)",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C06",
+      "claim": "RouteForge-SGA achieves 0.559 ms P50 / 0.955 ms P99 policy selection latency, 3.38 ms P50 / 5.85 ms P99 end-to-end CPU routing latency (279.5 QPS), and 0.396 ms P50 online update latency on a 2-vCPU machine without a GPU.",
+      "experiment_id": "E15",
+      "data_version": "500 sequential frozen_test queries",
+      "statistical_support": "Direct wall-clock percentile measurement",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C07",
+      "claim": "Online routing serving savings ($0.490/1k, 47.6% cut vs cogito-v2-1-671b) recover $10.89 warm-start supervision + cheap feedback ($0.0002/eval) in 22.4K-24.0K queries, whereas continuous $0.005/eval LLM-as-a-judge evaluation is net-negative.",
+      "experiment_id": "E14",
+      "data_version": "ulab-ai/xRouteBench exact warm_train + interleaved stream costs",
+      "statistical_support": "Exact online SA-BEP / SA-CR accounting",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "id": "C08",
+      "claim": "The RouteForge reference vLLM-SR Decision-Model Evaluation Harness resolves all three PR #3503 review blockers (manifest-bound exact case sealing, wired quality_seed prior initialization, and canonical student-t-95-df4 estimator metadata).",
+      "experiment_id": "E16, test_vllm_sr_harness.py",
+      "data_version": "60 frozen_test cases x 5 seeds",
+      "statistical_support": "Automated regression tests + sealed manifest digest",
+      "verification_status": "VERIFIED"
+    }
+  ]
+}

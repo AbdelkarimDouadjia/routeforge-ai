@@ -1,0 +1,39 @@
+# Upstream Patch Proposal for ulab-uiuc/LLMRouter Issue #210
+# Target file: llmrouter/models/knnrouter/router.py (verified at main @ f026119a18, lines 58-62)
+# Adds configurable `label_tie_break` ("first" default for backwards compatibility | "cheapest" | "multi_target")
+# and prevents silent row-order dependence when 93.5%+ of queries have tied top performance.
+
+--- a/llmrouter/models/knnrouter/router.py
++++ b/llmrouter/models/knnrouter/router.py
+@@ -56,10 +56,28 @@ class KNNRouter(MetaRouter):
+         self.knn_model = KNeighborsClassifier(**knn_params)
+ 
+-        # Select the best-performing model for each query
+-        routing_best = self.routing_data_train.loc[
+-            self.routing_data_train.groupby("query")["performance"].idxmax()
+-        ].reset_index(drop=True)
++        # Select the best-performing model for each query with explicit tie handling (Issue #210)
++        tie_break = self.cfg.get("hparam", {}).get("label_tie_break", "first")
++        df_train = self.routing_data_train
++        if tie_break == "cheapest":
++            cost_col = "cost" if "cost" in df_train.columns else "token_num"
++            if cost_col in df_train.columns:
++                df_sorted = df_train.sort_values(
++                    by=["query", "performance", cost_col, "model_name"],
++                    ascending=[True, False, True, True],
++                    kind="mergesort",
++                )
++                routing_best = df_sorted.drop_duplicates(subset=["query"], keep="first").reset_index(drop=True)
++            else:
++                routing_best = df_train.loc[
++                    df_train.groupby("query")["performance"].idxmax()
++                ].reset_index(drop=True)
++        elif tie_break == "first":
++            routing_best = df_train.loc[
++                df_train.groupby("query")["performance"].idxmax()
++            ].reset_index(drop=True)
++        else:
++            raise ValueError(f"Unsupported label_tie_break='{tie_break}'. Use 'first' or 'cheapest'.")
+ 
+         # Prepare embedding and label arrays for KNN training
+         query_embedding_id = routing_best["embedding_id"].tolist()

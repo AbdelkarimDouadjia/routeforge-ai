@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.hypothesis/
+
+# Downloaded large raw datasets (manifests & checksums ARE tracked!)
+data/xroutebench/*.parquet
+data/xroutebench/**/*.parquet
+data/xroutebench/README.md
+*.pkl
+*.pt
+
+# Local runtime state / secrets
+.env
+*.db
+*.sqlite3
+*.log
+.DS_Store

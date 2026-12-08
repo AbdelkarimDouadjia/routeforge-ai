@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use RouteForge AI or its experimental harness, please cite it as below."
+title: "RouteForge AI: Uncertainty-Gated Hierarchical Bandit Routing for Non-Stationary, Partial-Feedback LLM Streams"
+authors:
+  - family-names: Douadjia
+    given-names: Abdelkarim
+version: 0.1.0
+date-released: 2026-12-08
+license: MIT
+keywords:
+  - llm-routing
+  - contextual-bandits
+  - continual-learning
+  - uncertainty-estimation
+  - cost-aware-inference

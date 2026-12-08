@@ -1,0 +1,13 @@
+services:
+  routeforge-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ROUTEFORGE_DATA_ROOT=/app/data/xroutebench
+    volumes:
+      - ../data:/app/data:ro
+      - ../results:/app/results:ro
+    restart: unless-stopped

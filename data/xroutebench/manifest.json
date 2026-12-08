@@ -1,0 +1,62 @@
+{
+  "dataset": "ulab-ai/xRouteBench",
+  "source": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/main",
+  "files": {
+    "README.md": {
+      "bytes": 8051,
+      "sha256": "dde389f42afa96cc98d4d29096a7200dfe0a9ed1ffd75f1208a31aa5fe0604c6"
+    },
+    "llm_candidates/train.parquet": {
+      "bytes": 8450,
+      "sha256": "ba72146533ae68641e382759c90ff5bc53eb903956d4e748b7f3c0111907541f"
+    },
+    "llmrouter_generic/train.parquet": {
+      "bytes": 10917678,
+      "sha256": "6ae53d6b619396271e345a242bd32c253fc9796a45a75d3c122ad74843f8a7ef"
+    },
+    "llmrouter_generic/test.parquet": {
+      "bytes": 10484956,
+      "sha256": "cc7f33f03298c734c1f4b3c380d8d9b84dc8723eb0d08f850de033d2645778f4"
+    },
+    "memory_locomo/train.parquet": {
+      "bytes": 506866,
+      "sha256": "f616c81de94e61a97d1d7e6aea46685f89636123cc167dfbe7fadaa46555fdbb"
+    },
+    "memory_locomo/test.parquet": {
+      "bytes": 171191,
+      "sha256": "3a37b0b5b60053c4cdb315a747916a19de1f472c1f6089f5aa59c83832dbd3aa"
+    },
+    "memory_longmemeval/train.parquet": {
+      "bytes": 1137597,
+      "sha256": "02e45e3c6629ce57673a783d686f5ddb08e6cd16ee7e7d120007c4c753b17ea9"
+    },
+    "memory_longmemeval/test.parquet": {
+      "bytes": 368715,
+      "sha256": "13225326567880a23d9c5fbcb62ee42e30d5628a3adbd6d812d17fe82d3d96cc"
+    },
+    "timeseries/train.parquet": {
+      "bytes": 3380671,
+      "sha256": "854142706b0809a80c1d0973101a037d11abaa516ca575a433ae7bf41c8fd552"
+    },
+    "timeseries/test.parquet": {
+      "bytes": 417488,
+      "sha256": "c86a8270f2be4c09275d4bddf8853f6a57922afa1c5255b2e15b5d958c4195a8"
+    },
+    "multimodal_mathvista/train.parquet": {
+      "bytes": 4133446,
+      "sha256": "9d39af035bf8147c642b320685559e2b47187473633baa9bf8ff88f7b64da9d0"
+    },
+    "multimodal_mathvista/test.parquet": {
+      "bytes": 536072,
+      "sha256": "d37f1abd1c101df6a04459ac62d9c51b17df8b51b07e137959b95a37a7ddb089"
+    },
+    "multimodal_geometry3k/train.parquet": {
+      "bytes": 3362957,
+      "sha256": "d3c99c649e3759337f760ff9b60547b11c97275c2b5ccd6a5823dfc7420d4cee"
+    },
+    "multimodal_geometry3k/test.parquet": {
+      "bytes": 453364,
+      "sha256": "f012971d7d043b4e6762f05cae969e7882a4ad45b741f9fe0812ff97ade3763c"
+    }
+  }
+}
