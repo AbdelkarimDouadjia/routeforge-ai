@@ -1,0 +1,3338 @@
+{
+  "meta": {
+    "protocol_version": "v1.0-frozen",
+    "timestamp_utc": "2026-12-08T03:12:00Z",
+    "git_rev": "uncommitted",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "dataset": "ulab-ai/xRouteBench",
+    "total_runtime_seconds": 366.35
+  },
+  "experiments": {
+    "E01_integrity": {
+      "manifest": {
+        "dataset": "ulab-ai/xRouteBench",
+        "total_files": 14,
+        "verified_files": 14,
+        "mismatches": [],
+        "valid": true
+      },
+      "leakage_audit": {
+        "warm_train_x_warm_val": 0,
+        "warm_train_x_stream": 0,
+        "warm_val_x_stream": 0,
+        "warm_train_x_frozen_test": 0,
+        "warm_val_x_frozen_test": 0,
+        "stream_x_frozen_test": 0,
+        "warm_train_exact_dups_collapsed_in_split": 2
+      },
+      "splits": {
+        "warm_train": 3592,
+        "warm_val": 897,
+        "stream_total": 4418,
+        "stream_phases": {
+          "P0_generic": 1000,
+          "P1_memory": 1162,
+          "P2_timeseries": 976,
+          "P3_multimodal": 1280
+        },
+        "frozen_test": 3432
+      },
+      "cost_scale_warm_p95_usd": 0.00059293
+    },
+    "E02_specialization_and_ties": [
+      {
+        "split": "warm_train",
+        "n_queries": 3592,
+        "tie_rate": 0.9354,
+        "all_zero_rate": 0.0465,
+        "all_one_rate": 0.1153,
+        "best_model": "cogito-v2-1-671b",
+        "best_model_acc": 0.7448,
+        "oracle_acc": 0.9059,
+        "oracle_gap": 0.1611
+      },
+      {
+        "split": "warm_val",
+        "n_queries": 897,
+        "tie_rate": 0.9353,
+        "all_zero_rate": 0.0479,
+        "all_one_rate": 0.1048,
+        "best_model": "cogito-v2-1-671b",
+        "best_model_acc": 0.7559,
+        "oracle_acc": 0.9115,
+        "oracle_gap": 0.1556
+      },
+      {
+        "split": "P0_generic_stream",
+        "n_queries": 1000,
+        "tie_rate": 0.97,
+        "all_zero_rate": 0.063,
+        "all_one_rate": 0.126,
+        "best_model": "cogito-v2-1-671b",
+        "best_model_acc": 0.8138,
+        "oracle_acc": 0.9308,
+        "oracle_gap": 0.117
+      },
+      {
+        "split": "P1_memory_stream",
+        "n_queries": 1162,
+        "tie_rate": 0.6687,
+        "all_zero_rate": 0.2048,
+        "all_one_rate": 0.0052,
+        "best_model": "deepseek-v3.1",
+        "best_model_acc": 0.3304,
+        "oracle_acc": 0.5104,
+        "oracle_gap": 0.1799
+      },
+      {
+        "split": "P2_timeseries_stream",
+        "n_queries": 976,
+        "tie_rate": 0.9395,
+        "all_zero_rate": 0.0164,
+        "all_one_rate": 0.0154,
+        "best_model": "llama-3.3-70b-instruct-turbo",
+        "best_model_acc": 0.6055,
+        "oracle_acc": 0.9836,
+        "oracle_gap": 0.3781
+      },
+      {
+        "split": "P3_multimodal_stream",
+        "n_queries": 1280,
+        "tie_rate": 0.9187,
+        "all_zero_rate": 0.3719,
+        "all_one_rate": 0.0094,
+        "best_model": "llama-4-maverick",
+        "best_model_acc": 0.4477,
+        "oracle_acc": 0.6281,
+        "oracle_gap": 0.1805
+      },
+      {
+        "split": "frozen_test_all",
+        "n_queries": 3432,
+        "tie_rate": 0.919,
+        "all_zero_rate": 0.0935,
+        "all_one_rate": 0.0932,
+        "best_model": "cogito-v2-1-671b",
+        "best_model_acc": 0.7058,
+        "oracle_acc": 0.866,
+        "oracle_gap": 0.1603
+      }
+    ],
+    "E03_tie_bias_and_offline": [
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "honest_best_fixed",
+        "val_util": 0.75586,
+        "val_perf": 0.75586,
+        "val_cost_per_1k": 0.44549,
+        "test_util": 0.70575,
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_delta_vs_fixed": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "winner_knn_repo_static",
+        "val_util": 0.6739,
+        "val_perf": 0.6739,
+        "val_cost_per_1k": 0.03303,
+        "test_util": 0.54958,
+        "test_perf": 0.54958,
+        "test_cost_per_1k": 0.05894,
+        "test_delta_vs_fixed": {
+          "mean": -0.156177,
+          "ci_low": -0.172271,
+          "ci_high": -0.139737,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "winner_knn_cheapest_static",
+        "val_util": 0.73321,
+        "val_perf": 0.73321,
+        "val_cost_per_1k": 0.01421,
+        "test_util": 0.62567,
+        "test_perf": 0.62567,
+        "test_cost_per_1k": 0.02074,
+        "test_delta_vs_fixed": {
+          "mean": -0.080089,
+          "ci_low": -0.092987,
+          "ci_high": -0.066257,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "reward_knn_static",
+        "val_util": 0.76721,
+        "val_perf": 0.76721,
+        "val_cost_per_1k": 0.16197,
+        "test_util": 0.67436,
+        "test_perf": 0.67436,
+        "test_cost_per_1k": 0.2652,
+        "test_delta_vs_fixed": {
+          "mean": -0.031391,
+          "ci_low": -0.042351,
+          "ci_high": -0.019187,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "lgbm_decoupled_static",
+        "val_util": 0.80138,
+        "val_perf": 0.80138,
+        "val_cost_per_1k": 0.24679,
+        "test_util": 0.68645,
+        "test_perf": 0.68645,
+        "test_cost_per_1k": 0.39822,
+        "test_delta_vs_fixed": {
+          "mean": -0.019301,
+          "ci_low": -0.030724,
+          "ci_high": -0.008273,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "policy": "routeforge_sga_offline",
+        "val_util": 0.7995,
+        "val_perf": 0.7995,
+        "val_cost_per_1k": 0.3643,
+        "test_util": 0.71788,
+        "test_perf": 0.71788,
+        "test_cost_per_1k": 0.50022,
+        "test_delta_vs_fixed": {
+          "mean": 0.012128,
+          "ci_low": 0.002336,
+          "ci_high": 0.021761,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "honest_best_fixed",
+        "val_util": 0.57207,
+        "val_perf": 0.73532,
+        "val_cost_per_1k": 0.04799,
+        "test_util": 0.50348,
+        "test_perf": 0.65877,
+        "test_cost_per_1k": 0.06977,
+        "test_delta_vs_fixed": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "winner_knn_repo_static",
+        "val_util": 0.58197,
+        "val_perf": 0.73345,
+        "val_cost_per_1k": 0.01419,
+        "test_util": 0.49339,
+        "test_perf": 0.62546,
+        "test_cost_per_1k": 0.02069,
+        "test_delta_vs_fixed": {
+          "mean": -0.010088,
+          "ci_low": -0.019271,
+          "ci_high": 0.000101,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "winner_knn_cheapest_static",
+        "val_util": 0.58197,
+        "val_perf": 0.73345,
+        "val_cost_per_1k": 0.01419,
+        "test_util": 0.49339,
+        "test_perf": 0.62546,
+        "test_cost_per_1k": 0.02069,
+        "test_delta_vs_fixed": {
+          "mean": -0.010088,
+          "ci_low": -0.019271,
+          "ci_high": 0.000101,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "reward_knn_static",
+        "val_util": 0.58826,
+        "val_perf": 0.75944,
+        "val_cost_per_1k": 0.05721,
+        "test_util": 0.50233,
+        "test_perf": 0.6588,
+        "test_cost_per_1k": 0.07325,
+        "test_delta_vs_fixed": {
+          "mean": -0.001149,
+          "ci_low": -0.010786,
+          "ci_high": 0.010204,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "lgbm_decoupled_static",
+        "val_util": 0.60319,
+        "val_perf": 0.7753,
+        "val_cost_per_1k": 0.05054,
+        "test_util": 0.50807,
+        "test_perf": 0.67634,
+        "test_cost_per_1k": 0.09783,
+        "test_delta_vs_fixed": {
+          "mean": 0.004593,
+          "ci_low": -0.004432,
+          "ci_high": 0.013879,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "policy": "routeforge_sga_offline",
+        "val_util": 0.60839,
+        "val_perf": 0.77947,
+        "val_cost_per_1k": 0.04502,
+        "test_util": 0.51146,
+        "test_perf": 0.66487,
+        "test_cost_per_1k": 0.06061,
+        "test_delta_vs_fixed": {
+          "mean": 0.007975,
+          "ci_low": -0.000127,
+          "ci_high": 0.015939,
+          "estimator_id": "paired-bootstrap-95-B1000",
+          "n": 3432
+        }
+      }
+    ],
+    "E04_pareto_frontier": [
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "cheapest",
+        "test_perf": 0.55236,
+        "test_cost_per_1k": 0.03562,
+        "test_util": 0.55236
+      },
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "most_expensive",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": 0.70575
+      },
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "honest_best_fixed",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": 0.70575
+      },
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "winner_knn_repo_static",
+        "test_perf": 0.54958,
+        "test_cost_per_1k": 0.05894,
+        "test_util": 0.54958
+      },
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "lgbm_decoupled_static",
+        "test_perf": 0.68645,
+        "test_cost_per_1k": 0.39822,
+        "test_util": 0.68645
+      },
+      {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "policy": "routeforge_sga_offline",
+        "test_perf": 0.71788,
+        "test_cost_per_1k": 0.50022,
+        "test_util": 0.71788
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "cheapest",
+        "test_perf": 0.55236,
+        "test_cost_per_1k": 0.03562,
+        "test_util": 0.49112
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "most_expensive",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": 0.53406
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "honest_best_fixed",
+        "test_perf": 0.65877,
+        "test_cost_per_1k": 0.06977,
+        "test_util": 0.58113
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "winner_knn_repo_static",
+        "test_perf": 0.62569,
+        "test_cost_per_1k": 0.02074,
+        "test_util": 0.55962
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "lgbm_decoupled_static",
+        "test_perf": 0.68422,
+        "test_cost_per_1k": 0.1646,
+        "test_util": 0.58804
+      },
+      {
+        "alpha": 0.9,
+        "beta": 0.1,
+        "policy": "routeforge_sga_offline",
+        "test_perf": 0.68271,
+        "test_cost_per_1k": 0.08516,
+        "test_util": 0.60007
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "cheapest",
+        "test_perf": 0.55236,
+        "test_cost_per_1k": 0.03562,
+        "test_util": 0.42988
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "most_expensive",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": 0.36237
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "honest_best_fixed",
+        "test_perf": 0.65877,
+        "test_cost_per_1k": 0.06977,
+        "test_util": 0.50348
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "winner_knn_repo_static",
+        "test_perf": 0.62546,
+        "test_cost_per_1k": 0.02069,
+        "test_util": 0.49339
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "lgbm_decoupled_static",
+        "test_perf": 0.67634,
+        "test_cost_per_1k": 0.09783,
+        "test_util": 0.50807
+      },
+      {
+        "alpha": 0.8,
+        "beta": 0.2,
+        "policy": "routeforge_sga_offline",
+        "test_perf": 0.66487,
+        "test_cost_per_1k": 0.06061,
+        "test_util": 0.51146
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "cheapest",
+        "test_perf": 0.55236,
+        "test_cost_per_1k": 0.03562,
+        "test_util": 0.30739
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "most_expensive",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": 0.01898
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "honest_best_fixed",
+        "test_perf": 0.65877,
+        "test_cost_per_1k": 0.06977,
+        "test_util": 0.34819
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "winner_knn_repo_static",
+        "test_perf": 0.62517,
+        "test_cost_per_1k": 0.02068,
+        "test_util": 0.36115
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "lgbm_decoupled_static",
+        "test_perf": 0.66409,
+        "test_cost_per_1k": 0.05501,
+        "test_util": 0.36135
+      },
+      {
+        "alpha": 0.6,
+        "beta": 0.4,
+        "policy": "routeforge_sga_offline",
+        "test_perf": 0.662,
+        "test_cost_per_1k": 0.04022,
+        "test_util": 0.37006
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "cheapest",
+        "test_perf": 0.55236,
+        "test_cost_per_1k": 0.03562,
+        "test_util": 0.1849
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "most_expensive",
+        "test_perf": 0.70575,
+        "test_cost_per_1k": 0.59956,
+        "test_util": -0.32441
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "honest_best_fixed",
+        "test_perf": 0.61775,
+        "test_cost_per_1k": 0.02023,
+        "test_util": 0.22662
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "winner_knn_repo_static",
+        "test_perf": 0.62545,
+        "test_cost_per_1k": 0.02067,
+        "test_util": 0.22927
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "lgbm_decoupled_static",
+        "test_perf": 0.65886,
+        "test_cost_per_1k": 0.03396,
+        "test_util": 0.22918
+      },
+      {
+        "alpha": 0.4,
+        "beta": 0.6,
+        "policy": "routeforge_sga_offline",
+        "test_perf": 0.64099,
+        "test_cost_per_1k": 0.02073,
+        "test_util": 0.23543
+      }
+    ],
+    "E05_full_info_drift": [
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.422621,
+          "ci_low": 0.4189,
+          "ci_high": 0.426342,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.42262,
+        "cost_per_1k_mean": 0.15395
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.446213,
+          "ci_low": 0.443836,
+          "ci_high": 0.448589,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44621,
+        "cost_per_1k_mean": 0.04428
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.506575,
+          "ci_low": 0.495626,
+          "ci_high": 0.517524,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.50658,
+        "cost_per_1k_mean": 0.47271
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.522544,
+          "ci_low": 0.518757,
+          "ci_high": 0.526331,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.52254,
+        "cost_per_1k_mean": 0.62976
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.533916,
+          "ci_low": 0.528495,
+          "ci_high": 0.539337,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.53392,
+        "cost_per_1k_mean": 0.50822
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.534142,
+          "ci_low": 0.530808,
+          "ci_high": 0.537476,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.53414,
+        "cost_per_1k_mean": 0.53549
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.424519,
+          "ci_low": 0.422131,
+          "ci_high": 0.426907,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.42452,
+        "cost_per_1k_mean": 0.15629
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.445882,
+          "ci_low": 0.441111,
+          "ci_high": 0.450653,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44588,
+        "cost_per_1k_mean": 0.04698
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.509897,
+          "ci_low": 0.50354,
+          "ci_high": 0.516254,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.5099,
+        "cost_per_1k_mean": 0.47737
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.47872,
+          "ci_low": 0.466881,
+          "ci_high": 0.49056,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47872,
+        "cost_per_1k_mean": 0.66282
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.503425,
+          "ci_low": 0.491486,
+          "ci_high": 0.515365,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.50343,
+        "cost_per_1k_mean": 0.53724
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.515179,
+          "ci_low": 0.505432,
+          "ci_high": 0.524926,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.51518,
+        "cost_per_1k_mean": 0.63994
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.342262,
+          "ci_low": 0.340081,
+          "ci_high": 0.344442,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44547,
+        "cost_per_1k_mean": 0.04184
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.342262,
+          "ci_low": 0.340081,
+          "ci_high": 0.344442,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44547,
+        "cost_per_1k_mean": 0.04184
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.333946,
+          "ci_low": 0.332089,
+          "ci_high": 0.335802,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46701,
+        "cost_per_1k_mean": 0.11759
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.343901,
+          "ci_low": 0.339775,
+          "ci_high": 0.348028,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46578,
+        "cost_per_1k_mean": 0.08516
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.345845,
+          "ci_low": 0.344296,
+          "ci_high": 0.347393,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47343,
+        "cost_per_1k_mean": 0.09754
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.339163,
+          "ci_low": 0.33609,
+          "ci_high": 0.342235,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.50515,
+        "cost_per_1k_mean": 0.19258
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.341814,
+          "ci_low": 0.33878,
+          "ci_high": 0.344848,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44557,
+        "cost_per_1k_mean": 0.04341
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.341814,
+          "ci_low": 0.33878,
+          "ci_high": 0.344848,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44557,
+        "cost_per_1k_mean": 0.04341
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.334561,
+          "ci_low": 0.325078,
+          "ci_high": 0.344044,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46872,
+        "cost_per_1k_mean": 0.11983
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.341171,
+          "ci_low": 0.337927,
+          "ci_high": 0.344414,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.45863,
+        "cost_per_1k_mean": 0.07628
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.334716,
+          "ci_low": 0.323264,
+          "ci_high": 0.346169,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.44806,
+        "cost_per_1k_mean": 0.07036
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.335836,
+          "ci_low": 0.331719,
+          "ci_high": 0.339953,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.48167,
+        "cost_per_1k_mean": 0.14675
+      }
+    ],
+    "E06_primary_bandit_5seeds": [
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "latency_mean_s": 2.189,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "cheapest",
+        "utility_ci": {
+          "mean": 0.357561,
+          "ci_low": 0.357561,
+          "ci_high": 0.357561,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.125534,
+          "ci_low": -0.125534,
+          "ci_high": -0.125534,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.35756,
+        "cost_per_1k_mean": 0.07357,
+        "latency_mean_s": 3.118,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "uniform_random",
+        "utility_ci": {
+          "mean": 0.394244,
+          "ci_low": 0.389227,
+          "ci_high": 0.39926,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.088851,
+          "ci_low": -0.093867,
+          "ci_high": -0.083834,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.39424,
+        "cost_per_1k_mean": 0.40184,
+        "latency_mean_s": 3.154,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.417192,
+          "ci_low": 0.41593,
+          "ci_high": 0.418455,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.065902,
+          "ci_low": -0.067165,
+          "ci_high": -0.064639,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.41719,
+        "cost_per_1k_mean": 0.12909,
+        "latency_mean_s": 3.889,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.426135,
+          "ci_low": 0.421742,
+          "ci_high": 0.430528,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.056959,
+          "ci_low": -0.061352,
+          "ci_high": -0.052567,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42613,
+        "cost_per_1k_mean": 0.04391,
+        "latency_mean_s": 3.454,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.461144,
+          "ci_low": 0.454588,
+          "ci_high": 0.4677,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.02195,
+          "ci_low": -0.028506,
+          "ci_high": -0.015394,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.46114,
+        "cost_per_1k_mean": 0.49549,
+        "latency_mean_s": 3.432,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.470232,
+          "ci_low": 0.460335,
+          "ci_high": 0.48013,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.012862,
+          "ci_low": -0.022759,
+          "ci_high": -0.002965,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47023,
+        "cost_per_1k_mean": 0.52326,
+        "latency_mean_s": 3.568,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.479081,
+          "ci_low": 0.461999,
+          "ci_high": 0.496163,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.004013,
+          "ci_low": -0.021095,
+          "ci_high": 0.013069,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47908,
+        "cost_per_1k_mean": 0.44864,
+        "latency_mean_s": 3.581,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.477042,
+          "ci_low": 0.46704,
+          "ci_high": 0.487045,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.006052,
+          "ci_low": -0.016054,
+          "ci_high": 0.00395,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47704,
+        "cost_per_1k_mean": 0.81895,
+        "latency_mean_s": 2.873,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": {
+          "CONTEXTUAL_SGA": 1644,
+          "NONCONTEXTUAL_TRACKER": 0,
+          "SAFE_FIXED": 2774
+        }
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "latency_mean_s": 2.189,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "cheapest",
+        "utility_ci": {
+          "mean": 0.357561,
+          "ci_low": 0.357561,
+          "ci_high": 0.357561,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.125534,
+          "ci_low": -0.125534,
+          "ci_high": -0.125534,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.35756,
+        "cost_per_1k_mean": 0.07357,
+        "latency_mean_s": 3.118,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "uniform_random",
+        "utility_ci": {
+          "mean": 0.394076,
+          "ci_low": 0.387241,
+          "ci_high": 0.400912,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.089018,
+          "ci_low": -0.095854,
+          "ci_high": -0.082182,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.39408,
+        "cost_per_1k_mean": 0.40258,
+        "latency_mean_s": 3.131,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.41676,
+          "ci_low": 0.415612,
+          "ci_high": 0.417909,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.066334,
+          "ci_low": -0.067483,
+          "ci_high": -0.065186,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.41676,
+        "cost_per_1k_mean": 0.12931,
+        "latency_mean_s": 3.893,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.422555,
+          "ci_low": 0.409855,
+          "ci_high": 0.435255,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.060539,
+          "ci_low": -0.073239,
+          "ci_high": -0.047839,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42256,
+        "cost_per_1k_mean": 0.0437,
+        "latency_mean_s": 3.6,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.464148,
+          "ci_low": 0.460413,
+          "ci_high": 0.467883,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.018946,
+          "ci_low": -0.022682,
+          "ci_high": -0.015211,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.46415,
+        "cost_per_1k_mean": 0.482,
+        "latency_mean_s": 3.535,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.443045,
+          "ci_low": 0.438239,
+          "ci_high": 0.447851,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.040049,
+          "ci_low": -0.044855,
+          "ci_high": -0.035243,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.44305,
+        "cost_per_1k_mean": 0.50237,
+        "latency_mean_s": 3.606,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.480492,
+          "ci_low": 0.472099,
+          "ci_high": 0.488885,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.002602,
+          "ci_low": -0.010995,
+          "ci_high": 0.005791,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.48049,
+        "cost_per_1k_mean": 0.47992,
+        "latency_mean_s": 3.359,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.477455,
+          "ci_low": 0.470221,
+          "ci_high": 0.48469,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.005639,
+          "ci_low": -0.012874,
+          "ci_high": 0.001596,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47746,
+        "cost_per_1k_mean": 0.63409,
+        "latency_mean_s": 3.197,
+        "oracle_ref": 0.7442,
+        "domain_oracle_ref": 0.53621,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_mode_counts": {
+          "CONTEXTUAL_SGA": 4354,
+          "NONCONTEXTUAL_TRACKER": 0,
+          "SAFE_FIXED": 64
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882,
+        "latency_mean_s": 4.743,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "cheapest",
+        "utility_ci": {
+          "mean": 0.261233,
+          "ci_low": 0.261233,
+          "ci_high": 0.261233,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.079417,
+          "ci_low": -0.079417,
+          "ci_high": -0.079417,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.35756,
+        "cost_per_1k_mean": 0.07357,
+        "latency_mean_s": 3.118,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "uniform_random",
+        "utility_ci": {
+          "mean": 0.179854,
+          "ci_low": 0.172418,
+          "ci_high": 0.18729,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.160797,
+          "ci_low": -0.168233,
+          "ci_high": -0.15336,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.39424,
+        "cost_per_1k_mean": 0.40184,
+        "latency_mean_s": 3.154,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.326021,
+          "ci_low": 0.321981,
+          "ci_high": 0.330061,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.014629,
+          "ci_low": -0.018669,
+          "ci_high": -0.010589,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42605,
+        "cost_per_1k_mean": 0.04394,
+        "latency_mean_s": 3.453,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.326021,
+          "ci_low": 0.321981,
+          "ci_high": 0.330061,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.014629,
+          "ci_low": -0.018669,
+          "ci_high": -0.010589,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42605,
+        "cost_per_1k_mean": 0.04394,
+        "latency_mean_s": 3.453,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.269202,
+          "ci_low": 0.264856,
+          "ci_high": 0.273549,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.071448,
+          "ci_low": -0.075795,
+          "ci_high": -0.067101,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.44501,
+        "cost_per_1k_mean": 0.25736,
+        "latency_mean_s": 3.55,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.310774,
+          "ci_low": 0.303835,
+          "ci_high": 0.317713,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.029876,
+          "ci_low": -0.036815,
+          "ci_high": -0.022937,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.45512,
+        "cost_per_1k_mean": 0.15808,
+        "latency_mean_s": 3.977,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.300731,
+          "ci_low": 0.290902,
+          "ci_high": 0.31056,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.03992,
+          "ci_low": -0.049748,
+          "ci_high": -0.030091,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.46068,
+        "cost_per_1k_mean": 0.20105,
+        "latency_mean_s": 3.57,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.333486,
+          "ci_low": 0.329858,
+          "ci_high": 0.337114,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.007165,
+          "ci_low": -0.010792,
+          "ci_high": -0.003537,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.46904,
+        "cost_per_1k_mean": 0.12376,
+        "latency_mean_s": 4.41,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": {
+          "CONTEXTUAL_SGA": 2684,
+          "NONCONTEXTUAL_TRACKER": 0,
+          "SAFE_FIXED": 1734
+        }
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882,
+        "latency_mean_s": 4.743,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "cheapest",
+        "utility_ci": {
+          "mean": 0.261233,
+          "ci_low": 0.261233,
+          "ci_high": 0.261233,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.079417,
+          "ci_low": -0.079417,
+          "ci_high": -0.079417,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.35756,
+        "cost_per_1k_mean": 0.07357,
+        "latency_mean_s": 3.118,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "uniform_random",
+        "utility_ci": {
+          "mean": 0.179467,
+          "ci_low": 0.173373,
+          "ci_high": 0.185561,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.161183,
+          "ci_low": -0.167277,
+          "ci_high": -0.155089,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.39408,
+        "cost_per_1k_mean": 0.40258,
+        "latency_mean_s": 3.131,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_repo_inc",
+        "utility_ci": {
+          "mean": 0.323312,
+          "ci_low": 0.310453,
+          "ci_high": 0.336172,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.017338,
+          "ci_low": -0.030197,
+          "ci_high": -0.004479,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42257,
+        "cost_per_1k_mean": 0.0437,
+        "latency_mean_s": 3.599,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "winner_knn_cheapest_inc",
+        "utility_ci": {
+          "mean": 0.323312,
+          "ci_low": 0.310453,
+          "ci_high": 0.336172,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.017338,
+          "ci_low": -0.030197,
+          "ci_high": -0.004479,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.42257,
+        "cost_per_1k_mean": 0.0437,
+        "latency_mean_s": 3.599,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "reward_knn_inc",
+        "utility_ci": {
+          "mean": 0.258834,
+          "ci_low": 0.253395,
+          "ci_high": 0.264273,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.081817,
+          "ci_low": -0.087256,
+          "ci_high": -0.076378,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.44252,
+        "cost_per_1k_mean": 0.28218,
+        "latency_mean_s": 3.523,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.283841,
+          "ci_low": 0.279094,
+          "ci_high": 0.288588,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.05681,
+          "ci_low": -0.061557,
+          "ci_high": -0.052063,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.43738,
+        "cost_per_1k_mean": 0.19586,
+        "latency_mean_s": 3.675,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.299051,
+          "ci_low": 0.289284,
+          "ci_high": 0.308819,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.041599,
+          "ci_low": -0.051366,
+          "ci_high": -0.031832,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.45525,
+        "cost_per_1k_mean": 0.19315,
+        "latency_mean_s": 3.401,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": null
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.320242,
+          "ci_low": 0.312426,
+          "ci_high": 0.328058,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.020408,
+          "ci_low": -0.028224,
+          "ci_high": -0.012593,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "perf_mean": 0.45714,
+        "cost_per_1k_mean": 0.13479,
+        "latency_mean_s": 4.163,
+        "oracle_ref": 0.56254,
+        "domain_oracle_ref": 0.35668,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_mode_counts": {
+          "CONTEXTUAL_SGA": 2477,
+          "NONCONTEXTUAL_TRACKER": 0,
+          "SAFE_FIXED": 1941
+        }
+      }
+    ],
+    "E07_sparse_feedback": [
+      {
+        "feedback_rate": 1.0,
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.309681,
+          "ci_low": 0.291146,
+          "ci_high": 0.328216,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.45241,
+        "cost_per_1k_mean": 0.15488
+      },
+      {
+        "feedback_rate": 1.0,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.300153,
+          "ci_low": 0.274448,
+          "ci_high": 0.325857,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.45898,
+        "cost_per_1k_mean": 0.19872
+      },
+      {
+        "feedback_rate": 1.0,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.333841,
+          "ci_low": 0.325512,
+          "ci_high": 0.34217,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47071,
+        "cost_per_1k_mean": 0.12667
+      },
+      {
+        "feedback_rate": 0.5,
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.311458,
+          "ci_low": 0.287849,
+          "ci_high": 0.335066,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.45278,
+        "cost_per_1k_mean": 0.15051
+      },
+      {
+        "feedback_rate": 0.5,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.313822,
+          "ci_low": 0.294849,
+          "ci_high": 0.332795,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46167,
+        "cost_per_1k_mean": 0.16458
+      },
+      {
+        "feedback_rate": 0.5,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.330451,
+          "ci_low": 0.31415,
+          "ci_high": 0.346751,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46367,
+        "cost_per_1k_mean": 0.12002
+      },
+      {
+        "feedback_rate": 0.25,
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.300813,
+          "ci_low": 0.262571,
+          "ci_high": 0.339055,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.43727,
+        "cost_per_1k_mean": 0.14528
+      },
+      {
+        "feedback_rate": 0.25,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.321381,
+          "ci_low": 0.316043,
+          "ci_high": 0.326718,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47342,
+        "cost_per_1k_mean": 0.17005
+      },
+      {
+        "feedback_rate": 0.25,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.329422,
+          "ci_low": 0.313736,
+          "ci_high": 0.345108,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46202,
+        "cost_per_1k_mean": 0.11916
+      },
+      {
+        "feedback_rate": 0.1,
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.302447,
+          "ci_low": 0.264718,
+          "ci_high": 0.340177,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.43883,
+        "cost_per_1k_mean": 0.14413
+      },
+      {
+        "feedback_rate": 0.1,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.317205,
+          "ci_low": 0.282035,
+          "ci_high": 0.352376,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.46153,
+        "cost_per_1k_mean": 0.15423
+      },
+      {
+        "feedback_rate": 0.1,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.32642,
+          "ci_low": 0.308823,
+          "ci_high": 0.344017,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.45712,
+        "cost_per_1k_mean": 0.11644
+      }
+    ],
+    "E08_delayed_feedback": [
+      {
+        "delay_requests": 0,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.479667,
+          "ci_low": 0.458061,
+          "ci_high": 0.501274,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47967
+      },
+      {
+        "delay_requests": 0,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.478551,
+          "ci_low": 0.460993,
+          "ci_high": 0.496108,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47855
+      },
+      {
+        "delay_requests": 50,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.475691,
+          "ci_low": 0.469689,
+          "ci_high": 0.481693,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47569
+      },
+      {
+        "delay_requests": 50,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.4783,
+          "ci_low": 0.465875,
+          "ci_high": 0.490724,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.4783
+      },
+      {
+        "delay_requests": 200,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.479598,
+          "ci_low": 0.468538,
+          "ci_high": 0.490658,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.4796
+      },
+      {
+        "delay_requests": 200,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.473008,
+          "ci_low": 0.463945,
+          "ci_high": 0.48207,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47301
+      },
+      {
+        "delay_requests": 500,
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.472446,
+          "ci_low": 0.466215,
+          "ci_high": 0.478677,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47245
+      },
+      {
+        "delay_requests": 500,
+        "policy": "routeforge_sga",
+        "utility_ci": {
+          "mean": 0.474714,
+          "ci_low": 0.474292,
+          "ci_high": 0.475137,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "perf_mean": 0.47471
+      }
+    ],
+    "E09_noise_and_poisoning": [
+      {
+        "scenario": "noisy_15pct",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.469877,
+          "ci_low": 0.448602,
+          "ci_high": 0.491153,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "routeforge_sga_no_poison_filter",
+        "utility_ci": {
+          "mean": 0.481414,
+          "ci_low": 0.461176,
+          "ci_high": 0.501651,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "routeforge_sga_protected",
+        "utility_ci": {
+          "mean": 0.468132,
+          "ci_low": 0.462799,
+          "ci_high": 0.473466,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "poison_attack_steps_1200_1700",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.473241,
+          "ci_low": 0.47036,
+          "ci_high": 0.476122,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "poison_attack_steps_1200_1700",
+        "policy": "routeforge_sga_no_poison_filter",
+        "utility_ci": {
+          "mean": 0.471362,
+          "ci_low": 0.456997,
+          "ci_high": 0.485727,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "poison_attack_steps_1200_1700",
+        "policy": "routeforge_sga_protected",
+        "utility_ci": {
+          "mean": 0.474056,
+          "ci_low": 0.456618,
+          "ci_high": 0.491494,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      }
+    ],
+    "E10_price_shift_and_outage": [
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "honest_best_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.261068,
+          "ci_low": 0.256493,
+          "ci_high": 0.265642,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.220644,
+          "ci_low": 0.199757,
+          "ci_high": 0.241531,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.47629,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "linucb_coupled_scalar",
+        "full_stream_utility_ci": {
+          "mean": 0.286358,
+          "ci_low": 0.26415,
+          "ci_high": 0.308566,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.276599,
+          "ci_low": 0.241872,
+          "ci_high": 0.311326,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.22474,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "routeforge_sga_coupled",
+        "full_stream_utility_ci": {
+          "mean": 0.302276,
+          "ci_low": 0.28994,
+          "ci_high": 0.314612,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.288721,
+          "ci_low": 0.25419,
+          "ci_high": 0.323252,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.1808,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "routeforge_sga_decoupled",
+        "full_stream_utility_ci": {
+          "mean": 0.302135,
+          "ci_low": 0.296274,
+          "ci_high": 0.307995,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.290377,
+          "ci_low": 0.271906,
+          "ci_high": 0.308849,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.1631,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "honest_best_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.341315,
+          "ci_low": 0.339601,
+          "ci_high": 0.34303,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.342143,
+          "ci_low": 0.329521,
+          "ci_high": 0.354766,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.0845,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "linucb_coupled_scalar",
+        "full_stream_utility_ci": {
+          "mean": 0.298602,
+          "ci_low": 0.293763,
+          "ci_high": 0.30344,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.295137,
+          "ci_low": 0.287809,
+          "ci_high": 0.302464,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.18623,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "routeforge_sga_coupled",
+        "full_stream_utility_ci": {
+          "mean": 0.332129,
+          "ci_low": 0.321154,
+          "ci_high": 0.343105,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.333921,
+          "ci_low": 0.313584,
+          "ci_high": 0.354258,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.09909,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "routeforge_sga_decoupled",
+        "full_stream_utility_ci": {
+          "mean": 0.328308,
+          "ci_low": 0.306302,
+          "ci_high": 0.350315,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.330006,
+          "ci_low": 0.298896,
+          "ci_high": 0.361115,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.10016,
+        "total_eligibility_violations": 0
+      }
+    ],
+    "E11_cold_start_onboarding": [
+      {
+        "policy": "honest_best_fixed_pre_onboard",
+        "pre_onboard_utility": 0.51889,
+        "post_onboard_utility_ci": {
+          "mean": 0.277069,
+          "ci_low": 0.272783,
+          "ci_high": 0.281355,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0
+      },
+      {
+        "policy": "discounted_tracker",
+        "pre_onboard_utility": 0.48335,
+        "post_onboard_utility_ci": {
+          "mean": 0.224811,
+          "ci_low": 0.219175,
+          "ci_high": 0.230447,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0933
+      },
+      {
+        "policy": "routeforge_sga",
+        "pre_onboard_utility": 0.51196,
+        "post_onboard_utility_ci": {
+          "mean": 0.265948,
+          "ci_low": 0.261507,
+          "ci_high": 0.27039,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0626
+      }
+    ],
+    "E12_calibration_and_abstention": {
+      "calibration": {
+        "brier_score": 0.1886,
+        "ece": 0.097318,
+        "bins": [
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "count": 2,
+            "pred": 0.4937,
+            "obs": 0.0
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6,
+            "count": 297,
+            "pred": 0.5665,
+            "obs": 0.3795
+          },
+          {
+            "bin_lo": 0.6,
+            "bin_hi": 0.7,
+            "count": 1263,
+            "pred": 0.6498,
+            "obs": 0.5027
+          },
+          {
+            "bin_lo": 0.7,
+            "bin_hi": 0.8,
+            "count": 716,
+            "pred": 0.7491,
+            "obs": 0.6861
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "count": 1050,
+            "pred": 0.8595,
+            "obs": 0.9019
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "count": 104,
+            "pred": 0.9048,
+            "obs": 0.9231
+          }
+        ]
+      },
+      "risk_coverage": [
+        {
+          "coverage": 1.0,
+          "n_routed": 3432,
+          "n_escalated": 0,
+          "selective_accuracy": 0.66487,
+          "selective_error": 0.33513,
+          "hybrid_accuracy_with_fallback": 0.66487
+        },
+        {
+          "coverage": 0.9,
+          "n_routed": 3089,
+          "n_escalated": 343,
+          "selective_accuracy": 0.69031,
+          "selective_error": 0.30969,
+          "hybrid_accuracy_with_fallback": 0.66852
+        },
+        {
+          "coverage": 0.8,
+          "n_routed": 2746,
+          "n_escalated": 686,
+          "selective_accuracy": 0.72621,
+          "selective_error": 0.27379,
+          "hybrid_accuracy_with_fallback": 0.6709
+        },
+        {
+          "coverage": 0.7,
+          "n_routed": 2402,
+          "n_escalated": 1030,
+          "selective_accuracy": 0.77331,
+          "selective_error": 0.22669,
+          "hybrid_accuracy_with_fallback": 0.67603
+        },
+        {
+          "coverage": 0.6,
+          "n_routed": 2059,
+          "n_escalated": 1373,
+          "selective_accuracy": 0.80234,
+          "selective_error": 0.19766,
+          "hybrid_accuracy_with_fallback": 0.6807
+        },
+        {
+          "coverage": 0.5,
+          "n_routed": 1716,
+          "n_escalated": 1716,
+          "selective_accuracy": 0.82055,
+          "selective_error": 0.17945,
+          "hybrid_accuracy_with_fallback": 0.68211
+        }
+      ]
+    },
+    "E13_ablations": [
+      {
+        "stream_mode": "blocks",
+        "variant": "RouteForge-SGA (Full)",
+        "utility_ci": {
+          "mean": 0.333486,
+          "ci_low": 0.329858,
+          "ci_high": 0.337114,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.12376
+      },
+      {
+        "stream_mode": "blocks",
+        "variant": "Ablation: No ForgeGuard",
+        "utility_ci": {
+          "mean": 0.324342,
+          "ci_low": 0.315865,
+          "ci_high": 0.332818,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13861
+      },
+      {
+        "stream_mode": "blocks",
+        "variant": "Ablation: No Hierarchical Shrinkage",
+        "utility_ci": {
+          "mean": 0.333315,
+          "ci_low": 0.328271,
+          "ci_high": 0.338359,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.11893
+      },
+      {
+        "stream_mode": "blocks",
+        "variant": "Ablation: Coupled Scalar Cost",
+        "utility_ci": {
+          "mean": 0.329948,
+          "ci_low": 0.327575,
+          "ci_high": 0.332321,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13556
+      },
+      {
+        "stream_mode": "blocks",
+        "variant": "Ablation: Static (No Online Updates)",
+        "utility_ci": {
+          "mean": 0.319027,
+          "ci_low": 0.317405,
+          "ci_high": 0.320649,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.09474
+      },
+      {
+        "stream_mode": "interleaved",
+        "variant": "RouteForge-SGA (Full)",
+        "utility_ci": {
+          "mean": 0.320242,
+          "ci_low": 0.312426,
+          "ci_high": 0.328058,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13479
+      },
+      {
+        "stream_mode": "interleaved",
+        "variant": "Ablation: No ForgeGuard",
+        "utility_ci": {
+          "mean": 0.312165,
+          "ci_low": 0.304908,
+          "ci_high": 0.319422,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13259
+      },
+      {
+        "stream_mode": "interleaved",
+        "variant": "Ablation: No Hierarchical Shrinkage",
+        "utility_ci": {
+          "mean": 0.318592,
+          "ci_low": 0.308596,
+          "ci_high": 0.328589,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13312
+      },
+      {
+        "stream_mode": "interleaved",
+        "variant": "Ablation: Coupled Scalar Cost",
+        "utility_ci": {
+          "mean": 0.325434,
+          "ci_low": 0.31573,
+          "ci_high": 0.335138,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.13326
+      },
+      {
+        "stream_mode": "interleaved",
+        "variant": "Ablation: Static (No Online Updates)",
+        "utility_ci": {
+          "mean": 0.318271,
+          "ci_low": 0.316157,
+          "ci_high": 0.320386,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "cost_per_1k_mean": 0.09475
+      }
+    ],
+    "E14_online_economics": {
+      "warm_train_dense_supervision_usd": 10.8877,
+      "scenarios": [
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "total_learning_overhead_usd": 11.7713,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": 0.28974,
+          "sa_bep_queries": 24035.7,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.6684,
+              "net_savings_usd": -6.8739
+            },
+            "H_100000": {
+              "sa_cr": 0.6382,
+              "net_savings_usd": 37.2031
+            },
+            "H_1000000": {
+              "sa_cr": 0.5352,
+              "net_savings_usd": 477.9729
+            }
+          },
+          "feedback_rate_assumed": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 1104,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "total_learning_overhead_usd": 11.1085,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": 0.43977,
+          "sa_bep_queries": 22682.3,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.604,
+              "net_savings_usd": -6.2111
+            },
+            "H_100000": {
+              "sa_cr": 0.6318,
+              "net_savings_usd": 37.8659
+            },
+            "H_1000000": {
+              "sa_cr": 0.5346,
+              "net_savings_usd": 478.6357
+            }
+          },
+          "feedback_rate_assumed": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 442,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "total_learning_overhead_usd": 10.9761,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": 0.46974,
+          "sa_bep_queries": 22411.9,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.5911,
+              "net_savings_usd": -6.0787
+            },
+            "H_100000": {
+              "sa_cr": 0.6305,
+              "net_savings_usd": 37.9983
+            },
+            "H_1000000": {
+              "sa_cr": 0.5344,
+              "net_savings_usd": 478.7681
+            }
+          },
+          "feedback_rate_assumed": 0.1
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.001,
+          "total_learning_overhead_usd": 15.3057,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": -0.51026,
+          "sa_bep_queries": 31252.5,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 2.0121,
+              "net_savings_usd": -10.4083
+            },
+            "H_100000": {
+              "sa_cr": 0.6726,
+              "net_savings_usd": 33.6687
+            },
+            "H_1000000": {
+              "sa_cr": 0.5386,
+              "net_savings_usd": 474.4385
+            }
+          },
+          "feedback_rate_assumed": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 1104,
+          "judge_cost_per_feedback_usd": 0.001,
+          "total_learning_overhead_usd": 11.9917,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": 0.23986,
+          "sa_bep_queries": 24485.7,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.6899,
+              "net_savings_usd": -7.0943
+            },
+            "H_100000": {
+              "sa_cr": 0.6404,
+              "net_savings_usd": 36.9827
+            },
+            "H_1000000": {
+              "sa_cr": 0.5354,
+              "net_savings_usd": 477.7525
+            }
+          },
+          "feedback_rate_assumed": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 442,
+          "judge_cost_per_feedback_usd": 0.001,
+          "total_learning_overhead_usd": 11.3297,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": 0.3897,
+          "sa_bep_queries": 23134.0,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.6255,
+              "net_savings_usd": -6.4323
+            },
+            "H_100000": {
+              "sa_cr": 0.6339,
+              "net_savings_usd": 37.6447
+            },
+            "H_1000000": {
+              "sa_cr": 0.5348,
+              "net_savings_usd": 478.4145
+            }
+          },
+          "feedback_rate_assumed": 0.1
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.005,
+          "total_learning_overhead_usd": 32.9777,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": -4.51026,
+          "sa_bep_queries": 67336.6,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 3.7306,
+              "net_savings_usd": -28.0803
+            },
+            "H_100000": {
+              "sa_cr": 0.8444,
+              "net_savings_usd": 15.9967
+            },
+            "H_1000000": {
+              "sa_cr": 0.5558,
+              "net_savings_usd": 456.7665
+            }
+          },
+          "feedback_rate_assumed": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 1104,
+          "judge_cost_per_feedback_usd": 0.005,
+          "total_learning_overhead_usd": 16.4077,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": -0.75969,
+          "sa_bep_queries": 33502.6,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 2.1193,
+              "net_savings_usd": -11.5103
+            },
+            "H_100000": {
+              "sa_cr": 0.6833,
+              "net_savings_usd": 32.5667
+            },
+            "H_1000000": {
+              "sa_cr": 0.5397,
+              "net_savings_usd": 473.3365
+            }
+          },
+          "feedback_rate_assumed": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "router_cost_per_1k_usd": 0.53841,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 47.64,
+          "cost_per_successful_task_router_usd": 0.001125,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.47838,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": -0.00472,
+          "online_feedback_calls": 442,
+          "judge_cost_per_feedback_usd": 0.005,
+          "total_learning_overhead_usd": 13.0977,
+          "net_savings_per_1k_post_learning_usd": 0.48974,
+          "net_savings_per_1k_continuous_judge_usd": -0.01048,
+          "sa_bep_queries": 26744.0,
+          "sa_cr_by_horizon": {
+            "H_10000": {
+              "sa_cr": 1.7974,
+              "net_savings_usd": -8.2003
+            },
+            "H_100000": {
+              "sa_cr": 0.6511,
+              "net_savings_usd": 35.8767
+            },
+            "H_1000000": {
+              "sa_cr": 0.5365,
+              "net_savings_usd": 476.6465
+            }
+          },
+          "feedback_rate_assumed": 0.1
+        }
+      ]
+    },
+    "E15_cpu_latency": {
+      "n_measured": 500,
+      "featurize_ms": {
+        "p50": 2.828,
+        "p95": 4.162,
+        "p99": 5.146
+      },
+      "policy_select_ms": {
+        "p50": 0.559,
+        "p95": 0.699,
+        "p99": 0.955
+      },
+      "end_to_end_router_ms": {
+        "p50": 3.383,
+        "p95": 4.878,
+        "p99": 5.85
+      },
+      "online_update_ms": {
+        "p50": 0.396,
+        "p95": 0.512,
+        "p99": 0.718
+      },
+      "throughput_qps": 279.5
+    },
+    "E16_frozen_test_and_audits": {
+      "frozen_test_results": [
+        {
+          "setting": "a1.0_b0.0",
+          "policy": "honest_best_fixed",
+          "frozen_test_util": 0.70575,
+          "frozen_test_perf": 0.70575,
+          "frozen_test_cost_per_1k": 0.59956,
+          "delta_vs_fixed": {
+            "mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.80231,
+              "perf": 0.80231,
+              "cost_1k": 0.46039
+            },
+            "P1_memory": {
+              "util": 0.27628,
+              "perf": 0.27628,
+              "cost_1k": 1.09337
+            },
+            "P2_timeseries": {
+              "util": 0.45669,
+              "perf": 0.45669,
+              "cost_1k": 1.88475
+            },
+            "P3_multimodal": {
+              "util": 0.37267,
+              "perf": 0.37267,
+              "cost_1k": 0.67189
+            }
+          }
+        },
+        {
+          "setting": "a1.0_b0.0",
+          "policy": "sga_warm_only",
+          "frozen_test_util": 0.71788,
+          "frozen_test_perf": 0.71788,
+          "frozen_test_cost_per_1k": 0.50022,
+          "delta_vs_fixed": {
+            "mean": 0.012128,
+            "ci_low": 0.002336,
+            "ci_high": 0.021761,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.8094,
+              "perf": 0.8094,
+              "cost_1k": 0.39348
+            },
+            "P1_memory": {
+              "util": 0.26725,
+              "perf": 0.26725,
+              "cost_1k": 0.94388
+            },
+            "P2_timeseries": {
+              "util": 0.6378,
+              "perf": 0.6378,
+              "cost_1k": 1.37131
+            },
+            "P3_multimodal": {
+              "util": 0.3913,
+              "perf": 0.3913,
+              "cost_1k": 0.4788
+            }
+          }
+        },
+        {
+          "setting": "a1.0_b0.0",
+          "policy": "linucb_post_bandit_stream",
+          "frozen_test_util": 0.64164,
+          "frozen_test_perf": 0.64164,
+          "frozen_test_cost_per_1k": 0.12169,
+          "delta_vs_fixed": {
+            "mean": -0.064112,
+            "ci_low": -0.077551,
+            "ci_high": -0.051384,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.71558,
+              "perf": 0.71558,
+              "cost_1k": 0.08834
+            },
+            "P1_memory": {
+              "util": 0.26093,
+              "perf": 0.26093,
+              "cost_1k": 0.14671
+            },
+            "P2_timeseries": {
+              "util": 0.68504,
+              "perf": 0.68504,
+              "cost_1k": 0.63803
+            },
+            "P3_multimodal": {
+              "util": 0.3354,
+              "perf": 0.3354,
+              "cost_1k": 0.21521
+            }
+          }
+        },
+        {
+          "setting": "a1.0_b0.0",
+          "policy": "sga_post_bandit_stream",
+          "frozen_test_util": 0.65363,
+          "frozen_test_perf": 0.65363,
+          "frozen_test_cost_per_1k": 0.24692,
+          "delta_vs_fixed": {
+            "mean": -0.052122,
+            "ci_low": -0.06429,
+            "ci_high": -0.038966,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.72701,
+              "perf": 0.72701,
+              "cost_1k": 0.22747
+            },
+            "P1_memory": {
+              "util": 0.2874,
+              "perf": 0.2874,
+              "cost_1k": 0.16272
+            },
+            "P2_timeseries": {
+              "util": 0.67717,
+              "perf": 0.67717,
+              "cost_1k": 0.55407
+            },
+            "P3_multimodal": {
+              "util": 0.3354,
+              "perf": 0.3354,
+              "cost_1k": 0.55139
+            }
+          }
+        },
+        {
+          "setting": "a0.8_b0.2",
+          "policy": "honest_best_fixed",
+          "frozen_test_util": 0.50348,
+          "frozen_test_perf": 0.65877,
+          "frozen_test_cost_per_1k": 0.06977,
+          "delta_vs_fixed": {
+            "mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.57167,
+              "perf": 0.73687,
+              "cost_1k": 0.05284
+            },
+            "P1_memory": {
+              "util": 0.19784,
+              "perf": 0.30356,
+              "cost_1k": 0.13342
+            },
+            "P2_timeseries": {
+              "util": 0.37968,
+              "perf": 0.56693,
+              "cost_1k": 0.21898
+            },
+            "P3_multimodal": {
+              "util": 0.23308,
+              "perf": 0.32298,
+              "cost_1k": 0.07503
+            }
+          }
+        },
+        {
+          "setting": "a0.8_b0.2",
+          "policy": "sga_warm_only",
+          "frozen_test_util": 0.51146,
+          "frozen_test_perf": 0.66487,
+          "frozen_test_cost_per_1k": 0.06061,
+          "delta_vs_fixed": {
+            "mean": 0.007975,
+            "ci_low": -0.000127,
+            "ci_high": 0.015939,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.58333,
+              "perf": 0.75094,
+              "cost_1k": 0.05165
+            },
+            "P1_memory": {
+              "util": 0.21356,
+              "perf": 0.30011,
+              "cost_1k": 0.07866
+            },
+            "P2_timeseries": {
+              "util": 0.38429,
+              "perf": 0.53543,
+              "cost_1k": 0.1306
+            },
+            "P3_multimodal": {
+              "util": 0.16144,
+              "perf": 0.24845,
+              "cost_1k": 0.11065
+            }
+          }
+        },
+        {
+          "setting": "a0.8_b0.2",
+          "policy": "linucb_post_bandit_stream",
+          "frozen_test_util": 0.45321,
+          "frozen_test_perf": 0.6542,
+          "frozen_test_cost_per_1k": 0.20798,
+          "delta_vs_fixed": {
+            "mean": -0.050272,
+            "ci_low": -0.061511,
+            "ci_high": -0.038901,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.52228,
+              "perf": 0.74227,
+              "cost_1k": 0.21209
+            },
+            "P1_memory": {
+              "util": 0.16972,
+              "perf": 0.25678,
+              "cost_1k": 0.10586
+            },
+            "P2_timeseries": {
+              "util": 0.23745,
+              "perf": 0.44882,
+              "cost_1k": 0.36052
+            },
+            "P3_multimodal": {
+              "util": 0.1834,
+              "perf": 0.34783,
+              "cost_1k": 0.28125
+            }
+          }
+        },
+        {
+          "setting": "a0.8_b0.2",
+          "policy": "sga_post_bandit_stream",
+          "frozen_test_util": 0.46323,
+          "frozen_test_perf": 0.61901,
+          "frozen_test_cost_per_1k": 0.0948,
+          "delta_vs_fixed": {
+            "mean": -0.040252,
+            "ci_low": -0.052182,
+            "ci_high": -0.028,
+            "estimator_id": "paired-bootstrap-95-B1000",
+            "n": 3432
+          },
+          "by_phase": {
+            "P0_generic": {
+              "util": 0.52278,
+              "perf": 0.69398,
+              "cost_1k": 0.09605
+            },
+            "P1_memory": {
+              "util": 0.21496,
+              "perf": 0.29536,
+              "cost_1k": 0.06322
+            },
+            "P2_timeseries": {
+              "util": 0.34829,
+              "perf": 0.48031,
+              "cost_1k": 0.10663
+            },
+            "P3_multimodal": {
+              "util": 0.18434,
+              "perf": 0.29193,
+              "cost_1k": 0.14585
+            }
+          }
+        }
+      ],
+      "off_policy_sndr_audit": {
+        "available": true,
+        "n_observed": 4418,
+        "missing_rate": 0.0,
+        "match_rate": 0.4955,
+        "ess": 436.82,
+        "ess_ratio": 0.0989,
+        "max_weight": 24.828,
+        "pct_clipped": 0.0172,
+        "dm_estimate": 0.27497,
+        "snips_estimate": 0.320207,
+        "sndr_estimate": 0.320808,
+        "clip_sensitivity": {
+          "clip_5": 0.31446,
+          "clip_10": 0.317119,
+          "clip_20": 0.320808,
+          "clip_50": 0.322599
+        },
+        "true_offline_fixed_utility_for_audit": 0.340651
+      },
+      "vllm_sr_decision_harness": {
+        "sealed": true,
+        "manifest_id": "vllm-sr-decision-xroutebench-v1",
+        "manifest_version": "1.0.0",
+        "manifest_digest": "f05cd60de78cc49a3d8c2f6855e196a889dfc3d4fcb92214410c0cbeb6d3dffe",
+        "n_cases_verified": 60,
+        "n_seeds_verified": 5,
+        "policies": {
+          "prior_seeded_thompson": {
+            "quality": {
+              "mean": 0.603333,
+              "ci_low": 0.569329,
+              "ci_high": 0.637338,
+              "estimator_id": "student-t-95-df4",
+              "n": 5
+            },
+            "cost_usd": {
+              "mean": 0.000161,
+              "ci_low": 7.6e-05,
+              "ci_high": 0.000245,
+              "estimator_id": "student-t-95-df4",
+              "n": 5
+            },
+            "decision_accuracy": {
+              "mean": 0.173333,
+              "ci_low": 0.035595,
+              "ci_high": 0.311072,
+              "estimator_id": "student-t-95-df4",
+              "n": 5
+            }
+          }
+        }
+      }
+    }
+  }
+}

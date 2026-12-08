@@ -2,21 +2,41 @@ name: RouteForge CI
 
 on:
   push:
-    branches: [main]
+    branches: ["main", "v0.2-*", "research/*"]
   pull_request:
-    branches: [main]
+    branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools wheel
           pip install -e ".[dev]"
-      - name: Run behavioral, leakage, security, and API tests
-        run: pytest -v
+      - name: Cache xRouteBench dataset
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/xroutebench/llm_candidates
+            data/xroutebench/llmrouter_generic
+            data/xroutebench/memory_locomo
+            data/xroutebench/memory_longmemeval
+            data/xroutebench/timeseries
+            data/xroutebench/multimodal_mathvista
+            data/xroutebench/multimodal_geometry3k
+            data/xroutebench/README.md
+          key: xroutebench-${{ hashFiles('data/xroutebench/manifest.json') }}
+      - name: Download & SHA256-verify xRouteBench dataset
+        run: python scripts/download_xroutebench.py --strict-manifest
+      - name: Run full test suite (behavioral, integrity, leakage, concurrency, security, API)
+        run: pytest -v --strict-markers

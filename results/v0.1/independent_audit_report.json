@@ -1,0 +1,85 @@
+{
+  "audit_passed": true,
+  "critical_failures": [],
+  "checks": {
+    "independent_train_tie_rate": 0.9354,
+    "independent_raw_train_test_overlaps": {
+      "llmrouter_generic": 0,
+      "memory_locomo": 0,
+      "memory_longmemeval": 0,
+      "timeseries": 0,
+      "multimodal_mathvista": 0,
+      "multimodal_geometry3k": 0
+    },
+    "independent_global_train_test_overlap": 0,
+    "e06_estimator_id_audit_passed": true,
+    "e10_zero_eligibility_violations": true,
+    "e06_adversarial_comparison": [
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "sga_util": 0.477042,
+        "fixed_util": 0.483094,
+        "linucb_util": 0.479081,
+        "tracker_util": 0.470232,
+        "winner_knn_util": 0.417192,
+        "sga_minus_fixed": -0.00605,
+        "sga_minus_linucb": -0.00204,
+        "sga_beats_linucb": false,
+        "sga_beats_or_matches_fixed_within_1pct": true,
+        "sga_cost_1k": 0.81895,
+        "fixed_cost_1k": 1.02835
+      },
+      {
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "sga_util": 0.477455,
+        "fixed_util": 0.483094,
+        "linucb_util": 0.480492,
+        "tracker_util": 0.443045,
+        "winner_knn_util": 0.41676,
+        "sga_minus_fixed": -0.00564,
+        "sga_minus_linucb": -0.00304,
+        "sga_beats_linucb": false,
+        "sga_beats_or_matches_fixed_within_1pct": true,
+        "sga_cost_1k": 0.63409,
+        "fixed_cost_1k": 1.02835
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "sga_util": 0.333486,
+        "fixed_util": 0.340651,
+        "linucb_util": 0.300731,
+        "tracker_util": 0.310774,
+        "winner_knn_util": 0.326021,
+        "sga_minus_fixed": -0.00716,
+        "sga_minus_linucb": 0.03275,
+        "sga_beats_linucb": true,
+        "sga_beats_or_matches_fixed_within_1pct": true,
+        "sga_cost_1k": 0.12376,
+        "fixed_cost_1k": 0.11882
+      },
+      {
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "sga_util": 0.320242,
+        "fixed_util": 0.340651,
+        "linucb_util": 0.299051,
+        "tracker_util": 0.283841,
+        "winner_knn_util": 0.323312,
+        "sga_minus_fixed": -0.02041,
+        "sga_minus_linucb": 0.02119,
+        "sga_beats_linucb": true,
+        "sga_beats_or_matches_fixed_within_1pct": false,
+        "sga_cost_1k": 0.13479,
+        "fixed_cost_1k": 0.11882
+      }
+    ],
+    "e16_sndr_abs_error_vs_truth": 0.01984,
+    "e16_sndr_ess": 436.82,
+    "vllm_sr_harness_sealed": true,
+    "e15_cpu_p99_under_25ms": true,
+    "e15_cpu_p99_ms": 5.85
+  }
+}
