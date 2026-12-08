@@ -38,5 +38,13 @@ jobs:
           key: xroutebench-${{ hashFiles('data/xroutebench/manifest.json') }}
       - name: Download & SHA256-verify xRouteBench dataset
         run: python scripts/download_xroutebench.py --strict-manifest
+      - name: Cache RouterBench external dataset
+        uses: actions/cache@v4
+        with:
+          path: data/routerbench/routerbench_0shot.pkl
+          key: routerbench-${{ hashFiles('data/routerbench/manifest.json') }}
+      - name: Download & SHA256-verify RouterBench dataset
+        run: python scripts/download_routerbench.py --strict-manifest
       - name: Run full test suite (behavioral, integrity, leakage, concurrency, security, API)
         run: pytest -v --strict-markers
+

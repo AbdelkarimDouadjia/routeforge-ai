@@ -31,7 +31,15 @@ In `ulab-uiuc/LLMRouter`:
 
 ---
 
-## 3. Verification & Backward Compatibility
-- Zero breaking changes to existing `LLMRouter` configs or default `full_info` PR #209 behavior.
-- Offline unit tests run on CPU in <2s with no external API keys or GPU required.
-- Companion local patch for the Issue #210 tie-breaking & regression test is stored in `docs/contribution/llmrouter_issue210_tie_fix.patch`.
+## 3. Verification & Backward Compatibility (Phase 2 Verified Patch)
+- **Upstream Base Commit**: `ulab-uiuc/LLMRouter @ f026119a18376596ea7254c20493ab5987ed0953`
+- **Exported Minimal Patch**: [`docs/contribution/llmrouter_issue210_tie_fix.patch`](llmrouter_issue210_tie_fix.patch) (vectorized `select_best_routing_rows()` in `llmrouter/utils/dataframe_utils.py`, wired into `KNNRouter`, `MLPRouter`, and `SVMRouter`, with `tests/test_tie_breaking_issue210.py`; verified cleanly with `git apply --check`).
+- Zero breaking changes to existing `LLMRouter` configs (`tie_breaking="first"` preserves legacy `idxmax()` behavior; default `"cost_aware"` is 100% row-order invariant and prefers lower `cost`/`response_time`/`token_num` on ties).
+- **Real Upstream Execution (`pytest -v tests/test_tie_breaking_issue210.py`, including 50,544-row `default_routing_train_data.jsonl`)**:
+```text
+tests/test_tie_breaking_issue210.py::test_cost_aware_tie_breaking_is_row_order_invariant PASSED [ 33%]
+tests/test_tie_breaking_issue210.py::test_drop_all_tie_and_random_modes PASSED [ 66%]
+tests/test_tie_breaking_issue210.py::test_example_dataset_tie_invariance PASSED [100%]
+============================== 3 passed in 4.42s ===============================
+```
+

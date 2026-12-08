@@ -1,0 +1,29 @@
+{
+  "audit_passed": true,
+  "critical_failures": [],
+  "checks": {
+    "xroutebench_manifest_valid": true,
+    "routerbench_manifest_valid": true,
+    "xroutebench_zero_leakage": true,
+    "routerbench_zero_leakage": true,
+    "v01_artifacts_preserved": true,
+    "provenance_present": true,
+    "anytime_cs_type1_controlled": true,
+    "anytime_cs_beats_naive_welch_fpr": true,
+    "anytime_cs_power_ge_90pct": true,
+    "P2_02_xroutebench_primary_bandit_5seeds_complete_policies": true,
+    "P2_02_xroutebench_primary_bandit_5seeds_canonical_student_t_df4": true,
+    "P2_03_routerbench_external_validation_5seeds_complete_policies": true,
+    "P2_03_routerbench_external_validation_5seeds_canonical_student_t_df4": true,
+    "binary_poison_cusum_catches_flips": true,
+    "binary_poison_cusum_low_clean_fp": true,
+    "p07_has_price_aware_fixed": true,
+    "p07_zero_eligibility_violations": true,
+    "p08_strict_cold_start_masking": true,
+    "p09_actual_per_rate_trajectories": true,
+    "p09_separates_ongoing_vs_frozen_bep": true,
+    "live_demo_two_real_models": true,
+    "live_demo_real_execution_mode": true,
+    "live_demo_outage_fallback_worked": true
+  }
+}

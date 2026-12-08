@@ -5,7 +5,7 @@
 <h1 align="center">RouteForge AI</h1>
 
 <p align="center">
-  <strong>Self-learning, cost-aware, and uncertainty-gated LLM routing &amp; evaluation infrastructure.</strong>
+  <strong>Safe-by-default, anytime-valid, cost-aware adaptive LLM routing &amp; evaluation infrastructure.</strong>
 </p>
 
 <p align="center">
@@ -23,16 +23,16 @@
       <sub><b>FastAPI</b></sub>
     </td>
     <td align="center" width="96">
+      <img alt="SQLite" title="SQLite WAL" width="38" height="38" src="https://cdn.simpleicons.org/sqlite/003B57"><br>
+      <sub><b>SQLite WAL</b></sub>
+    </td>
+    <td align="center" width="96">
       <img alt="NumPy" title="NumPy / BLAS" width="38" height="38" src="https://cdn.simpleicons.org/numpy/013243"><br>
       <sub><b>NumPy BLAS</b></sub>
     </td>
     <td align="center" width="96">
       <img alt="SciPy" title="SciPy" width="38" height="38" src="https://cdn.simpleicons.org/scipy/8CAAE6"><br>
       <sub><b>SciPy</b></sub>
-    </td>
-    <td align="center" width="96">
-      <img alt="scikit-learn" title="scikit-learn" width="38" height="38" src="https://cdn.simpleicons.org/scikitlearn/F7931E"><br>
-      <sub><b>scikit-learn</b></sub>
     </td>
     <td align="center" width="96">
       <img alt="Pytest" title="Pytest" width="38" height="38" src="https://cdn.simpleicons.org/pytest/0A9EDC"><br>
@@ -46,92 +46,107 @@
 </table>
 
 <p align="center">
-  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Tests: 18 Passing" src="https://img.shields.io/badge/Tests-18%20Passing-16A34A?style=for-the-badge&logo=pytest&logoColor=white">
-  <img alt="Independent Audit: Passed" src="https://img.shields.io/badge/Independent%20Audit-Passed-0F766E?style=for-the-badge">
-  <img alt="Benchmark: xRouteBench" src="https://img.shields.io/badge/Dataset-xRouteBench%20(212K)-6D28D9?style=for-the-badge">
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-D97706?style=for-the-badge">
+  <a href="https://github.com/AbdelkarimDouadjia/routeforge-ai/actions/workflows/ci.yml">
+    <img alt="RouteForge CI" src="https://github.com/AbdelkarimDouadjia/routeforge-ai/actions/workflows/ci.yml/badge.svg?branch=v0.2-phase2">
+  </a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="Phase 2 Audit: 22/22 Passed" src="https://img.shields.io/badge/Phase%202%20Audit-22%2F22%20Passed-0F766E?style=flat-square">
+  <img alt="Benchmarks: xRouteBench + RouterBench" src="https://img.shields.io/badge/Benchmarks-xRouteBench%20%2B%20RouterBench-6D28D9?style=flat-square">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-D97706?style=flat-square">
 </p>
 
 <p align="center">
   <a href="docs/TECHNICAL_REPORT.md"><b>Technical Report</b></a> &nbsp;|&nbsp;
-  <a href="#verified-benchmarks"><b>Benchmarks (E01–E16)</b></a> &nbsp;|&nbsp;
+  <a href="#verified-benchmarks-v02-phase-2"><b>Benchmarks (v0.2)</b></a> &nbsp;|&nbsp;
+  <a href="#real-local-multi-llm-live-execution"><b>Live Local LLM Demo</b></a> &nbsp;|&nbsp;
   <a href="#architecture"><b>Architecture</b></a> &nbsp;|&nbsp;
   <a href="dashboard/index.html"><b>RouteForge Studio</b></a> &nbsp;|&nbsp;
-  <a href="#upstream-open-source-contributions"><b>Upstream Drafts</b></a> &nbsp;|&nbsp;
+  <a href="#upstream-open-source-contributions"><b>Upstream Patches</b></a> &nbsp;|&nbsp;
   <a href="#quick-start"><b>Quick Start</b></a>
 </p>
 
-**RouteForge AI** is an evidence-driven adaptive decision and evaluation layer designed to sit above LLM gateways (vLLM Semantic Router, LiteLLM, TensorZero, or direct provider SDKs). Rather than shipping another static prompt classifier or commodity API proxy, RouteForge reproduces and solves documented failure modes observed across late-2026 open-source routers (`ulab-uiuc/LLMRouter` PR #209 / Issue #210, `vllm-project/semantic-router` PR #3503 / Epic #2333, `LLMRouterBench`, and `SaveRouter`).
+**RouteForge AI** (`v0.2` on `v0.2-phase2`; v0.1 preserved on `main @ b6e34ff`) is an evidence-driven adaptive decision and evaluation layer designed to sit above LLM gateways (vLLM Semantic Router, LiteLLM, TensorZero, Ollama, or OpenAI-compatible inference servers). Rather than shipping another static prompt classifier, RouteForge reproduces and solves documented failure modes across late-2026 open-source routers (`ulab-uiuc/LLMRouter` PR #209 / Issue #210, `vllm-project/semantic-router` PR #3503 / Epic #2333, `OrcaRouter`, `BaRP`, `WISERouter`, `ZeroRouter`, `ConservativeLinUCB`, and `SaveRouter`).
 
 The central research question behind the project:
 
-> Under realistic selected-action (bandit), sparse, and delayed feedback — plus live provider price shocks and domain drift — how can an LLM router learn efficiently **and know when adaptive routing is actually worse than a strong fixed policy**?
+> Under realistic selected-action (bandit), sparse, delayed/out-of-order, and adversarial feedback — plus live provider price shocks and domain drift — how can an LLM router learn safely **and guarantee minimax non-inferiority when a fixed policy sits near the Pareto ceiling while still capturing large contextual gains when model specialization is strong**?
 
 ---
 
 ## Table of Contents
 
-1. [What RouteForge Solves](#what-routeforge-solves)
-2. [Verified Benchmarks (`E01–E16`)](#verified-benchmarks)
-3. [Architecture](#architecture)
-4. [Deliverables & RouteForge Studio](#deliverables--routeforge-studio)
-5. [Security, Governance & Honest Limitations](#security-governance--honest-limitations)
-6. [Upstream Open-Source Contributions](#upstream-open-source-contributions)
-7. [Repository Structure](#repository-structure)
-8. [Quick Start & Reproducibility](#quick-start)
-9. [Citation & Author](#citation--author)
+1. [What RouteForge AI v0.2 Solves](#what-routeforge-ai-v02-solves)
+2. [Verified Benchmarks (v0.2 Phase 2)](#verified-benchmarks-v02-phase-2)
+3. [Real Local Multi-LLM Live Execution](#real-local-multi-llm-live-execution)
+4. [Architecture](#architecture)
+5. [Deliverables & RouteForge Studio](#deliverables--routeforge-studio)
+6. [Security, Persistence & Honest Limitations](#security-persistence--honest-limitations)
+7. [Upstream Open-Source Contributions](#upstream-open-source-contributions)
+8. [Repository Structure](#repository-structure)
+9. [Quick Start & Reproducibility](#quick-start)
+10. [Citation & Author](#citation--author)
 
 ---
 
-## What RouteForge Solves
+## What RouteForge AI v0.2 Solves
 
-| Ecosystem Failure Mode | Evidence Observed (Dec 2026) | RouteForge AI Solution (`RouteForge-SGA`) |
+| Failure Mode | Empirical Evidence | RouteForge AI v0.2 Solution |
 | --- | --- | --- |
-| **Winner-label tie collapse** | `ulab-uiuc/LLMRouter` Issue #210: **93.54%** of generic training queries tie for the best score, turning `idxmax()` into row-order bias (`-0.1562` utility drop). | **Decoupled per-model modeling**: predicts per-arm quality $\hat{q}_k(x)$ and Duan-smeared output tokens + live registry pricing $\hat{c}_k(x;t)$ separately — zero winner-label ties, instant adaptation to price changes. |
-| **Un-gated bandit collapse** | `ulab-uiuc/LLMRouter` PR #209 & `LLMRouterBench`: adaptive routers frequently trail the best fixed model under domain shift or tight headroom. | **`ForgeGuard` sequential arbitration**: model-free **4% `SAFE_FIXED` canary** Welch sequential test + epistemic variance shrinkage and plausible-set UCB filtering — cutting online bandit regret by **82.1%** vs. un-gated `DiscountedLinUCB`. |
-| **Broken benchmark rigor** | `vllm-project/semantic-router` PR #3503 closed over unbound subset cardinality, unwired `quality_seed` priors, and mislabeled `normal-95` CIs. | **Sealed `DecisionModelEvalHarness`**: manifest-locked exact case cardinality, wired `quality_seed` arm priors, and exact canonical `student-t-95-df{n-1}` / paired bootstrap intervals. |
-| **Hidden supervision & serving economics** | `SaveRouter` highlights label acquisition cost, while online routers often ignore continuous LLM-as-a-judge overhead. | **End-to-end SA-BEP / SA-CR economics**: accounts for warm supervision, exploration regret, online feedback, and CPU serving — proving programmatic checks break even in **22.4K–24.0K queries** while continuous `$0.005`/eval judges are net-negative. |
+| **Un-gated adaptive collapse across regimes** | Aggressive bandits (`OrcaRouter`, `BaRP`, `WISERouter`, `DiscountedLinUCB`) lose `-0.010` to `-0.102` when a strong cheap fixed model dominates (`xRouteBench (0.8,0.2)` / `RouterBench (1.0,0.0)`), while static policies forfeit `+0.064–0.079` when specialization is strong (`RouterBench (0.8,0.2)`). | **Safe-by-Default `RouteForge-Meta v0.2`**: arbitrates `{PRICE_AWARE_FIXED, FROZEN_OFFLINE_SGA, NONCONTEXTUAL_TRACKER, ONLINE_SGA_BANDIT}` via preregistered `warm_val` lift gating + time-paired anytime-valid CS — achieving **`-0.0007` worst-case minimax regret** across all 8 benchmark regimes (`14×` better than `OrcaRouter`, `140×` better than `DiscountedLinUCB`). |
+| **Sequential peeking & delayed attribution bugs** | Fixed-horizon Welch `z=1.96` peeking suffers **`37.5%`** null false alarms (`P2_01`), and global mutable strategy state misattributes delayed/jittered feedback. | **Immutable `DecisionEvent` joins + Waudby-Smith & Ramdas (2024) `EmpiricalBernsteinCS`** over Time-Paired Randomized Blocks: **`0.0%` false alarms**, **`100.0%` shift power** (median `130` pairs), `-0.0004` drift at `delay=500, jitter=60`. |
+| **OOD catastrophic forgetting & binary poison blindness** | Exponential discounting (`0.998`) erased warm-start weights on OOD streams (`65.4%` post-stream test acc), and single-point thresholds caught `0.0` binary `{0,1}` label flips. | **Cumulative decoupled Bayesian ridge (`gamma_ctx=1.0`) + exact Bernoulli-LLR Page-CUSUM**: lifts post-stream test accuracy to **`70.3%`** (`xRouteBench`) / **`75.0%`** (`RouterBench`) and quarantines **`132.7`** (`Meta`) / **`49.7`** (`SGA`) binary flips at **`0.0` clean FP**. |
+| **Winner-label tie collapse & hidden supervision cost** | `LLMRouter` Issue #210 (`93.54%` ties → `-0.1562` utility drop) and hidden continuous LLM-judge costs. | **Decoupled per-model quality + live token-pricing** (`#1` 2D Pareto HV on both corpora) + **corrected per-rate SA-BEP economics** proving `25%` sampling at `$0.0002`/eval breaks even in **`34.2K` queries**, while `$0.005`/eval judges stay net-negative at every rate. |
 
 ---
 
-## Verified Benchmarks
+## Verified Benchmarks (v0.2 Phase 2)
 
-All 16 experiments (`E01–E16`) run on **`ulab-ai/xRouteBench`** (**212,058** real executions, **18 LLMs**, **6 domains**) with strict **0 cross-split query leakage**, SHA256-verified raw Parquet manifests, exact paired bootstrap (`B=1000`) and Student-t (`student-t-95-df4`) 95% confidence intervals, and an automated adversarial audit (`scripts/independent_audit.py` → `audit_passed: true`).
+> **Experimental Scope Distinction**: All `P2_01`–`P2_11` multi-seed tables replay real cached LLM outputs/costs from **`ulab-ai/xRouteBench`** (212,058 executions, 18 LLMs) and independent external **`withmartian/routerbench`** (36,497 complete prompts, 11 proprietary & open LLMs, 86 tasks) — both SHA256-verified in CI with **0 cross-split text overlap** — combined with simulated operational shocks. Real live local LLM execution is reported separately in [Real Local Multi-LLM Live Execution](#real-local-multi-llm-live-execution). All historical v0.1 outputs (`E01–E16`) are preserved untouched in [`results/v0.1/`](results/v0.1/).
 
 <p align="center">
-  <img src="assets/benchmarks_overview.svg" alt="RouteForge AI Verified Benchmark Overview: E04 Pareto Frontier, E06 5-Seed Online Bandit Drift, and E10 3x-4x Price Hike Shock" width="100%">
+  <img src="assets/benchmarks_overview.svg" alt="RouteForge AI Verified Benchmark Overview" width="100%">
 </p>
 
-### 1. Offline Cost-Quality Pareto Dominance (`E03`/`E04`, Untouched `frozen_test`, `N = 3,432`)
+### 1. Cross-Benchmark 12-Policy Online Bandit Suite (`P2_02` & `P2_03`, 5 Seeds, `student-t-95-df4`)
 
-| Cost Weight $\beta$ | `honest_best_fixed` | `winner_knn_repo` (Issue #210) | `lgbm_decoupled` | **`RouteForge-SGA (offline)`** |
-| ---: | --- | --- | --- | --- |
-| `0.0` (Quality) | `0.7057` (`$0.600/1k`) | `0.5496` (`-0.1562`) | `0.6865` (`$0.398/1k`) | **`0.7179`** (`+0.0121 [+0.0023,+0.0218]`, **-16.6% cost**) |
-| `0.1` (Quality+) | `0.5811` (`$0.070/1k`) | `0.5596` (`-0.0215`) | `0.5880` (`$0.165/1k`) | **`0.6001`** (`68.3%` acc, `$0.085/1k`, **#1 utility**) |
-| `0.2` (Balanced) | `0.5035` (`$0.070/1k`) | `0.4934` (`-0.0101`) | `0.5081` (`$0.098/1k`) | **`0.5115`** (`66.5%` acc, `$0.061/1k`, **-13.2% cost**) |
-| `0.4` (Cost-Focused) | `0.3482` (`$0.070/1k`) | — | `0.3614` (`$0.055/1k`) | **`0.3701`** (`66.2%` acc, `$0.040/1k`, **-42.4% cost**) |
+Selected-action bandit utility ($\Delta$ vs. `honest_best_fixed` in parentheses) across all 8 `(benchmark × objective × stream_mode)` cells:
 
-### 2. Primary Selected-Action Bandit Stream (`E06`, 5 Seeds, `N = 4,418` Drift Stream)
+| Policy | xRB `(0.8,0.2)` blk | xRB `(0.8,0.2)` int | xRB `(1.0,0.0)` blk | xRB `(1.0,0.0)` int | RB `(0.8,0.2)` blk | RB `(0.8,0.2)` int | RB `(1.0,0.0)` blk | RB `(1.0,0.0)` int | **Worst-Case $\Delta$** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `honest_best_fixed` | `0.3407` | `0.3407` | `0.4831` | `0.4831` | `0.4643` | `0.4643` | `0.7591` | `0.7591` | `0.0000` |
+| `price_aware_fixed` | `0.3460` (`+0.0054`) | `0.3460` (`+0.0054`) | `0.4831` (`0.0000`) | `0.4831` (`0.0000`) | `0.4556` (`-0.0087`) | `0.4556` (`-0.0087`) | `0.7591` (`0.0000`) | `0.7591` (`0.0000`) | `-0.0087` |
+| `zero_router_pareto` | `0.3414` (`+0.0007`) | `0.3410` (`+0.0004`) | `0.4848` (`+0.0017`) | `0.4820` (`-0.0011`) | `0.4620` (`-0.0023`) | `0.4619` (`-0.0024`) | `0.7324` (`-0.0267`) | `0.7335` (`-0.0256`) | `-0.0267` |
+| `discounted_tracker` | `0.3108` (`-0.0299`) | `0.2838` (`-0.0568`) | `0.4702` (`-0.0129`) | `0.4430` (`-0.0400`) | `0.5141` (`+0.0498`) | `0.4839` (`+0.0196`) | `0.7462` (`-0.0129`) | `0.7529` (`-0.0062`) | `-0.0568` |
+| `discounted_linucb` | `0.3007` (`-0.0399`) | `0.2991` (`-0.0416`) | `0.4791` (`-0.0040`) | `0.4805` (`-0.0026`) | `0.4936` (`+0.0293`) | `0.4806` (`+0.0163`) | `0.6796` (`-0.0795`) | `0.6571` (`-0.1020`) | `-0.1020` |
+| `wiserouter_online` | `0.3068` (`-0.0339`) | `0.3241` (`-0.0166`) | `0.4534` (`-0.0297`) | `0.4678` (`-0.0153`) | `0.4894` (`+0.0251`) | `0.4984` (`+0.0340`) | `0.7436` (`-0.0156`) | `0.7425` (`-0.0166`) | `-0.0339` |
+| `barp_linear` | `0.3211` (`-0.0195`) | `0.3274` (`-0.0133`) | `0.5013` (`+0.0182`) | `0.4976` (`+0.0145`) | `0.5341` (`+0.0698`) | `0.5412` (`+0.0769`) | `0.7462` (`-0.0129`) | `0.7462` (`-0.0130`) | `-0.0195` |
+| `conservative_linucb` | `0.3308` (`-0.0098`) | `0.3293` (`-0.0114`) | `0.5025` (`+0.0194`) | `0.5004` (`+0.0173`) | **`0.5391`** (`+0.0748`) | `0.5389` (`+0.0746`) | `0.7551` (`-0.0040`) | `0.7532` (`-0.0060`) | `-0.0114` |
+| `orcarouter_adaptive` | `0.3305` (`-0.0101`) | `0.3324` (`-0.0082`) | **`0.5083`** (`+0.0252`) | **`0.5059`** (`+0.0228`) | `0.5380` (`+0.0737`) | **`0.5432`** (`+0.0789`) | `0.7521` (`-0.0070`) | `0.7517` (`-0.0074`) | `-0.0101` |
+| **`routeforge_sga_v02`** | `0.3333` (`-0.0073`) | `0.3324` (`-0.0082`) | `0.4995` (`+0.0165`) | `0.4988` (`+0.0157`) | `0.5310` (`+0.0667`) | `0.5319` (`+0.0676`) | `0.7527` (`-0.0064`) | `0.7525` (`-0.0066`) | **`-0.0082`** |
+| **`routeforge_meta_v02`** | **`0.3448`** (`+0.0042`) | **`0.3427`** (`+0.0020`) | `0.4830` (`-0.0001`) | `0.4828` (`-0.0003`) | `0.5323` (`+0.0680`) | `0.5282` (`+0.0639`) | **`0.7584`** (`-0.0007`) | **`0.7586`** (`-0.0005`) | **`-0.0007`** |
 
-| Setting & Stream | `honest_best_fixed` | `winner_knn_repo` | `reward_knn` | `discounted_tracker` | `discounted_linucb` | **`RouteForge-SGA`** |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `(0.8, 0.2)` `blocks` | `0.3407` (`$0.119`) | `0.3260` | `0.2692` | `0.3108` | `0.3007` (`$0.201`) | **`0.3335`** (`+0.0328` vs LinUCB, **82.1% regret cut**) |
-| `(0.8, 0.2)` `interleaved` | `0.3407` (`$0.119`) | `0.3233` | `0.2588` | `0.2838` | `0.2991` (`$0.193`) | **`0.3202`** (`+0.0212` vs LinUCB, **-30.2% cost**) |
-| `(1.0, 0.0)` `blocks` | `0.4831` (`$1.028`) | `0.4172` | `0.4647` | `0.4702` | **`0.4791`** (`$0.470`) | `0.4770` (**-20.4% cost** vs fixed) |
-| `(1.0, 0.0)` `interleaved` | `0.4831` (`$1.028`) | `0.4168` | `0.4641` | `0.4430` | **`0.4805`** (`$0.480`) | `0.4775` (**-38.3% cost** vs fixed) |
+### 2. True 2D Pareto Hypervolume (`P2_04`) & Phase 2 Stress Audits (`P2_01`, `P2_05–P2_10`)
 
-### 3. Operational Stress, Calibration, Economics & Latency (`E07–E16`)
-
-| Experiment | Scope | Verified Result |
+| Experiment | Scope | Verified Phase 2 Result |
 | --- | --- | --- |
-| **E07 Sparse Feedback** | `10%`, `25%`, `50%`, `100%` rates | `RouteForge-SGA` ranks **#1 at every rate** (`10%`: `0.3264` vs `0.3172` LinUCB, `0.3024` Tracker). |
-| **E10 Price Hike & Outage** | `3×–4×` price hike + top-2 outage | **`+0.0697` post-hike utility** over fixed (`0.2904` vs `0.2206`), **-65.8% spend** (`$0.163/1k` vs `$0.476/1k`), **0** outage violations. |
-| **E12 Calibration & Abstention** | Uncertainty quantification | Brier `0.1886`, ECE `0.0973`; abstaining top 20% uncertain queries cuts selective error `33.5% → 27.4%`. |
-| **E13 5-Seed Ablations** | Component attribution | Removing `ForgeGuard` drops utility `-0.0092` (`blocks`) and `-0.0081` (`interleaved`). |
-| **E14 Online Economics** | Total cost of ownership | `$10.89` warm supervision + `$0.0002`/eval checks break even in **22.4K–24.0K queries** (`47.6%` savings); `$0.005`/eval LLM judge is net-negative. |
-| **E15 CPU Latency** | 2 vCPUs, zero GPU | Policy select **`0.559 ms` P50 / `0.955 ms` P99**; end-to-end **`3.38 ms` P50 / `5.85 ms` P99** (**279.5 QPS**); update **`0.396 ms` P50**. |
-| **E16 Off-Policy & vLLM-SR** | Counterfactual SNDR + harness | SNDR `ESS = 436.8`, abs err `0.0198`; vLLM-SR harness sealed (`60 cases × 5 seeds`, `student-t-95-df4`). |
+| **P2_01 Anytime-Valid CS** | 200 null + 100 shift streams | v0.1 Welch `z=1.96`: **`37.5%`** FPR; v0.2 `EmpiricalBernsteinCS`: **`0.0%`** FPR, **`100.0%`** power (median `130` pairs). |
+| **P2_04 2D Pareto HV** | 7 $\beta$ × 2 untouched tests | `xRouteBench`: **`0.6693`** (`SGA`) > `0.6516` (`LGBM`) > `0.6366` (fixed); `RouterBench`: **`0.7021`** (`SGA`) > `0.6519` (`LGBM`) > `0.6291` (fixed). |
+| **P2_05 Delayed & Jittered** | `delay=0..500, jitter=0..60` | `RouteForge-Meta v0.2` degrades `-0.0004` (`0.3427 → 0.3423`) vs `-0.0178` for `OrcaRouter`. |
+| **P2_06 Binary Poison CUSUM** | 500-step `{0,1}` label-flip attack | `RouteForge-Meta` quarantines **`132.7`**, `RouteForge-SGA v0.2` quarantines **`49.7`** (up from **`0.0`** in v0.1), both **`0.0` clean FP**. |
+| **P2_07 Price Shock & Outage** | 3×–4× hike + top-2 outage | `RouteForge-Meta v0.2`: `0.3237` (`$0.0605/1k`, **-87.3% spend** vs stale fixed `0.2206`), beating `OrcaRouter` (`0.3193`) & matching `PriceAwareFixed` (`0.3252`); `0` violations. |
+| **P2_08 Zero-Leakage Cold-Start** | Strict token/cost masking | `RouteForge-SGA v0.2` (`0.2519`, `11.5%` adoption) beats `DiscountedTracker` (`0.2236`, `+0.0283`). |
+| **P2_09 Corrected Economics** | Actual per-rate trajectories | `25%` sampling + `$0.0002`/eval checks: **`34.2K` ongoing BEP** (`35.98%` cost cut); `$0.005`/eval LLM judge remains net-negative at every rate (`10%` `SA-CR = 1.279`). |
+| **E15 CPU Latency** | 2 vCPUs, zero GPU | Policy select **`0.559 ms` P50 / `0.955 ms` P99**; end-to-end **`3.38 ms` P50 / `5.85 ms` P99** (**279.5 QPS**). |
+
+---
+
+## Real Local Multi-LLM Live Execution
+
+Strictly separated from offline benchmark replays, [`scripts/run_live_local_demo.py`](scripts/run_live_local_demo.py) routes real live prompts across **two local open-weights GGUF models** (`SmolLM2-135M-Instruct-Q4_K_M` on `:18081` + `Qwen2.5-0.5B-Instruct-Q4_K_M` on `:18082` via `llama.cpp` `llama-server`, zero paid API spend) through RouteForge's SQLite-backed FastAPI `/v1/chat/completions` endpoint (logged in [`results/live_local_inference_demo.json`](results/live_local_inference_demo.json)):
+
+- **Execution Mode**: `live_openai_compatible` across both real local backends (`SmolLM2-135M` handles fast factual QA in `719–1012 ms`; `Qwen2.5-0.5B` solves arithmetic, strict JSON, and Python code generation).
+- **Verified Live Outcome**: **9 / 10 (90%)** exact programmatic verification, **`3.30 ms`** mean routing overhead (`3.66 s` mean real CPU generation), **11/11** feedback records durably persisted in WAL SQLite.
+- **Verified Live Outage Fallback**: Terminating the `SmolLM2-135M` server on `:18081` mid-session triggered automatic fallback (`fallback_used: true`, `URLError: Connection refused`) to `Qwen2.5-0.5B` (`:18082`), returning the exact verified answer `"19"` in `962.6 ms`.
 
 ---
 
@@ -139,20 +154,19 @@ All 16 experiments (`E01–E16`) run on **`ulab-ai/xRouteBench`** (**212,058** r
 
 ```mermaid
 flowchart LR
-  Client[Client / Gateway<br/>OpenAI API or /v1/route] --> Sec[Security Guard<br/>Role Auth · Rate Limit · Redaction]
+  Client[Client / Gateway<br/>/v1/route or /v1/chat/completions] --> Sec[Security & Budget Guard<br/>Role Auth · Rate Limit · Tenant USD Cap 402 · Redaction]
   Sec --> Feat[PreDecisionFeaturizer<br/>TF-IDF + SVD-48 + 12 Lexical]
   Sec --> Reg[(Time-Dependent<br/>ModelRegistry<br/>Live Pricing & Eligibility)]
-  Feat --> SGA[RouteForge-SGA Engine<br/>Decoupled Quality + Duan Token Cost<br/>Vectorized BLAS Bayesian Residual]
-  Reg --> SGA
-  SGA --> Guard{ForgeGuard<br/>4% SAFE_FIXED Canary<br/>Welch Sequential Test}
-  Guard -->|ADAPTIVE| Plaus[Plausible-Set UCB<br/>Exact Propensity Logging]
-  Guard -->|SAFE_FIXED| Fixed[Validation-Selected<br/>Fixed Champion]
-  Plaus --> Exec[Selected LLM Execution]
+  Feat --> Meta[RouteForge-Meta v0.2<br/>Warm-Val Lift Gate + Time-Paired<br/>Empirical-Bernstein Anytime CS]
+  Reg --> Meta
+  Meta --> SGA[RouteForge-SGA v0.2<br/>Decoupled Quality + Duan Token Cost<br/>Cumulative Bayesian Ridge + CLUCB]
+  Meta --> Fixed[PriceAwareFixed<br/>Live-Price Re-Ranked Champion]
+  SGA --> Exec[RoutedInferenceExecutor<br/>Ollama / OpenAI-Compatible<br/>Automatic Timeout & Outage Fallback]
   Fixed --> Exec
-  Exec --> Audit[(Signed Decision Log<br/>& Versioned Checkpoints)]
-  Audit --> FB[/v1/feedback<br/>HMAC Token + Idempotency/]
-  FB --> SGA
-  Audit --> Replay[Counterfactual Replay<br/>SNDR / SNIPS & Rollback]
+  Exec --> DB[(WAL SQLiteStateStore<br/>Immutable DecisionEvent · Pricing Snapshot<br/>Idempotency · Checkpoints · Budgets)]
+  DB --> FB[/v1/feedback<br/>HMAC Token + UNIQUE decision_id<br/>Bernoulli-LLR CUSUM Poison Guard/]
+  FB --> Meta
+  DB --> Replay[Counterfactual Replay<br/>SNDR / SNIPS & Rollback]
 ```
 
 ---
@@ -161,40 +175,40 @@ flowchart LR
 
 | Artifact | Purpose |
 | --- | --- |
-| [`dashboard/index.html`](dashboard/index.html) | **RouteForge Studio**: self-contained offline interactive explorer backed by exact E01–E16 experimental JSON (no server required). |
-| [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) | Complete research report, algorithm derivation, statistical protocol, empirical findings, and rubric self-assessment (`91.0 / 100`). |
-| [`results/experiment_results.json`](results/experiment_results.json) | Frozen, machine-readable outputs for all 16 experiments (`E01–E16`) with exact CI metadata. |
-| [`results/independent_audit_report.json`](results/independent_audit_report.json) | Adversarial audit verification (`audit_passed: true`, `0` critical failures, zero-leakage & SHA256 checks). |
-| [`docs/claims_registry.json`](docs/claims_registry.json) | Machine-readable mapping from every quantitative claim to its generating script and artifact line. |
-| [`docs/PORTFOLIO_MATERIALS.md`](docs/PORTFOLIO_MATERIALS.md) | Executive summary, CV bullets, technical interview Q&A, and system design talking points. |
+| [`dashboard/index.html`](dashboard/index.html) | **RouteForge Studio**: self-contained offline interactive explorer backed by verified v0.1 + v0.2 experimental JSON and live local LLM traces. |
+| [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) | Complete Phase 1 + Phase 2 research report, derivations, cross-benchmark SOTA comparisons, and honest revised rubric assessment (`89.0 / 100` vs. v0.1 external `76.0 / 100`). |
+| [`results/phase2_results.json`](results/phase2_results.json) | Provenance-locked Phase 2 confirmatory suite (`P2_01–P2_11`, `run_id=p2_confirmatory_v020`) plus CSVs (`P2_xroutebench_5seeds.csv`, `P2_routerbench_5seeds.csv`). |
+| [`results/phase2_audit_report.json`](results/phase2_audit_report.json) | Automated Phase 2 verification output (`22/22` checks passed, `audit_passed: true`, zero leakage on both corpora). |
+| [`results/live_local_inference_demo.json`](results/live_local_inference_demo.json) | Real 2-LLM local CPU execution trace (`SmolLM2-135M` + `Qwen2.5-0.5B`) + live outage fallback proof. |
+| [`results/v0.1/`](results/v0.1/) | Preserved historical v0.1 experimental artifacts (`E01–E16`) for transparent v0.1 → v0.2 comparison. |
+| [`docs/claims_registry.json`](docs/claims_registry.json) | Machine-readable mapping from every quantitative claim (`C01–C10`) to its exact artifact and limitations. |
 
 ---
 
-## Security, Governance & Honest Limitations
+## Security, Persistence & Honest Limitations
 
 ### Production Trust & Safety Controls ([`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md))
-- **Role-separated API authentication**: user routing keys cannot invoke admin model-pricing updates or policy rollbacks.
-- **Feedback spoofing & replay defense**: `/v1/feedback` requires decision-bound HMAC-SHA256 signatures and enforces idempotency key deduplication.
-- **Hard pre-routing eligibility**: [`ModelRegistry`](src/routeforge/registry/models.py) blocks outages, disallowed providers, latency/context violations, and unknown pricing (unknown prices are never coerced to `$0`).
-- **Privacy & safe operations**: prompts are fingerprinted via SHA256 with secret redaction, bounded prompt sizes, sliding-window rate limits, and one-command checkpoint rollback (`/v1/policies/rollback`).
+- **Role-separated API auth & HMAC-bound feedback**: user keys cannot invoke admin pricing/rollback routes; `/v1/feedback` enforces HMAC-SHA256 decision tokens and atomic SQLite `UNIQUE(decision_id)` + `UNIQUE(idempotency_key)` deduplication.
+- **Durable WAL SQLite state & concurrency safety**: [`SQLiteStateStore`](src/routeforge/storage/sqlite_store.py) persists decisions, decision-time pricing snapshots, feedback, checkpoints, and atomic per-tenant USD budgets (HTTP 402) across restarts; `threading.RLock` + per-request `(alpha, beta)` eliminate shared-weight races.
+- **Binary poison defense & hard eligibility**: [`BernoulliCUSUMPoisonDetector`](src/routeforge/policies/safety.py) catches sustained `{0,1}` label flips; [`ModelRegistry`](src/routeforge/registry/models.py) blocks outages, unknown prices (`None` never treated as `$0`), and constraint violations before scoring.
 
-### Honest Negative Findings ([`docs/LIMITATIONS.md`](docs/LIMITATIONS.md))
-We explicitly report where adaptive routing underperforms rather than cherry-picking favorable slices:
-1. **Narrow fixed-model headroom (`E06`)**: At `(0.8, 0.2)` on `xRouteBench`, `gpt-oss-120b` leaves only `0.016` domain-oracle headroom; no online bandit beats `honest_best_fixed`. `RouteForge-SGA`'s win is recognizing this and cutting regret by **82.1%** vs. un-gated bandits.
-2. **Binary label-flip poisoning (`E09`)**: Single-point residual quarantine (`> 0.78`) recorded `0.0` triggers on binary `{0, 1}` flips — catching coordinated poisoning requires arm-level sequential CUSUM tracking (scoped for v0.2).
-3. **OOD stream forgetting (`E16`)**: Continuous online updates on an OOD-heavy bandit stream degrade performance on the generic-heavy `frozen_test` split, directly demonstrating why versioned checkpoint rollback is mandatory in production.
+### Honest Limitations ([`docs/LIMITATIONS.md`](docs/LIMITATIONS.md))
+1. **Safety vs. upside tradeoff**: `RouteForge-Meta v0.2` prioritizes minimax safety (`-0.0007` worst-case across 8 regimes), trading away `+0.0165` upside on `xRouteBench (1.0, 0.0)` (captured by `RouteForge-SGA v0.2` at `0.4995`) and `0.006–0.015` vs. un-canaried `OrcaRouter`/`ConservativeLinUCB` on `RouterBench (0.8, 0.2)`.
+2. **Bernoulli-LLR KL boundary**: Binary label-flip detection power naturally scales with $|\hat{p} - 0.5|$ because $\text{KL}(\text{Bern}(1-p)\|\text{Bern}(p)) \to 0$ at $p = 0.5$.
+3. **Evaluation & deployment scope**: Multi-seed `P2_01–P2_10` streams replay cached benchmark executions; live execution is demonstrated on local CPU GGUF servers; multi-replica production scale requires PostgreSQL/Redis + KMS beyond single-node SQLite.
 
 ---
 
 ## Upstream Open-Source Contributions
 
-Prepared as local, maintainer-ready patches and RFCs (kept local pending explicit submission):
+Minimal patches tested directly against live upstream HEAD commits and exported locally (kept local pending explicit owner authorization to open public PRs):
 
-- **`ulab-uiuc/LLMRouter`**:
-  - [`docs/contribution/llmrouter_issue210_tie_fix.patch`](docs/contribution/llmrouter_issue210_tie_fix.patch) — reproducible fix for the 93.54% tie-induced row-order bias in `knnrouter/router.py`.
-  - [`docs/contribution/llmrouter_bandit_drift_pr_draft.md`](docs/contribution/llmrouter_bandit_drift_pr_draft.md) — realistic selected-action bandit drift benchmark extending PR #209 beyond full-information evaluation.
-- **`vllm-project/semantic-router` (v0.5 Ariadne)**:
-  - [`docs/contribution/vllm_sr_decision_eval_rfc_and_harness.md`](docs/contribution/vllm_sr_decision_eval_rfc_and_harness.md) + [`src/routeforge/benchmarks/vllm_sr_harness.py`](src/routeforge/benchmarks/vllm_sr_harness.py) — sealed decision-model evaluation harness addressing every PR #3503 review blocker.
+- **`vllm-project/semantic-router` (`main @ 00e263c54d`, v0.5 Ariadne)**:
+  - [`docs/contribution/vllm_sr_decision_model_eval_harness.patch`](docs/contribution/vllm_sr_decision_model_eval_harness.patch) — Go `DecisionModelEvalHarness` in `pkg/selection` exercising real `DecisionModelSelector` with sealed manifest verification (`go test -v ./pkg/selection -run "TestDecisionModel"` → **5/5 PASS in `0.030s`**).
+  - [`docs/contribution/vllm_sr_decision_eval_rfc_and_harness.md`](docs/contribution/vllm_sr_decision_eval_rfc_and_harness.md) — Epic #2333 / PR #3503 blocker resolution RFC.
+- **`ulab-uiuc/LLMRouter` (`main @ f026119a18`)**:
+  - [`docs/contribution/llmrouter_issue210_tie_fix.patch`](docs/contribution/llmrouter_issue210_tie_fix.patch) — vectorized, row-order-invariant cost-aware tie-breaker (`select_best_routing_rows`) fixing Issue #210 across `KNNRouter`, `MLPRouter`, and `SVMRouter` (`pytest -v tests/test_tie_breaking_issue210.py` → **3/3 PASS in `4.42s`** including 50,544-row `default_routing_train_data.jsonl`).
+  - [`docs/contribution/llmrouter_bandit_drift_pr_draft.md`](docs/contribution/llmrouter_bandit_drift_pr_draft.md) — PR #209 selected-action bandit drift proposal.
 
 ---
 
@@ -202,51 +216,55 @@ Prepared as local, maintainer-ready patches and RFCs (kept local pending explici
 
 ```text
 assets/                    Generated logo, hero banner SVG, and data-driven benchmark SVG figures
-configs/                   Default router, ForgeGuard, and serving YAML configurations
+configs/                   Default router, safety, and serving YAML configurations
 dashboard/                 Self-contained RouteForge Studio interactive web explorer
 docker/                    Production Dockerfile and docker-compose stack
-docs/                      Stage 1–9 research docs, architecture, threat model, limitations & upstream drafts
-results/                   Frozen E01–E16 JSON/CSV outputs and independent adversarial audit report
-scripts/                   Data downloader, independent audit verifier, and README asset builder
+docs/                      Technical report, threat model, limitations, claims registry & upstream patches
+results/                   Phase 2 confirmatory JSON/CSV/audit + live local demo + preserved results/v0.1/
+scripts/                   SHA256 data downloaders, Phase 2 verifier, live local LLM demo & asset builder
 src/routeforge/            Core Python package:
-  ├── api/                 OpenAI-compatible FastAPI routing, feedback, replay & rollback endpoints
+  ├── api/                 Thread-safe OpenAI-compatible FastAPI routing, feedback, replay & rollback endpoints
   ├── benchmarks/          vLLM Semantic Router v0.5 DecisionModelEvalHarness
-  ├── data/                xRouteBench SHA256 verifier & strict zero-leakage splitter
-  ├── evaluation/          Paired bootstrap, exact Student-t CIs, Brier/ECE, SNDR & SA-BEP economics
-  ├── experiments/         Frozen E01–E16 multi-seed evaluation runner
+  ├── data/                xRouteBench + RouterBench SHA256 verifiers & strict zero-leakage splitters
+  ├── evaluation/          Paired bootstrap, Student-t CIs, 2D Pareto HV, Brier/ECE, SNDR & SA-BEP economics
+  ├── experiments/         Phase 1 (run_all.py) + Phase 2 provenance-locked confirmatory suite (run_phase2.py)
   ├── features/            Leak-free TF-IDF + TruncatedSVD-48 + 12 structural lexical featurizer
-  ├── learning/            Causal prequential stream simulator (bandit, sparse, delayed, shock, outage)
-  ├── policies/            RouteForge-SGA + fixed, kNN, LightGBM, tracker & LinUCB baselines
+  ├── inference/           OllamaBackend, OpenAICompatibleBackend, OfflineDryRunBackend & live fallback executor
+  ├── learning/            Causal prequential stream simulator (bandit, sparse, delayed/jittered, poison, shock)
+  ├── policies/            RouteForge-Meta, RouteForge-SGA v0.2, Anytime-Valid CS, CUSUM & 6 late-2026 SOTA competitors
   ├── registry/            Time-dependent pricing snapshots & hard pre-routing eligibility
   ├── replay/              Deterministic historical replay & counterfactual SNDR engine
-  └── security/            Role-separated auth, HMAC feedback tokens, rate limiting & redaction
-tests/                     18 unit, leakage, property-based (Hypothesis), security, API & harness tests
+  ├── security/            Role-separated auth, HMAC feedback tokens, rate limiting & redaction
+  └── storage/             WAL SQLiteStateStore (decisions, idempotency, checkpoints, atomic tenant budgets)
+tests/                     30 unit, leakage, anytime-CS, CUSUM, concurrency, SQLite, security, API & live-fallback tests
 ```
 
 ---
 
 ## Quick Start
 
-Requirements: **Python 3.12+** (CPU-only; no GPU or paid API keys required).
+Requirements: **Python 3.12+** (CPU-only; zero paid API keys required).
 
 ```bash
 # 1. Clone and install editable package with dev dependencies
 git clone https://github.com/AbdelkarimDouadjia/routeforge-ai.git
 cd routeforge-ai
+git checkout v0.2-phase2
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 
-# 2. Download & SHA256-verify ulab-ai/xRouteBench (~35 MB)
+# 2. Download & SHA256-verify both benchmark corpora (xRouteBench ~35 MB + RouterBench ~95 MB)
 make download-data
+make download-routerbench
 
-# 3. Run behavioral, leakage, property, security, API, and vLLM-SR harness tests (18 tests)
+# 3. Run full 30-test suite (integrity, zero-leakage, anytime CS, CUSUM, concurrency, SQLite, API, live fallback)
 make test
 
-# 4. Reproduce the frozen E01–E16 benchmark suite and independent adversarial audit
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m routeforge.experiments.run_all --phase all
-make audit
+# 4. Reproduce Phase 2 confirmatory suite (P2_01–P2_11) and strict 22-check verifier
+make phase2
+make verify-phase2
 
-# 5. Launch the OpenAI-compatible FastAPI routing server
+# 5. Launch the SQLite-backed OpenAI-compatible FastAPI routing server
 make serve
 ```
 

@@ -1,40 +1,47 @@
-"""RouteForge AI FastAPI Service — OpenAI-compatible + Adaptive Decision & Evaluation API.
+"""RouteForge AI v0.2 FastAPI Service — Production-Hardened Routing, Real Local Inference & Persistence.
 
 Endpoints:
   - GET  /health
   - GET  /ready
   - GET  /v1/models
-  - POST /v1/route
-  - POST /v1/chat/completions   (OpenAI-compatible; offline deterministic replay or optional BYOK)
-  - POST /v1/feedback           (Authenticated, decision-bound HMAC token, idempotent)
-  - GET  /v1/decisions/{id}     (Grounded trace with privacy-preserving prompt fingerprint)
+  - POST /v1/route                 (Concurrency-safe per-request weights, hard eligibility, tenant budget check)
+  - POST /v1/chat/completions      (Real local Ollama / OpenAI-compatible execution + timeout fallback, or explicit offline_dry_run)
+  - POST /v1/feedback              (Decision-bound HMAC token, atomic SQLite exactly-once, decision-time pricing snapshot)
+  - GET  /v1/decisions/{id}        (Tenant-isolated grounded trace from durable SQLite store)
   - GET  /v1/policies
-  - POST /v1/policies/rollback  (Admin-only checkpoint rollback)
-  - POST /v1/replay             (Counterfactual SNDR historical replay)
-  - GET  /v1/metrics            (Live operational & economic telemetry)
+  - POST /v1/policies/rollback     (Admin-only durable checkpoint rollback)
+  - POST /v1/admin/models/update   (Admin-only live registry pricing & availability update)
+  - POST /v1/admin/tenants/budget  (Admin-only strict per-tenant spend budget cap)
+  - POST /v1/replay                (Counterfactual SNDR historical replay)
+  - GET  /v1/metrics               (Live operational & economic telemetry)
 """
 
 from __future__ import annotations
 
-import json
+import threading
 import time
 import uuid
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 import numpy as np
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from routeforge.data.xroutebench import load_xroutebench
 from routeforge.features.extractor import PreDecisionFeaturizer
+from routeforge.inference.providers import (
+    OfflineDryRunBackend,
+    RoutedInferenceExecutor,
+)
 from routeforge.policies.baselines import DiscountedTrackerPolicy, FixedModelPolicy
+from routeforge.policies.competitors import PriceAwareFixedPolicy
+from routeforge.policies.meta_router import RouteForgeMetaPolicy
 from routeforge.policies.routeforge_sga import RouteForgeSGAPolicy
 from routeforge.registry.models import ModelRegistry, ModelSpec, PricingSnapshot, RoutingConstraints
 from routeforge.replay.engine import HistoricalReplayEngine, ReplayRecord
-from routeforge.security.guard import AuthPrincipal, SecurityManager, prompt_fingerprint, redact_text
+from routeforge.security.guard import AuthPrincipal, SecurityManager, prompt_fingerprint
+from routeforge.storage.sqlite_store import SQLiteRouteForgeStore
 
 
 # ---------- Request / Response Schemas ----------
@@ -51,7 +58,10 @@ class RouteRequest(BaseModel):
     require_tools: bool = False
     require_structured_output: bool = False
     min_context_window: int = Field(default=0, ge=0)
-    policy_override: Optional[str] = Field(default=None, description="Optional: routeforge_sga | discounted_tracker | honest_best_fixed | cheapest")
+    policy_override: Optional[str] = Field(
+        default=None,
+        description="Optional: routeforge_meta | routeforge_sga | price_aware_fixed | discounted_tracker | honest_best_fixed | cheapest",
+    )
     allow_explore: bool = True
 
 
@@ -69,6 +79,9 @@ class ChatCompletionRequest(BaseModel):
     cost_weight: float = 0.2
     local_only: bool = False
     max_estimated_cost_usd: Optional[float] = None
+    policy_override: Optional[str] = None
+    dry_run: bool = False
+    timeout_s: float = Field(default=45.0, gt=0.1, le=300.0)
 
 
 class FeedbackRequest(BaseModel):
@@ -87,7 +100,10 @@ class RollbackRequest(BaseModel):
 
 
 class ReplayRequest(BaseModel):
-    candidate_policy: str = Field(default="honest_best_fixed", description="honest_best_fixed | discounted_tracker | routeforge_sga")
+    candidate_policy: str = Field(
+        default="honest_best_fixed",
+        description="honest_best_fixed | price_aware_fixed | discounted_tracker | routeforge_sga | routeforge_meta",
+    )
 
 
 class ModelPriceUpdateRequest(BaseModel):
@@ -97,14 +113,28 @@ class ModelPriceUpdateRequest(BaseModel):
     available: Optional[bool] = None
 
 
+class TenantBudgetRequest(BaseModel):
+    tenant_id: str = Field(..., min_length=1)
+    max_spend_usd: float = Field(..., ge=0.0)
+
+
 # ---------- Service State ----------
 
 class RouteForgeState:
-    def __init__(self, data_root: Optional[Path] = None, warm_start: bool = True) -> None:
+    def __init__(
+        self,
+        data_root: Optional[Path] = None,
+        warm_start: bool = True,
+        db_path: str | Path = ":memory:",
+        inference_executor: Optional[RoutedInferenceExecutor] = None,
+        custom_registry: Optional[ModelRegistry] = None,
+    ) -> None:
         self.ready: bool = False
         self.started_at: float = time.time()
+        self._lock = threading.RLock()
         self.security = SecurityManager()
-        self.decisions: Dict[str, Dict[str, Any]] = {}
+        self.store = SQLiteRouteForgeStore(db_path=db_path)
+        self.executor = inference_executor or RoutedInferenceExecutor(default_backend=OfflineDryRunBackend())
         self.latencies_ms: List[float] = []
         self.total_estimated_spend_usd: float = 0.0
         self.total_observed_spend_usd: float = 0.0
@@ -112,11 +142,44 @@ class RouteForgeState:
         self.cost_scale: float = 1e-4
         self.dataset_source: str = "synthetic_minimal"
 
-        if warm_start and data_root is not None and (data_root / "llm_candidates/train.parquet").exists():
+        if custom_registry is not None:
+            self._init_custom_registry(custom_registry)
+        elif warm_start and data_root is not None and (data_root / "llm_candidates/train.parquet").exists():
             self._init_from_xroutebench(data_root)
         else:
             self._init_minimal_fallback()
+
+        # Persist initial warm_start checkpoint durably into SQLite
+        self._persist_checkpoints()
         self.ready = True
+
+    def _persist_checkpoints(self) -> None:
+        for vid in self.sga_policy.checkpoint_ids:
+            cp = self.sga_policy._checkpoints[vid]
+            self.store.save_checkpoint(vid, self.sga_policy.name, cp.step, cp.mode, cp.state)
+
+    def _fit_all_policies(self, X, perf, in_tok, out_tok, costs, X_val=None, perf_val=None, costs_val=None, raw_order=None) -> None:
+        mnames = self.registry.model_names
+        self.meta_policy = RouteForgeMetaPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+        self.sga_policy = RouteForgeSGAPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+        self.price_fixed_policy = PriceAwareFixedPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+        self.tracker_policy = DiscountedTrackerPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+        self.fixed_policy = FixedModelPolicy(mnames, "honest_best_fixed", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+        self.cheapest_policy = FixedModelPolicy(mnames, "cheapest", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
+
+        for p in (
+            self.meta_policy,
+            self.sga_policy,
+            self.price_fixed_policy,
+            self.tracker_policy,
+            self.fixed_policy,
+            self.cheapest_policy,
+        ):
+            p.fit_warm_start(
+                X, perf, in_tok, out_tok, costs, self.registry,
+                X_val=X_val, perf_val=perf_val, costs_val=costs_val, raw_model_order=raw_order,
+            )
+        self.replay_engine = HistoricalReplayEngine(mnames)
 
     def _init_from_xroutebench(self, data_root: Path) -> None:
         bundle = load_xroutebench(data_root)
@@ -125,33 +188,16 @@ class RouteForgeState:
         self.featurizer = PreDecisionFeaturizer(n_svd=48, max_features=8000, random_state=42)
         X_wtr = self.featurizer.fit_transform(bundle.warm_train.queries)
         X_wval = self.featurizer.transform(bundle.warm_val.queries)
-
-        mnames = bundle.warm_train.model_names
-        self.sga_policy = RouteForgeSGAPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.tracker_policy = DiscountedTrackerPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.fixed_policy = FixedModelPolicy(mnames, "honest_best_fixed", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.cheapest_policy = FixedModelPolicy(mnames, "cheapest", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-
-        for p in (self.sga_policy, self.tracker_policy, self.fixed_policy, self.cheapest_policy):
-            p.fit_warm_start(
-                X_wtr, bundle.warm_train.performance, bundle.warm_train.input_tokens,
-                bundle.warm_train.output_tokens, bundle.warm_train.cost, self.registry,
-                X_val=X_wval, perf_val=bundle.warm_val.performance, costs_val=bundle.warm_val.cost,
-                raw_model_order=bundle.warm_train.raw_model_order,
-            )
-        self.replay_engine = HistoricalReplayEngine(mnames)
+        self._fit_all_policies(
+            X_wtr, bundle.warm_train.performance, bundle.warm_train.input_tokens,
+            bundle.warm_train.output_tokens, bundle.warm_train.cost,
+            X_val=X_wval, perf_val=bundle.warm_val.performance, costs_val=bundle.warm_val.cost,
+            raw_order=bundle.warm_train.raw_model_order,
+        )
         self.dataset_source = "ulab-ai/xRouteBench (warm-started)"
 
-    def _init_minimal_fallback(self) -> None:
-        """Minimal deterministic fallback for isolated unit/API tests without parquet files."""
-        specs = [
-            ModelSpec("gpt-oss-20b", "Together", "openai/gpt-oss-20b", "20B", PricingSnapshot(0.05, 0.20), is_local=True, data_residency="local"),
-            ModelSpec("llama-4-maverick", "Together", "meta-llama/Llama-4-Maverick", "402B", PricingSnapshot(0.27, 0.85), is_local=False),
-            ModelSpec("qwen3-coder-next", "Together", "Qwen/Qwen3-Coder-Next", "200B", PricingSnapshot(0.50, 1.20), is_local=False),
-            ModelSpec("cogito-v2-1-671b", "Together", "deepcogito/cogito-v2-1-671b", "671B", PricingSnapshot(1.25, 1.25), is_local=False),
-        ]
-        self.registry = ModelRegistry(specs)
-        mnames = self.registry.model_names
+    def _init_custom_registry(self, registry: ModelRegistry) -> None:
+        self.registry = registry.clone()
         sample_queries = [
             "def quicksort(arr): return sorted(arr)",
             "Write a Python unit test using pytest for binary search.",
@@ -163,26 +209,34 @@ class RouteForgeState:
         self.featurizer = PreDecisionFeaturizer(n_svd=8, max_features=200, random_state=42)
         X = self.featurizer.fit_transform(sample_queries)
         rng = np.random.default_rng(42)
-        N, K = len(sample_queries), len(mnames)
-        perf = np.clip(rng.uniform(0.45, 0.92, size=(N, K)), 0.0, 1.0)
-        in_tok = np.full((N, K), 200.0)
-        out_tok = np.full((N, K), 150.0)
+        N, K = len(sample_queries), len(self.registry.model_names)
+        perf = np.clip(rng.uniform(0.55, 0.90, size=(N, K)), 0.0, 1.0)
+        in_tok = np.full((N, K), 150.0)
+        out_tok = np.full((N, K), 100.0)
         costs = np.zeros((N, K))
-        for k, m in enumerate(mnames):
-            costs[:, k] = self.registry.compute_cost(m, 200.0, 150.0)
-        self.cost_scale = float(np.percentile(costs, 95))
+        for k, m in enumerate(self.registry.model_names):
+            costs[:, k] = max(self.registry.compute_cost(m, 150.0, 100.0), 1e-6)
+        self.cost_scale = max(float(np.percentile(costs, 95)), 1e-5)
+        self._fit_all_policies(X, perf, in_tok, out_tok, costs)
+        self.dataset_source = "custom_local_models"
 
-        self.sga_policy = RouteForgeSGAPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.tracker_policy = DiscountedTrackerPolicy(mnames, alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.fixed_policy = FixedModelPolicy(mnames, "honest_best_fixed", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        self.cheapest_policy = FixedModelPolicy(mnames, "cheapest", alpha=0.8, beta=0.2, cost_scale=self.cost_scale, seed=42)
-        for p in (self.sga_policy, self.tracker_policy, self.fixed_policy, self.cheapest_policy):
-            p.fit_warm_start(X, perf, in_tok, out_tok, costs, self.registry)
-        self.replay_engine = HistoricalReplayEngine(mnames)
+    def _init_minimal_fallback(self) -> None:
+        specs = [
+            ModelSpec("gpt-oss-20b", "Together", "openai/gpt-oss-20b", "20B", PricingSnapshot(0.05, 0.20), is_local=True, data_residency="local"),
+            ModelSpec("llama-4-maverick", "Together", "meta-llama/Llama-4-Maverick", "402B", PricingSnapshot(0.27, 0.85), is_local=False),
+            ModelSpec("qwen3-coder-next", "Together", "Qwen/Qwen3-Coder-Next", "200B", PricingSnapshot(0.50, 1.20), is_local=False),
+            ModelSpec("cogito-v2-1-671b", "Together", "deepcogito/cogito-v2-1-671b", "671B", PricingSnapshot(1.25, 1.25), is_local=False),
+        ]
+        self._init_custom_registry(ModelRegistry(specs))
+        self.dataset_source = "synthetic_minimal"
 
     def get_policy(self, name: Optional[str]):
         if not name or name == "routeforge_sga":
             return self.sga_policy
+        if name == "routeforge_meta":
+            return self.meta_policy
+        if name == "price_aware_fixed":
+            return self.price_fixed_policy
         if name == "discounted_tracker":
             return self.tracker_policy
         if name == "honest_best_fixed":
@@ -192,11 +246,17 @@ class RouteForgeState:
         raise ValueError(f"Unknown policy: {name}")
 
 
-def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start: bool = True) -> FastAPI:
+def create_app(
+    data_root: Optional[Path] = Path("data/xroutebench"),
+    warm_start: bool = True,
+    db_path: str | Path = ":memory:",
+    inference_executor: Optional[RoutedInferenceExecutor] = None,
+    custom_registry: Optional[ModelRegistry] = None,
+) -> FastAPI:
     app = FastAPI(
         title="RouteForge AI",
-        version="0.1.0",
-        description="Self-learning, cost-aware and uncertainty-gated LLM routing engine.",
+        version="0.2.0",
+        description="Self-learning, cost-aware, and anytime-valid uncertainty-gated LLM routing engine.",
     )
     app.add_middleware(
         CORSMiddleware,
@@ -204,11 +264,20 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    state = RouteForgeState(data_root=data_root, warm_start=warm_start)
+    state = RouteForgeState(
+        data_root=data_root,
+        warm_start=warm_start,
+        db_path=db_path,
+        inference_executor=inference_executor,
+        custom_registry=custom_registry,
+    )
     app.state.rf = state
 
     def _auth(required_roles: Optional[Set[str]] = None):
-        def _dep(x_api_key: Optional[str] = Header(default=None), authorization: Optional[str] = Header(default=None)) -> AuthPrincipal:
+        def _dep(
+            x_api_key: Optional[str] = Header(default=None),
+            authorization: Optional[str] = Header(default=None),
+        ) -> AuthPrincipal:
             key = x_api_key
             if not key and authorization and authorization.lower().startswith("bearer "):
                 key = authorization[7:].strip()
@@ -220,11 +289,12 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
                 raise HTTPException(status_code=401, detail=str(exc))
             except RuntimeError as exc:
                 raise HTTPException(status_code=429, detail=str(exc))
+
         return _dep
 
     @app.get("/health")
     def health() -> Dict[str, Any]:
-        return {"status": "ok", "version": "0.1.0", "uptime_seconds": round(time.time() - state.started_at, 2)}
+        return {"status": "ok", "version": "0.2.0", "uptime_seconds": round(time.time() - state.started_at, 2)}
 
     @app.get("/ready")
     def ready() -> Dict[str, Any]:
@@ -232,10 +302,12 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
             raise HTTPException(status_code=503, detail="Service not ready")
         return {
             "ready": True,
+            "version": "0.2.0",
             "dataset_source": state.dataset_source,
             "n_models": len(state.registry),
             "active_policy": state.sga_policy.policy_version,
             "active_mode": state.sga_policy.active_mode,
+            "persistence": state.store.db_path,
         }
 
     @app.get("/v1/models")
@@ -252,6 +324,7 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
                     "size": sp.size_label,
                     "available": sp.available,
                     "is_local": sp.is_local,
+                    "live_backend_attached": state.executor.has_live_backend(sp.model_name),
                     "data_residency": sp.data_residency,
                     "context_window": sp.context_window,
                     "pricing": {
@@ -264,7 +337,10 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         return {"object": "list", "data": data}
 
     @app.post("/v1/route")
-    def route_request(req: RouteRequest, principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"}))) -> Dict[str, Any]:
+    def route_request(
+        req: RouteRequest,
+        principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"})),
+    ) -> Dict[str, Any]:
         try:
             state.security.validate_prompt_size(req.prompt)
         except ValueError as exc:
@@ -279,55 +355,70 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
-        # Apply request-level alpha/beta temporarily without mutating global defaults
-        old_a, old_b = pol.alpha, pol.beta
-        pol.alpha, pol.beta = req.quality_weight, req.cost_weight
         est_in_tok = max(1.0, len(req.prompt) / 3.6)
-        try:
-            # First estimate costs for max_estimated_cost_usd hard constraint
-            est_costs = None
-            if req.max_estimated_cost_usd is not None:
-                all_idx = list(range(len(state.registry.model_names)))
-                probe = pol.select(x, all_idx, state.registry, allow_explore=False, est_input_tokens=est_in_tok)
-                est_costs = probe.predicted_cost
-
-            constraints = RoutingConstraints(
-                allowed_providers=set(req.allowed_providers) if req.allowed_providers else None,
-                allowed_models=set(req.allowed_models) if req.allowed_models else None,
-                excluded_models=set(req.excluded_models),
-                local_only=req.local_only,
-                require_tools=req.require_tools,
-                require_structured_output=req.require_structured_output,
-                min_context_window=req.min_context_window,
-                max_estimated_cost_usd=req.max_estimated_cost_usd,
-            )
-            elig_names = state.registry.eligible_models(constraints, estimated_costs=est_costs)
-            elig_report = state.registry.eligibility_report(constraints, estimated_costs=est_costs)
-            if not elig_names:
-                raise HTTPException(
-                    status_code=422,
-                    detail={"error": "no_eligible_models", "eligibility_rejections": elig_report},
-                )
-            name_to_idx = {m: i for i, m in enumerate(state.registry.model_names)}
-            elig_indices = [name_to_idx[m] for m in elig_names]
-
-            dec = pol.select(
-                x, elig_indices, state.registry, allow_explore=req.allow_explore, est_input_tokens=est_in_tok
-            )
-        finally:
-            pol.alpha, pol.beta = old_a, old_b
-
-        total_ms = (time.perf_counter() - t0) * 1000.0
         decision_id = f"dec_{uuid.uuid4().hex[:16]}"
         trace_id = f"trc_{uuid.uuid4().hex[:16]}"
+
+        # Zero shared-attribute mutation: pass alpha/beta directly per call!
+        est_costs = None
+        if req.max_estimated_cost_usd is not None:
+            all_idx = list(range(len(state.registry.model_names)))
+            probe = pol.select(
+                x, all_idx, state.registry, allow_explore=False, est_input_tokens=est_in_tok,
+                alpha=req.quality_weight, beta=req.cost_weight,
+            )
+            est_costs = probe.predicted_cost
+
+        constraints = RoutingConstraints(
+            allowed_providers=set(req.allowed_providers) if req.allowed_providers else None,
+            allowed_models=set(req.allowed_models) if req.allowed_models else None,
+            excluded_models=set(req.excluded_models),
+            local_only=req.local_only,
+            require_tools=req.require_tools,
+            require_structured_output=req.require_structured_output,
+            min_context_window=req.min_context_window,
+            max_estimated_cost_usd=req.max_estimated_cost_usd,
+        )
+        elig_names = state.registry.eligible_models(constraints, estimated_costs=est_costs)
+        elig_report = state.registry.eligibility_report(constraints, estimated_costs=est_costs)
+        if not elig_names:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "no_eligible_models", "eligibility_rejections": elig_report},
+            )
+        name_to_idx = {m: i for i, m in enumerate(state.registry.model_names)}
+        elig_indices = [name_to_idx[m] for m in elig_names]
+
+        dec = pol.select(
+            x,
+            elig_indices,
+            state.registry,
+            allow_explore=req.allow_explore,
+            est_input_tokens=est_in_tok,
+            alpha=req.quality_weight,
+            beta=req.cost_weight,
+            decision_id=decision_id,
+            tenant_id=principal.tenant_id,
+            decision_timestamp=time.time(),
+        )
+
+        # Enforce strict per-tenant spend budget atomically before returning decision
+        est_chosen_cost = float(dec.predicted_cost.get(dec.model_name, 0.0))
+        ok_budget, budget_info = state.store.check_and_reserve_budget(principal.tenant_id, est_chosen_cost)
+        if not ok_budget:
+            raise HTTPException(
+                status_code=402,
+                detail={"error": "tenant_budget_exceeded", "budget": budget_info},
+            )
+
+        total_ms = (time.perf_counter() - t0) * 1000.0
         token = state.security.issue_decision_token(decision_id, dec.model_name, principal.tenant_id)
 
-        est_chosen_cost = dec.predicted_cost.get(dec.model_name, 0.0)
-        state.latencies_ms.append(total_ms)
-        state.total_estimated_spend_usd += est_chosen_cost
-        state.model_selection_counts[dec.model_name] = state.model_selection_counts.get(dec.model_name, 0) + 1
+        with state._lock:
+            state.latencies_ms.append(total_ms)
+            state.total_estimated_spend_usd += est_chosen_cost
+            state.model_selection_counts[dec.model_name] = state.model_selection_counts.get(dec.model_name, 0) + 1
 
-        # Store grounded, privacy-safe record (NO raw prompt stored!)
         record = {
             "decision_id": decision_id,
             "trace_id": trace_id,
@@ -337,9 +428,12 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
             "selected_model": dec.model_name,
             "model_index": dec.model_index,
             "propensity": round(dec.propensity, 6),
+            "assigned_strategy": dec.assigned_strategy,
+            "strategy_propensity": round(dec.strategy_propensity, 6),
             "policy_name": pol.name,
             "policy_version": dec.policy_version,
             "policy_mode": dec.policy_mode,
+            "objective_weights": {"quality_weight": req.quality_weight, "cost_weight": req.cost_weight},
             "shrinkage_weight": dec.shrinkage_weight,
             "abstained_to_fallback": dec.abstained_to_fallback,
             "eligible_candidates": elig_names,
@@ -353,31 +447,31 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
             "feedback_received": False,
             "observed_quality": None,
             "observed_cost_usd": None,
-            "_feature_vec": x,
         }
-        state.decisions[decision_id] = record
+        assert dec.event is not None, "RoutingDecision must carry immutable DecisionEvent"
+        state.store.save_decision(record, x, dec.event)
 
-        # Record for counterfactual historical replay
         u_vec = np.array([dec.predicted_utility.get(m, 0.0) for m in state.registry.model_names], dtype=np.float64)
-        state.replay_engine.append(
-            ReplayRecord(
-                decision_id=decision_id,
-                step=len(state.replay_engine.records),
-                feature_vec=x,
-                logged_model_index=dec.model_index,
-                logged_model_name=dec.model_name,
-                logged_propensity=dec.propensity,
-                observed_perf=None,
-                observed_cost=None,
-                observed_utility=None,
-                predicted_utilities=u_vec,
-                policy_version=dec.policy_version,
-                policy_mode=dec.policy_mode,
-                is_synthetic=False,
+        with state._lock:
+            state.replay_engine.append(
+                ReplayRecord(
+                    decision_id=decision_id,
+                    step=len(state.replay_engine.records),
+                    feature_vec=x,
+                    logged_model_index=dec.model_index,
+                    logged_model_name=dec.model_name,
+                    logged_propensity=dec.propensity,
+                    observed_perf=None,
+                    observed_cost=None,
+                    observed_utility=None,
+                    predicted_utilities=u_vec,
+                    policy_version=dec.policy_version,
+                    policy_mode=dec.policy_mode,
+                    is_synthetic=False,
+                )
             )
-        )
 
-        resp = {k: v for k, v in record.items() if not k.startswith("_")}
+        resp = dict(record)
         resp["decision_token"] = token
         return resp
 
@@ -394,43 +488,75 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
                 cost_weight=req.cost_weight,
                 local_only=req.local_only,
                 max_estimated_cost_usd=req.max_estimated_cost_usd,
+                policy_override=req.policy_override,
             ),
             principal=principal,
         )
-        sel = route_res["selected_model"]
-        # Zero-paid-API mode: deterministic offline execution stub clearly labeled as offline_replay_stub
+        # Rank eligible candidates by predicted utility for automatic provider fallback
+        ranked = [route_res["selected_model"]] + [
+            m
+            for m, _ in sorted(route_res["predicted_utility"].items(), key=lambda kv: -kv[1])
+            if m != route_res["selected_model"]
+        ]
+        msg_dicts = [{"role": m.role, "content": m.content} for m in req.messages]
+        try:
+            inf = state.executor.execute_with_fallback(
+                ranked_models=ranked,
+                messages=msg_dicts,
+                max_tokens=req.max_tokens or 256,
+                temperature=req.temperature if req.temperature is not None else 0.2,
+                timeout_s=req.timeout_s,
+                force_dry_run=req.dry_run,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail={"error": "upstream_inference_failed", "detail": str(exc)})
+
+        executed_model = inf.model_name
+        # Re-issue token bound to the actually executed model if fallback switched models
+        token = (
+            state.security.issue_decision_token(route_res["decision_id"], executed_model, principal.tenant_id)
+            if executed_model != route_res["selected_model"]
+            else route_res["decision_token"]
+        )
+        realized_cost = (
+            state.registry.compute_cost(executed_model, inf.prompt_tokens, inf.completion_tokens)
+            if executed_model in state.registry.model_names
+            else 0.0
+        )
+
         return {
             "id": f"chatcmpl-{route_res['decision_id']}",
             "object": "chat.completion",
             "created": int(time.time()),
-            "model": sel,
+            "model": executed_model,
             "choices": [
                 {
                     "index": 0,
-                    "message": {
-                        "role": "assistant",
-                        "content": (
-                            f"[RouteForge Offline/Dry-Run Response | Selected Model: {sel} | "
-                            f"Mode: {route_res['policy_mode']} | Est. Quality: {route_res['predicted_quality'][sel]:.3f} | "
-                            f"Est. Cost: ${route_res['predicted_cost_usd'][sel]:.6f}]. "
-                            "Configure a BYOK upstream provider adapter to forward live completions."
-                        ),
-                    },
-                    "finish_reason": "stop",
+                    "message": {"role": "assistant", "content": inf.content},
+                    "finish_reason": inf.finish_reason,
                 }
             ],
             "usage": {
-                "prompt_tokens": max(1, len(combined_prompt) // 4),
-                "completion_tokens": 42,
-                "total_tokens": max(1, len(combined_prompt) // 4) + 42,
+                "prompt_tokens": inf.prompt_tokens,
+                "completion_tokens": inf.completion_tokens,
+                "total_tokens": inf.total_tokens,
             },
             "routeforge": {
-                "execution_mode": "offline_dry_run",
+                "execution_mode": inf.execution_mode,
+                "backend_model_id": inf.backend_model_id,
+                "routed_model": route_res["selected_model"],
+                "executed_model": executed_model,
+                "fallback_used": inf.fallback_used,
+                "fallback_reason": inf.fallback_reason,
+                "attempts": inf.attempts,
+                "inference_latency_ms": inf.latency_ms,
+                "realized_cost_usd": round(realized_cost, 7),
                 "decision_id": route_res["decision_id"],
-                "decision_token": route_res["decision_token"],
+                "decision_token": token,
                 "trace_id": route_res["trace_id"],
                 "policy_version": route_res["policy_version"],
                 "policy_mode": route_res["policy_mode"],
+                "assigned_strategy": route_res["assigned_strategy"],
                 "reason_codes": route_res["reason_codes"],
                 "decision_latency_ms": route_res["decision_latency_ms"],
             },
@@ -441,62 +567,112 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         req: FeedbackRequest,
         principal: AuthPrincipal = Depends(_auth({"feedback_writer", "admin"})),
     ) -> Dict[str, Any]:
-        ok, reason = state.security.verify_feedback_binding(
+        # 1. Verify HMAC decision-binding signature
+        ok_sig, reason_sig = state.security.verify_feedback_binding(
             decision_id=req.decision_id,
             model_name=req.model_name,
             tenant_id=principal.tenant_id,
             decision_token=req.decision_token,
             idempotency_key=req.idempotency_key,
         )
-        if not ok:
-            status = 409 if reason == "duplicate_idempotency_key" else 403
-            raise HTTPException(status_code=status, detail={"accepted": False, "reason": reason})
+        if not ok_sig:
+            status = 409 if reason_sig == "duplicate_idempotency_key" else 403
+            raise HTTPException(status_code=status, detail={"accepted": False, "reason": reason_sig})
 
-        dec = state.decisions[req.decision_id]
-        obs_cost = state.registry.compute_cost(req.model_name, req.observed_input_tokens, req.observed_output_tokens)
-        state.total_observed_spend_usd += obs_cost
+        # 2. Load immutable DecisionEvent from durable SQLite store
+        loaded = state.store.get_decision(req.decision_id)
+        if loaded is None:
+            raise HTTPException(status_code=404, detail={"accepted": False, "reason": "decision_not_found"})
+        dec_rec, feat_vec, dec_event = loaded
+        if dec_event.tenant_id != principal.tenant_id and principal.role != "admin":
+            raise HTTPException(status_code=403, detail={"accepted": False, "reason": "tenant_mismatch"})
 
+        # 3. Attribute cost strictly using immutable decision-time pricing_snapshot!
+        if req.model_name in dec_event.pricing_snapshot:
+            in_r, out_r = dec_event.pricing_snapshot[req.model_name]
+            obs_cost = float((req.observed_input_tokens * in_r + req.observed_output_tokens * out_r) / 1e6)
+        else:
+            obs_cost = state.registry.compute_cost(req.model_name, req.observed_input_tokens, req.observed_output_tokens)
+
+        # 4. Atomic SQLite exactly-once lock on BOTH decision_id AND idempotency_key
+        ok_db, reason_db = state.store.record_feedback_atomic(
+            decision_id=req.decision_id,
+            tenant_id=principal.tenant_id,
+            idempotency_key=req.idempotency_key,
+            observed_quality=req.observed_quality,
+            observed_input_tokens=req.observed_input_tokens,
+            observed_output_tokens=req.observed_output_tokens,
+            observed_cost_usd=obs_cost,
+            feedback_source=req.feedback_source,
+            quarantined=False,
+        )
+        if not ok_db:
+            raise HTTPException(status_code=409, detail={"accepted": False, "reason": reason_db})
+
+        # Reconcile tenant budget with actual realized cost
+        state.store.reconcile_budget_delta(principal.tenant_id, dec_event.predicted_cost_chosen, obs_cost)
+
+        # 5. Update online policies strictly using immutable DecisionEvent
         before_q = state.sga_policy.n_quarantined
+        fb_ts = time.time()
         state.sga_policy.observe_bandit(
-            x=dec["_feature_vec"],
-            chosen_idx=dec["model_index"],
+            x=feat_vec,
+            chosen_idx=dec_event.selected_model_index,
             observed_perf=req.observed_quality,
             observed_in_tokens=req.observed_input_tokens,
             observed_out_tokens=req.observed_output_tokens,
             observed_cost=obs_cost,
-            propensity=dec["propensity"],
+            propensity=dec_event.model_propensity,
             registry=state.registry,
+            decision_event=dec_event,
+            feedback_timestamp=fb_ts,
+        )
+        state.meta_policy.observe_bandit(
+            x=feat_vec,
+            chosen_idx=dec_event.selected_model_index,
+            observed_perf=req.observed_quality,
+            observed_in_tokens=req.observed_input_tokens,
+            observed_out_tokens=req.observed_output_tokens,
+            observed_cost=obs_cost,
+            propensity=dec_event.model_propensity,
+            registry=state.registry,
+            decision_event=dec_event,
+            feedback_timestamp=fb_ts,
         )
         state.tracker_policy.observe_bandit(
-            x=dec["_feature_vec"],
-            chosen_idx=dec["model_index"],
+            x=feat_vec,
+            chosen_idx=dec_event.selected_model_index,
             observed_perf=req.observed_quality,
             observed_in_tokens=req.observed_input_tokens,
             observed_out_tokens=req.observed_output_tokens,
             observed_cost=obs_cost,
-            propensity=dec["propensity"],
+            propensity=dec_event.model_propensity,
             registry=state.registry,
+            decision_event=dec_event,
+            feedback_timestamp=fb_ts,
         )
         quarantined = state.sga_policy.n_quarantined > before_q
 
-        dec["feedback_received"] = True
-        dec["observed_quality"] = req.observed_quality
-        dec["observed_cost_usd"] = round(obs_cost, 7)
-        dec["feedback_quarantined"] = quarantined
+        # Persist any newly created checkpoints durably
+        state._persist_checkpoints()
 
-        obs_u = state.sga_policy.alpha * req.observed_quality - state.sga_policy.beta * (obs_cost / state.cost_scale)
-        for r in state.replay_engine._records:
-            if r.decision_id == req.decision_id:
-                r.observed_perf = req.observed_quality
-                r.observed_cost = obs_cost
-                r.observed_utility = obs_u
-                break
+        eff_a, eff_b, eff_cs = dec_event.objective_weights
+        obs_u = eff_a * req.observed_quality - eff_b * (obs_cost / eff_cs)
+        with state._lock:
+            state.total_observed_spend_usd += obs_cost
+            for r in state.replay_engine._records:
+                if r.decision_id == req.decision_id:
+                    r.observed_perf = req.observed_quality
+                    r.observed_cost = obs_cost
+                    r.observed_utility = obs_u
+                    break
 
         return {
             "accepted": True,
             "decision_id": req.decision_id,
             "quarantined_by_poison_guard": quarantined,
             "observed_cost_usd": round(obs_cost, 7),
+            "cost_basis": "decision_pricing_snapshot",
             "active_policy_mode": state.sga_policy.active_mode,
             "policy_version": state.sga_policy.policy_version,
             "total_updates": state.sga_policy.n_updates,
@@ -507,18 +683,22 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         decision_id: str,
         principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"})),
     ) -> Dict[str, Any]:
-        dec = state.decisions.get(decision_id)
-        if not dec:
+        loaded = state.store.get_decision(decision_id)
+        if loaded is None:
             raise HTTPException(status_code=404, detail="Decision not found")
-        if dec["tenant_id"] != principal.tenant_id and principal.role != "admin":
+        rec, _, ev = loaded
+        if ev.tenant_id != principal.tenant_id and principal.role != "admin":
             raise HTTPException(status_code=403, detail="Tenant isolation violation")
-        return {k: v for k, v in dec.items() if not k.startswith("_")}
+        return rec
 
     @app.get("/v1/policies")
     def get_policies() -> Dict[str, Any]:
         return {
             "active_policy": state.sga_policy.get_diagnostics(),
+            "meta_policy": state.meta_policy.get_diagnostics(),
+            "durable_checkpoints": state.store.list_checkpoints(),
             "shadow_policies": [
+                state.price_fixed_policy.get_diagnostics(),
                 state.tracker_policy.get_diagnostics(),
                 state.fixed_policy.get_diagnostics(),
                 state.cheapest_policy.get_diagnostics(),
@@ -531,7 +711,19 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
         principal: AuthPrincipal = Depends(_auth({"admin"})),
     ) -> Dict[str, Any]:
         try:
-            state.sga_policy.restore_checkpoint(req.version_id)
+            if req.version_id in state.sga_policy._checkpoints:
+                state.sga_policy.restore_checkpoint(req.version_id)
+            else:
+                # Attempt recovery from durable SQLite checkpoint store
+                blob_state = state.store.load_checkpoint(req.version_id)
+                if blob_state is None:
+                    raise KeyError(f"Unknown checkpoint version: {req.version_id}")
+                from routeforge.policies.routeforge_sga import PolicyCheckpoint
+
+                state.sga_policy._checkpoints[req.version_id] = PolicyCheckpoint(
+                    version_id=req.version_id, step=0, mode="RESTORED", state=blob_state
+                )
+                state.sga_policy.restore_checkpoint(req.version_id)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
         return {"rolled_back": True, "policy": state.sga_policy.get_diagnostics()}
@@ -556,6 +748,14 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
             "output_per_1m": sp.pricing.output_per_1m,
         }
 
+    @app.post("/v1/admin/tenants/budget")
+    def set_tenant_budget(
+        req: TenantBudgetRequest,
+        principal: AuthPrincipal = Depends(_auth({"admin"})),
+    ) -> Dict[str, Any]:
+        state.store.set_tenant_budget(req.tenant_id, req.max_spend_usd)
+        return {"updated": True, "tenant_id": req.tenant_id, "budget": state.store.get_tenant_budget(req.tenant_id)}
+
     @app.post("/v1/replay")
     def replay_decisions(
         req: ReplayRequest,
@@ -569,20 +769,25 @@ def create_app(data_root: Optional[Path] = Path("data/xroutebench"), warm_start:
 
     @app.get("/v1/metrics")
     def metrics() -> Dict[str, Any]:
-        lats = np.asarray(state.latencies_ms, dtype=np.float64) if state.latencies_ms else np.array([0.0])
+        with state._lock:
+            lats = np.asarray(state.latencies_ms, dtype=np.float64) if state.latencies_ms else np.array([0.0])
+            est_spend = state.total_estimated_spend_usd
+            obs_spend = state.total_observed_spend_usd
+            usage = dict(state.model_selection_counts)
         return {
-            "requests_routed": len(state.decisions),
+            "requests_routed": state.store.count_decisions(),
             "feedback_events_accepted": state.sga_policy.n_updates,
             "feedback_events_quarantined": state.sga_policy.n_quarantined,
-            "estimated_spend_usd": round(state.total_estimated_spend_usd, 6),
-            "observed_spend_usd": round(state.total_observed_spend_usd, 6),
+            "estimated_spend_usd": round(est_spend, 6),
+            "observed_spend_usd": round(obs_spend, 6),
             "decision_latency_ms": {
                 "p50": round(float(np.percentile(lats, 50)), 3),
                 "p95": round(float(np.percentile(lats, 95)), 3),
                 "p99": round(float(np.percentile(lats, 99)), 3),
             },
-            "model_usage": dict(state.model_selection_counts),
+            "model_usage": usage,
             "policy_diagnostics": state.sga_policy.get_diagnostics(),
+            "meta_diagnostics": state.meta_policy.get_diagnostics(),
         }
 
     return app

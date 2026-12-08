@@ -1,43 +1,46 @@
-"""RouteForge-SGA: Uncertainty-Gated Hierarchical Bandit Routing with Model-Free Safe Arbitration.
+"""RouteForge-SGA v0.2: Decoupled Conservative Bayesian Bandit with Time-Paired Anytime-Valid Guard.
 
-Primary Research Contribution combining four cleanly ablatable mechanisms:
-  1. Decoupled Tie-Free Quality & Calibrated Token-Cost Estimation:
-     Predicts per-model success probability q_hat_k(x) separately from expected output
-     tokens (Duan-smeared online log-linear regression) combined with exact pre-decision
-     prompt input token count and LIVE ModelRegistry pricing. Eliminates 93.5% idxmax
-     tie bias, removes OOD long-prompt cost underestimation, and survives dynamic price
-     changes with zero quality-model retraining.
-  2. Vectorized Discounted Hierarchical Bayesian Residual Bandit (ForgeLearn):
-     Maintains a fast non-contextual discounted arm prior mu_{k,t} and a discounted
-     Bayesian ridge contextual residual delta_k(x) = x^T theta_{k,t} with exact closed-form
-     epistemic variance s^2_{k,t}(x) = x^T A_{k,t}^{-1} x in vectorized BLAS (K, d, d):
-       w_{k,t}(x) = tau^2 / (tau^2 + s^2_{k,t}(x))
-       q_hier_{k,t}(x) = clip(mu_{k,t} + w_{k,t}(x) * delta_k(x), 0, 1)
-     Under OOD shift, s^2 rises -> w shrinks -> smooth collapse to non-contextual tracker.
-  3. Plausible-Set (UCB-Filtered) Exploration with Exact Propensity Logging:
-     Focuses exploration on statistically non-dominated arms (UCB_k >= max_j LCB_j) with
-     a tiny uniform support floor (epsilon_floor) so propensity > 0 everywhere for valid
-     IPS/SNDR evaluation without wasting regret on clearly inferior expensive arms.
-  4. Model-Free Canary-Backed Safe Policy Arbitration (ForgeGuard) + Poison Quarantine:
-     NEVER lets the contextual model grade its own OOD homework! Allocates a small canary
-     probe stream (canary_rate) to the validation-selected SAFE_FIXED champion so ForgeGuard
-     runs an unbiased, model-free Welch sequential test comparing realized contextual utility
-     against realized SAFE_FIXED utility. Automatically gates down to SAFE_FIXED or
-     NONCONTEXTUAL_TRACKER when contextual routing hurts (e.g., sparse feedback or narrow
-     headroom), while preserving recovery probes, versioned checkpoints, and rollback.
+Combines five cleanly ablatable mechanisms grounded in Phase 2 empirical discoveries:
+  1. Decoupled Tie-Free Quality & Live-Pricing Cost Estimation:
+     Predicts per-model success probability q_hat_k(x) separately from Duan-smeared
+     output tokens + exact pre-decision prompt length proxy + LIVE ModelRegistry pricing.
+     Eliminates 93.54% idxmax tie bias and reacts instantaneously to price shocks.
+  2. Undiscounted / Anchored Bayesian Ridge Contextual Residual (Zero Forgetting):
+     Unlike exponentially discounted bandits that erase warm-start knowledge on OOD
+     streams (`71.79% -> 65.36%`), maintains cumulative posterior precision anchored to
+     offline warm_start weights (`gamma_ctx = 1.0` default) with epistemic variance shrinkage.
+  3. Per-Query Conservative Safety Budgeting (Decoupled CLUCB):
+     Extends Kazerouni et al. (NeurIPS 2017) CLUCB to decoupled live-pricing routing:
+     deviates from the live `PRICE_AWARE_FIXED` champion only when cumulative safety
+     slack plus `(LCB_ctx - UCB_fix)` stays nonnegative — protecting tight-headroom
+     workloads while unleashing full contextual specialization when LCB > UCB_fix.
+  4. Time-Paired Randomized Block Anytime-Valid Arbitration (`AnytimeStrategyArbiter`):
+     Uses immutable `DecisionEvent` attribution (zero `_last_decision_arm_source`, zero
+     model-equality selection bias) and Waudby-Smith & Ramdas (2024) predictable
+     Empirical-Bernstein confidence sequences on drift-matched randomized pairs.
+  5. Bernoulli-LLR CUSUM Binary Poison Detector (`BernoulliCUSUMPoisonDetector`):
+     Catches sustained binary `{0, 1}` label-flip poisoning attacks and quarantines
+     poisoned updates while locking to `PRICE_AWARE_FIXED`.
 """
 
 from __future__ import annotations
 
+import threading
 import time
-from collections import deque
+import uuid
+from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Deque, Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from sklearn.linear_model import Ridge
 
 from routeforge.evaluation.metrics import compute_utility
-from routeforge.policies.base import RoutingDecision, RoutingPolicy
+from routeforge.policies.base import DecisionEvent, RoutingDecision, RoutingPolicy
+from routeforge.policies.safety import (
+    AnytimeStrategyArbiter,
+    BernoulliCUSUMPoisonDetector,
+    StrategyArbiterConfig,
+)
 from routeforge.registry.models import ModelRegistry
 
 
@@ -49,6 +52,23 @@ def _sherman_morrison(A_inv: np.ndarray, x: np.ndarray) -> np.ndarray:
     return A_inv - np.outer(Ax, Ax) / denom
 
 
+def compute_pareto_frontier_indices(qualities: np.ndarray, costs: np.ndarray, tol: float = 0.015) -> List[int]:
+    """Return indices within `tol` of the upper-left cost-quality Pareto frontier."""
+    n = len(qualities)
+    frontier: List[int] = []
+    for i in range(n):
+        dominated = False
+        for j in range(n):
+            if i == j:
+                continue
+            if qualities[j] >= qualities[i] + tol and costs[j] <= costs[i] * 1.02:
+                dominated = True
+                break
+        if not dominated:
+            frontier.append(i)
+    return frontier if frontier else list(range(n))
+
+
 @dataclass
 class PolicyCheckpoint:
     version_id: str
@@ -58,7 +78,7 @@ class PolicyCheckpoint:
 
 
 class RouteForgeSGAPolicy(RoutingPolicy):
-    """RouteForge Safe Gated Adaptive (SGA) Router (vectorized BLAS, <0.25ms CPU latency)."""
+    """RouteForge Safe Gated Adaptive (SGA) Router v0.2 (vectorized BLAS, thread-safe)."""
 
     name = "routeforge_sga"
 
@@ -69,53 +89,59 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         beta: float = 0.2,
         cost_scale: float = 1e-4,
         seed: int = 42,
-        # Hierarchical Bayesian bandit parameters
-        ridge_lambda: float = 20.0,
-        gamma_arm: float = 0.994,
-        gamma_ctx: float = 0.998,
-        arm_prior_strength: float = 6.0,
-        warm_ctx_weight: float = 0.10,
-        shrinkage_tau: float = 0.35,
-        ucb_kappa: float = 0.10,
-        epsilon_explore: float = 0.025,
-        canary_rate: float = 0.04,
-        # ForgeGuard arbitration & poison parameters
-        guard_window: int = 160,
-        guard_z: float = 1.28,
-        poison_z_threshold: float = 2.6,
+        # Decoupled Bayesian ridge + conservative gating parameters
+        ridge_lambda: float = 18.0,
+        gamma_arm: float = 0.998,
+        gamma_ctx: float = 1.0,  # Cumulative (no catastrophic forgetting of warm_start!)
+        arm_prior_strength: float = 25.0,
+        warm_ctx_weight: float = 0.15,
+        shrinkage_tau: float = 0.40,
+        ucb_kappa: float = 0.12,
+        conservative_slack: float = 0.008,
+        epsilon_explore: float = 0.012,
+        canary_rate: float = 0.08,
+        # Anytime-valid arbiter & CUSUM poison detector parameters
+        arbiter_delta: float = 0.05,
+        poison_drift: float = 0.25,
+        poison_global_threshold: float = 10.0,
+        poison_arm_threshold: float = 7.5,
         # Clean ablation toggles
         enable_hierarchical_shrinkage: bool = True,
         enable_forge_guard: bool = True,
         enable_decoupled_cost: bool = True,
         enable_poison_filter: bool = True,
+        enable_conservative_gate: bool = True,
+        enable_pareto_pruning: bool = True,
         variant_name: Optional[str] = None,
     ) -> None:
         super().__init__(model_names, alpha, beta, cost_scale, seed)
-        self.ridge_lambda = ridge_lambda
-        self.gamma_arm = gamma_arm
-        self.gamma_ctx = gamma_ctx
-        self.arm_prior_strength = arm_prior_strength
-        self.warm_ctx_weight = warm_ctx_weight
-        self.shrinkage_tau = shrinkage_tau
-        self.ucb_kappa = ucb_kappa
-        self.epsilon_explore = epsilon_explore
-        self.canary_rate = canary_rate
-        self.guard_window = guard_window
-        self.guard_z = guard_z
-        self.poison_z_threshold = poison_z_threshold
+        self.ridge_lambda = float(ridge_lambda)
+        self.gamma_arm = float(gamma_arm)
+        self.gamma_ctx = float(gamma_ctx)
+        self.arm_prior_strength = float(arm_prior_strength)
+        self.warm_ctx_weight = float(warm_ctx_weight)
+        self.shrinkage_tau = float(shrinkage_tau)
+        self.ucb_kappa = float(ucb_kappa)
+        self.conservative_slack = float(conservative_slack)
+        self.epsilon_explore = float(epsilon_explore)
+        self.canary_rate = float(canary_rate)
 
         self.enable_hierarchical_shrinkage = enable_hierarchical_shrinkage
         self.enable_forge_guard = enable_forge_guard
         self.enable_decoupled_cost = enable_decoupled_cost
         self.enable_poison_filter = enable_poison_filter
+        self.enable_conservative_gate = enable_conservative_gate
+        self.enable_pareto_pruning = enable_pareto_pruning
 
         if variant_name:
             self.name = variant_name
         self.policy_version = f"{self.name}:v0"
+        self._lock = threading.RLock()
 
         # Vectorized learned states
         self.d: int = 0
         self.q_arm_prior = np.full(self.n_models, 0.5)
+        self.q_val_prior = np.full(self.n_models, 0.5)
         self.in_arm_prior = np.full(self.n_models, 200.0)
         self.out_arm_prior = np.full(self.n_models, 150.0)
         self.u_arm_prior = np.zeros(self.n_models)
@@ -126,42 +152,72 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         self.arm_in_sum = np.zeros(self.n_models)
         self.arm_out_sum = np.zeros(self.n_models)
 
-        self.A_inv: Optional[np.ndarray] = None      # (K, d, d)
-        self.b_res: Optional[np.ndarray] = None      # (K, d)
-        self.theta_res: Optional[np.ndarray] = None  # (K, d)
+        self.A_inv: Optional[np.ndarray] = None       # (K, d, d)
+        self.b_vec: Optional[np.ndarray] = None       # (K, d)
+        self.theta: Optional[np.ndarray] = None       # (K, d)
 
         self.in_theta: Optional[np.ndarray] = None
-        self.out_theta: Optional[np.ndarray] = None  # (K, d)
-        self.out_A_inv: Optional[np.ndarray] = None  # (K, d, d)
-        self.out_b: Optional[np.ndarray] = None      # (K, d)
+        self.out_theta: Optional[np.ndarray] = None   # (K, d)
+        self.out_A_inv: Optional[np.ndarray] = None   # (K, d, d)
+        self.out_b: Optional[np.ndarray] = None       # (K, d)
         self.out_smear = np.ones(self.n_models)
 
         self.honest_fixed_ranking: List[int] = list(range(self.n_models))
+        self.pareto_frontier_indices: List[int] = list(range(self.n_models))
+        self._cold_start_arms: set[int] = set()
 
-        # ForgeGuard model-free canary arbitration state
-        self.active_mode: str = "CONTEXTUAL_SGA"
-        self._last_decision_arm_source: str = "CONTEXTUAL_SGA"
+        # Per-query conservative safety budget (Decoupled CLUCB)
+        self.cum_conservative_budget: float = 0.0
+        self.n_conservative_fallbacks: int = 0
+
+        # Time-paired randomized anytime-valid strategy arbiter
+        self.arbiter = AnytimeStrategyArbiter(
+            strategies=("PRICE_AWARE_FIXED", "CONTEXTUAL_SGA"),
+            baseline_strategy="PRICE_AWARE_FIXED",
+            initial_active="CONTEXTUAL_SGA",
+            config=StrategyArbiterConfig(
+                delta=arbiter_delta,
+                utility_bound=0.55,
+                promote_margin=0.0,
+                demote_margin=0.0,
+                min_pairs_before_switch=25,
+                cooldown_rounds=50,
+                pair_probe_rate=canary_rate,
+            ),
+        )
+        self.poison_detector = BernoulliCUSUMPoisonDetector(
+            n_models=self.n_models,
+            drift=poison_drift,
+            global_threshold=poison_global_threshold,
+            arm_threshold=poison_arm_threshold,
+            enable=enable_poison_filter,
+        )
+
+        self._decision_store: OrderedDict[str, DecisionEvent] = OrderedDict()
+        self._max_decision_store: int = 20_000
+        self._processed_feedback_ids: set[str] = set()
+
         self.step: int = 0
         self.n_updates: int = 0
-        self.n_quarantined: int = 0
-        self.mode_counts: Dict[str, int] = {
-            "CONTEXTUAL_SGA": 0,
-            "NONCONTEXTUAL_TRACKER": 0,
-            "SAFE_FIXED": 0,
-        }
-        self.mode_transitions: List[Dict[str, object]] = []
-
-        self._realized_ctx: Deque[float] = deque(maxlen=guard_window)
-        self._realized_fix: Deque[float] = deque(maxlen=guard_window)
-        self._realized_trk: Deque[float] = deque(maxlen=guard_window)
-
-        self._abs_err_ewma: float = 0.25
-        self._abs_err_var_ewma: float = 0.04
-        self._recent_err_window: Deque[float] = deque(maxlen=40)
-        self._poison_burst_counter: int = 0
-
+        self.mode_counts: Dict[str, int] = {"CONTEXTUAL_SGA": 0, "SAFE_FIXED": 0}
         self._checkpoints: Dict[str, PolicyCheckpoint] = {}
         self._version_seq: int = 0
+
+    @property
+    def active_mode(self) -> str:
+        if not self.enable_forge_guard:
+            return "CONTEXTUAL_SGA"
+        if self.poison_detector.alarm_active:
+            return "SAFE_FIXED"
+        return "SAFE_FIXED" if self.arbiter.active_strategy == "PRICE_AWARE_FIXED" else "CONTEXTUAL_SGA"
+
+    @property
+    def n_quarantined(self) -> int:
+        return self.poison_detector.n_quarantined
+
+    @property
+    def mode_transitions(self) -> List[Dict[str, object]]:
+        return self.arbiter.transitions
 
     def _new_version(self) -> str:
         self._version_seq += 1
@@ -180,113 +236,158 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         perf_val: Optional[np.ndarray] = None,
         costs_val: Optional[np.ndarray] = None,
         raw_model_order: Optional[Sequence[str]] = None,
+        cold_start_indices: Optional[Sequence[int]] = None,
     ) -> None:
-        n, d = X.shape
-        self.d = d
-        I = np.eye(d, dtype=np.float64)
+        with self._lock:
+            _, d = X.shape
+            self.d = d
+            I = np.eye(d, dtype=np.float64)
+            self._cold_start_arms = set(cold_start_indices or [])
 
-        self.q_arm_prior = perf.mean(axis=0).astype(np.float64)
-        self.in_arm_prior = in_tokens.mean(axis=0).astype(np.float64)
-        self.out_arm_prior = out_tokens.mean(axis=0).astype(np.float64)
-        U_warm = compute_utility(perf, costs, self.alpha, self.beta, self.cost_scale)
-        self.u_arm_prior = U_warm.mean(axis=0).astype(np.float64)
+            self.q_arm_prior = perf.mean(axis=0).astype(np.float64)
+            self.in_arm_prior = in_tokens.mean(axis=0).astype(np.float64)
+            self.out_arm_prior = out_tokens.mean(axis=0).astype(np.float64)
+            U_warm = compute_utility(perf, costs, self.alpha, self.beta, self.cost_scale)
+            self.u_arm_prior = U_warm.mean(axis=0).astype(np.float64)
 
-        self.arm_n = np.zeros(self.n_models)
-        self.arm_q_sum = np.zeros(self.n_models)
-        self.arm_u_sum = np.zeros(self.n_models)
-        self.arm_in_sum = np.zeros(self.n_models)
-        self.arm_out_sum = np.zeros(self.n_models)
+            self.arm_n = np.zeros(self.n_models)
+            self.arm_q_sum = np.zeros(self.n_models)
+            self.arm_u_sum = np.zeros(self.n_models)
+            self.arm_in_sum = np.zeros(self.n_models)
+            self.arm_out_sum = np.zeros(self.n_models)
 
-        p_ref = perf_val if perf_val is not None else perf
-        c_ref = costs_val if costs_val is not None else costs
-        u_ref = compute_utility(p_ref, c_ref, self.alpha, self.beta, self.cost_scale).mean(axis=0)
-        self.honest_fixed_ranking = np.argsort(-u_ref).tolist()
+            p_ref = perf_val if perf_val is not None else perf
+            c_ref = costs_val if costs_val is not None else costs
+            self.q_val_prior = p_ref.mean(axis=0).astype(np.float64)
+            u_ref = compute_utility(p_ref, c_ref, self.alpha, self.beta, self.cost_scale).mean(axis=0)
+            self.honest_fixed_ranking = np.argsort(-u_ref).tolist()
 
-        self.in_theta = Ridge(alpha=15.0, fit_intercept=False).fit(X, np.log1p(in_tokens.mean(axis=1))).coef_.copy()
-        w_tok = 0.05
-        A_tok0_inv = np.linalg.inv(15.0 * I + (X.T @ X) * w_tok)
-        self.out_A_inv = np.broadcast_to(A_tok0_inv, (self.n_models, d, d)).copy()
-        self.out_b = np.zeros((self.n_models, d), dtype=np.float64)
-        self.out_theta = np.zeros((self.n_models, d), dtype=np.float64)
-        self.out_smear = np.ones(self.n_models, dtype=np.float64)
+            if self.enable_pareto_pruning:
+                self.pareto_frontier_indices = compute_pareto_frontier_indices(
+                    self.q_val_prior, c_ref.mean(axis=0), tol=0.015
+                )
+            else:
+                self.pareto_frontier_indices = list(range(self.n_models))
 
-        w_ctx = self.warm_ctx_weight
-        A0_inv = np.linalg.inv(self.ridge_lambda * I + (X.T @ X) * w_ctx)
-        self.A_inv = np.broadcast_to(A0_inv, (self.n_models, d, d)).copy()
-        self.b_res = np.zeros((self.n_models, d), dtype=np.float64)
-        self.theta_res = np.zeros((self.n_models, d), dtype=np.float64)
+            self.in_theta = Ridge(alpha=15.0, fit_intercept=False).fit(X, np.log1p(in_tokens.mean(axis=1))).coef_.copy()
+            w_tok = 0.08
+            A_tok0_inv = np.linalg.inv(15.0 * I + (X.T @ X) * w_tok)
+            self.out_A_inv = np.broadcast_to(A_tok0_inv, (self.n_models, d, d)).copy()
+            self.out_b = np.zeros((self.n_models, d), dtype=np.float64)
+            self.out_theta = np.zeros((self.n_models, d), dtype=np.float64)
+            self.out_smear = np.ones(self.n_models, dtype=np.float64)
 
-        for k in range(self.n_models):
-            res_k = (perf[:, k] - self.q_arm_prior[k]) if self.enable_decoupled_cost else (U_warm[:, k] - self.u_arm_prior[k])
-            self.b_res[k] = (X.T @ res_k) * w_ctx
-            self.theta_res[k] = A0_inv @ self.b_res[k]
+            # Cumulative Bayesian Ridge posterior initialized cleanly from warm_train
+            A0_inv = np.linalg.inv(self.ridge_lambda * I + (X.T @ X) * self.warm_ctx_weight)
+            A_cold_inv = (1.0 / self.ridge_lambda) * I
+            self.A_inv = np.broadcast_to(A0_inv, (self.n_models, d, d)).copy()
+            self.b_vec = np.zeros((self.n_models, d), dtype=np.float64)
+            self.theta = np.zeros((self.n_models, d), dtype=np.float64)
 
-            y_out = np.log1p(out_tokens[:, k])
-            self.out_b[k] = (X.T @ y_out) * w_tok
-            self.out_theta[k] = A_tok0_inv @ self.out_b[k]
-            resid_o = y_out - X @ self.out_theta[k]
-            self.out_smear[k] = float(np.clip(np.mean(np.exp(resid_o)), 1.0, 2.5))
+            for k in range(self.n_models):
+                if k in self._cold_start_arms:
+                    # Strictly uninformative prior for cold-start unseen arms (ZERO historical leakage!)
+                    self.A_inv[k] = A_cold_inv.copy()
+                    self.out_A_inv[k] = (1.0 / 15.0) * I
+                    self.out_theta[k] = np.zeros(d, dtype=np.float64)
+                    self.out_theta[k, -1] = float(np.log1p(self.out_arm_prior[k]))
+                    continue
+                target = perf[:, k] if self.enable_decoupled_cost else U_warm[:, k]
+                self.b_vec[k] = (X.T @ target) * self.warm_ctx_weight
+                self.theta[k] = A0_inv @ self.b_vec[k]
 
-        self.active_mode = "CONTEXTUAL_SGA"
-        self.step = 0
-        self.n_updates = 0
-        self.n_quarantined = 0
-        self.mode_counts = {"CONTEXTUAL_SGA": 0, "NONCONTEXTUAL_TRACKER": 0, "SAFE_FIXED": 0}
-        self.mode_transitions = []
-        self._realized_ctx.clear()
-        self._realized_fix.clear()
-        self._realized_trk.clear()
-        self._recent_err_window.clear()
-        self._poison_burst_counter = 0
-        self._new_version()
-        self.save_checkpoint("warm_start")
+                y_out = np.log1p(out_tokens[:, k])
+                self.out_b[k] = (X.T @ y_out) * w_tok
+                self.out_theta[k] = A_tok0_inv @ self.out_b[k]
+                resid_o = y_out - X @ self.out_theta[k]
+                self.out_smear[k] = float(np.clip(np.mean(np.exp(resid_o)), 1.0, 2.5))
+
+            self.cum_conservative_budget = 0.0
+            self.n_conservative_fallbacks = 0
+            self.arbiter.initial_active = "CONTEXTUAL_SGA"
+            self.arbiter.reset()
+            self.poison_detector.reset()
+            self._decision_store.clear()
+            self._processed_feedback_ids.clear()
+            self.step = 0
+            self.n_updates = 0
+            self.mode_counts = {"CONTEXTUAL_SGA": 0, "SAFE_FIXED": 0}
+            self._new_version()
+            self.save_checkpoint("warm_start")
 
     def save_checkpoint(self, tag: Optional[str] = None) -> str:
-        vid = tag or self._new_version()
-        state = {
-            "arm_n": self.arm_n.copy(),
-            "arm_q_sum": self.arm_q_sum.copy(),
-            "arm_u_sum": self.arm_u_sum.copy(),
-            "arm_in_sum": self.arm_in_sum.copy(),
-            "arm_out_sum": self.arm_out_sum.copy(),
-            "A_inv": self.A_inv.copy(),
-            "b_res": self.b_res.copy(),
-            "theta_res": self.theta_res.copy(),
-            "out_A_inv": self.out_A_inv.copy(),
-            "out_b": self.out_b.copy(),
-            "out_theta": self.out_theta.copy(),
-            "out_smear": self.out_smear.copy(),
-            "active_mode": self.active_mode,
-            "step": self.step,
-            "n_updates": self.n_updates,
-        }
-        self._checkpoints[vid] = PolicyCheckpoint(
-            version_id=vid, step=self.step, mode=self.active_mode, state=state
-        )
-        return vid
+        with self._lock:
+            vid = tag or self._new_version()
+            state = {
+                "arm_n": self.arm_n.copy(),
+                "arm_q_sum": self.arm_q_sum.copy(),
+                "arm_u_sum": self.arm_u_sum.copy(),
+                "arm_in_sum": self.arm_in_sum.copy(),
+                "arm_out_sum": self.arm_out_sum.copy(),
+                "A_inv": self.A_inv.copy(),
+                "b_vec": self.b_vec.copy(),
+                "theta": self.theta.copy(),
+                "out_A_inv": self.out_A_inv.copy(),
+                "out_b": self.out_b.copy(),
+                "out_theta": self.out_theta.copy(),
+                "out_smear": self.out_smear.copy(),
+                "cum_conservative_budget": self.cum_conservative_budget,
+                "arbiter": self.arbiter.snapshot(),
+                "poison": self.poison_detector.snapshot(),
+                "step": self.step,
+                "n_updates": self.n_updates,
+            }
+            self._checkpoints[vid] = PolicyCheckpoint(
+                version_id=vid, step=self.step, mode=self.active_mode, state=state
+            )
+            return vid
 
     def restore_checkpoint(self, version_id: str) -> None:
-        if version_id not in self._checkpoints:
-            raise KeyError(f"Unknown checkpoint version: {version_id}")
-        st = self._checkpoints[version_id].state
-        self.arm_n = st["arm_n"].copy()
-        self.arm_q_sum = st["arm_q_sum"].copy()
-        self.arm_u_sum = st["arm_u_sum"].copy()
-        self.arm_in_sum = st["arm_in_sum"].copy()
-        self.arm_out_sum = st["arm_out_sum"].copy()
-        self.A_inv = st["A_inv"].copy()
-        self.b_res = st["b_res"].copy()
-        self.theta_res = st["theta_res"].copy()
-        self.out_A_inv = st["out_A_inv"].copy()
-        self.out_b = st["out_b"].copy()
-        self.out_theta = st["out_theta"].copy()
-        self.out_smear = st["out_smear"].copy()
-        self.active_mode = str(st["active_mode"])
-        self.policy_version = f"{self.name}:rollback->{version_id}"
+        with self._lock:
+            if version_id not in self._checkpoints:
+                raise KeyError(f"Unknown checkpoint version: {version_id}")
+            st = self._checkpoints[version_id].state
+            self.arm_n = st["arm_n"].copy()
+            self.arm_q_sum = st["arm_q_sum"].copy()
+            self.arm_u_sum = st["arm_u_sum"].copy()
+            self.arm_in_sum = st["arm_in_sum"].copy()
+            self.arm_out_sum = st["arm_out_sum"].copy()
+            self.A_inv = st["A_inv"].copy()
+            self.b_vec = st["b_vec"].copy()
+            self.theta = st["theta"].copy()
+            self.out_A_inv = st["out_A_inv"].copy()
+            self.out_b = st["out_b"].copy()
+            self.out_theta = st["out_theta"].copy()
+            self.out_smear = st["out_smear"].copy()
+            self.cum_conservative_budget = float(st.get("cum_conservative_budget", 0.0))
+            self.arbiter.restore(st["arbiter"])
+            self.poison_detector.restore(st["poison"])
+            self.policy_version = f"{self.name}:rollback->{version_id}"
 
     @property
     def checkpoint_ids(self) -> List[str]:
         return list(self._checkpoints.keys())
+
+    def _price_aware_fixed_choice(
+        self,
+        elig: Sequence[int],
+        registry: ModelRegistry,
+        est_in: float,
+        eff_alpha: float,
+        eff_beta: float,
+    ) -> int:
+        best_i = elig[0]
+        best_u = -1e18
+        for i in elig:
+            sp = registry.get(self.model_names[i])
+            if sp.pricing is None:
+                continue
+            est_c = (est_in * sp.pricing.input_per_1m + self.out_arm_prior[i] * sp.pricing.output_per_1m) / 1e6
+            u = eff_alpha * self.q_val_prior[i] - eff_beta * (est_c / self.cost_scale)
+            if u > best_u:
+                best_u = u
+                best_i = i
+        return best_i
 
     def _predict_vectorized(
         self,
@@ -294,13 +395,16 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         eligible_indices: Sequence[int],
         registry: ModelRegistry,
         est_input_tokens: Optional[float] = None,
+        eff_alpha: Optional[float] = None,
+        eff_beta: Optional[float] = None,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Vectorized BLAS prediction across eligible arms in <0.15ms on CPU."""
+        a_w = self.alpha if eff_alpha is None else float(eff_alpha)
+        b_w = self.beta if eff_beta is None else float(eff_beta)
         elig = np.asarray(eligible_indices, dtype=int)
+
         denom = self.arm_prior_strength + self.arm_n
         mu_q = (self.arm_prior_strength * self.q_arm_prior + self.arm_q_sum) / denom
         mu_u = (self.arm_prior_strength * self.u_arm_prior + self.arm_u_sum) / denom
-        v_arm = 0.25 / np.maximum(denom, 1.0)
         out_trk = (self.arm_prior_strength * self.out_arm_prior + self.arm_out_sum) / denom
 
         est_in = (
@@ -309,19 +413,18 @@ class RouteForgeSGAPolicy(RoutingPolicy):
             else float(np.expm1(np.clip(float(x @ self.in_theta), 0.0, 12.0)))
         )
 
-        # Zero-copy native BLAS matmul for epistemic variance s^2 = x^T A_inv x
         all_elig = len(elig) == self.n_models
         A_sub = self.A_inv if all_elig else self.A_inv[elig]
-        th_sub = self.theta_res if all_elig else self.theta_res[elig]
+        th_sub = self.theta if all_elig else self.theta[elig]
         out_th_sub = self.out_theta if all_elig else self.out_theta[elig]
         smear_sub = self.out_smear if all_elig else self.out_smear[elig]
 
-        Ax = A_sub @ x  # (k_elig, d)
+        Ax = A_sub @ x
         s2_elig = np.maximum(Ax @ x, 1e-9)
         tau2 = self.shrinkage_tau ** 2
         w_elig = (tau2 / (tau2 + s2_elig)) if self.enable_hierarchical_shrinkage else np.ones_like(s2_elig)
 
-        delta_elig = th_sub @ x
+        raw_ctx = th_sub @ x
         out_ctx_elig = np.expm1(np.clip(out_th_sub @ x, 0.0, 10.0)) * smear_sub
         out_blend = w_elig * out_ctx_elig + (1.0 - w_elig) * out_trk[elig]
 
@@ -340,64 +443,18 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         shrink_w[elig] = w_elig
         c_hat[elig] = c_elig
         if self.enable_decoupled_cost:
-            q_e = np.clip(mu_q[elig] + w_elig * delta_elig, 0.0, 1.0)
+            q_e = np.clip(w_elig * raw_ctx + (1.0 - w_elig) * mu_q[elig], 0.0, 1.0)
             q_hier[elig] = q_e
-            u_hier[elig] = self.alpha * q_e - self.beta * (c_elig / self.cost_scale)
-            u_tracker[elig] = self.alpha * mu_q[elig] - self.beta * (c_trk_elig / self.cost_scale)
+            u_hier[elig] = a_w * q_e - b_w * (c_elig / self.cost_scale)
+            u_tracker[elig] = a_w * mu_q[elig] - b_w * (c_trk_elig / self.cost_scale)
         else:
-            u_e = mu_u[elig] + w_elig * delta_elig
+            u_e = w_elig * raw_ctx + (1.0 - w_elig) * mu_u[elig]
             u_hier[elig] = u_e
             q_hier[elig] = np.clip(u_e, 0.0, 1.0)
             u_tracker[elig] = mu_u[elig]
-        unc_hier[elig] = np.sqrt(v_arm[elig] + (w_elig ** 2) * s2_elig)
+        unc_hier[elig] = np.sqrt(s2_elig)
 
         return q_hier, c_hat, u_hier, u_tracker, unc_hier, shrink_w
-
-    def _arbitrate_mode(self) -> str:
-        """Model-free Welch sequential arbitration comparing realized CTX vs realized SAFE_FIXED."""
-        if not self.enable_forge_guard:
-            return "CONTEXTUAL_SGA"
-        if self._poison_burst_counter >= 5:
-            if self.active_mode != "SAFE_FIXED":
-                self.mode_transitions.append({"step": self.step, "from": self.active_mode, "to": "SAFE_FIXED", "reason": "poison_burst"})
-                self.active_mode = "SAFE_FIXED"
-            return "SAFE_FIXED"
-
-        n_ctx = len(self._realized_ctx)
-        n_fix = len(self._realized_fix)
-        if n_ctx < 30 or n_fix < 8:
-            return self.active_mode
-
-        ctx_arr = np.fromiter(self._realized_ctx, dtype=np.float64)
-        fix_arr = np.fromiter(self._realized_fix, dtype=np.float64)
-        diff = float(ctx_arr.mean() - fix_arr.mean())
-        se = float(np.sqrt(ctx_arr.var(ddof=1) / n_ctx + fix_arr.var(ddof=1) / n_fix)) + 1e-6
-
-        new_mode = self.active_mode
-        if self.active_mode == "CONTEXTUAL_SGA":
-            # Gate down to SAFE_FIXED if contextual is statistically underperforming realized SAFE_FIXED
-            if diff + self.guard_z * se < -0.005:
-                new_mode = "SAFE_FIXED"
-        else:
-            # Recover back to CONTEXTUAL_SGA if shadow contextual probes beat SAFE_FIXED
-            if diff > 0.005:
-                new_mode = "CONTEXTUAL_SGA"
-
-        if new_mode != self.active_mode:
-            self.mode_transitions.append(
-                {
-                    "step": self.step,
-                    "from": self.active_mode,
-                    "to": new_mode,
-                    "realized_ctx_mean": round(float(ctx_arr.mean()), 5),
-                    "realized_fix_mean": round(float(fix_arr.mean()), 5),
-                    "welch_se": round(se, 5),
-                    "n_ctx": n_ctx,
-                    "n_fix": n_fix,
-                }
-            )
-            self.active_mode = new_mode
-        return self.active_mode
 
     def select(
         self,
@@ -406,113 +463,166 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         registry: ModelRegistry,
         allow_explore: bool = True,
         est_input_tokens: Optional[float] = None,
+        alpha: Optional[float] = None,
+        beta: Optional[float] = None,
+        decision_id: Optional[str] = None,
+        tenant_id: str = "default",
+        decision_timestamp: Optional[float] = None,
     ) -> RoutingDecision:
-        t0 = time.perf_counter()
-        elig = list(eligible_indices)
-        elig_set = set(elig)
+        with self._lock:
+            t0 = time.perf_counter()
+            eff_a = self.alpha if alpha is None else float(alpha)
+            eff_b = self.beta if beta is None else float(beta)
+            elig = list(eligible_indices)
+            k_elig = len(elig)
+            did = decision_id or f"dec_{uuid.uuid4().hex[:16]}"
 
-        q_hier, c_hat, u_hier, u_tracker, unc_hier, shrink_w = self._predict_vectorized(
-            x, elig, registry, est_input_tokens=est_input_tokens
-        )
-        mode = self._arbitrate_mode()
-        self.mode_counts[mode] = self.mode_counts.get(mode, 0) + 1
+            est_in = (
+                float(est_input_tokens)
+                if est_input_tokens is not None
+                else float(np.expm1(np.clip(float(x @ self.in_theta), 0.0, 12.0)))
+            )
 
-        safe_fixed_idx = next(i for i in self.honest_fixed_ranking if i in elig_set)
-        ucb_scores = {i: u_hier[i] + (self.ucb_kappa * unc_hier[i] if allow_explore else 0.0) for i in elig}
-        lcb_scores = {i: u_hier[i] - self.ucb_kappa * unc_hier[i] for i in elig}
-        ctx_greedy = max(elig, key=lambda i: ucb_scores[i])
+            q_hier, c_hat, u_hier, u_tracker, unc_hier, shrink_w = self._predict_vectorized(
+                x, elig, registry, est_input_tokens=est_in, eff_alpha=eff_a, eff_beta=eff_b
+            )
 
-        # Plausible non-dominated arm set (eliminates wasteful exploration on clearly weak/overpriced arms)
-        max_lcb = max(lcb_scores.values())
-        plausible = [i for i in elig if ucb_scores[i] >= max_lcb - 0.02] or [ctx_greedy]
-
-        reason_codes: List[str] = []
-        k_elig = len(elig)
-        k_plaus = len(plausible)
-        eps = self.epsilon_explore if (allow_explore and k_elig > 1) else 0.0
-        canary = self.canary_rate if (allow_explore and self.enable_forge_guard and k_elig > 1) else 0.0
-
-        # Exact probability distribution over eligible arms for valid IPS/SNDR logging!
-        probs = np.zeros(self.n_models, dtype=np.float64)
-        if mode == "SAFE_FIXED":
-            # Mostly serve validated safe fixed champion; keep small contextual probe to allow recovery
-            probe_ctx = 0.08 if allow_explore else 0.0
-            eps_floor = 0.005 if (allow_explore and k_elig > 1) else 0.0
-            probs[safe_fixed_idx] += max(0.0, 1.0 - probe_ctx - eps_floor)
-            probs[ctx_greedy] += probe_ctx
-            for i in elig:
-                probs[i] += eps_floor / k_elig
-            reason_codes.append("forge_guard:safe_fixed_champion")
-        else:
-            eps_plaus = eps * 0.80
-            eps_floor = eps * 0.20
-            probs[ctx_greedy] += max(0.0, 1.0 - canary - eps_plaus - eps_floor)
-            probs[safe_fixed_idx] += canary
-            for i in plausible:
-                probs[i] += eps_plaus / k_plaus
-            for i in elig:
-                probs[i] += eps_floor / k_elig
-            reason_codes.append("forge_learn:hierarchical_contextual_bandit")
-
-        if allow_explore and k_elig > 1:
-            p_elig = probs[elig]
-            p_elig = p_elig / max(float(p_elig.sum()), 1e-12)
-            draw_pos = int(self.rng.choice(k_elig, p=p_elig))
-            chosen = elig[draw_pos]
-            prop = float(p_elig[draw_pos])
-            if mode == "CONTEXTUAL_SGA" and chosen == safe_fixed_idx and chosen != ctx_greedy:
-                self._last_decision_arm_source = "CANARY_FIXED"
-                reason_codes.append("forge_guard:safe_fixed_canary_probe")
-            elif mode == "SAFE_FIXED" and chosen == ctx_greedy and chosen != safe_fixed_idx:
-                self._last_decision_arm_source = "RECOVERY_CTX"
-                reason_codes.append("forge_guard:contextual_recovery_probe")
+            # 1. Explicit time-paired randomized strategy assignment
+            if self.enable_forge_guard:
+                assigned_strategy, strat_prop, strat_probs = self.arbiter.assign_strategy(
+                    decision_id=did,
+                    rng=self.rng,
+                    allow_explore=(allow_explore and k_elig > 1),
+                    poison_alarm_active=self.poison_detector.alarm_active,
+                    probe_rate=self.canary_rate,
+                )
             else:
-                self._last_decision_arm_source = mode
-        else:
-            chosen = safe_fixed_idx if mode == "SAFE_FIXED" else ctx_greedy
-            prop = 1.0
-            self._last_decision_arm_source = mode
+                assigned_strategy, strat_prop, strat_probs = "CONTEXTUAL_SGA", 1.0, {"CONTEXTUAL_SGA": 1.0}
 
-        avg_w = float(np.mean([shrink_w[i] for i in elig]))
-        if self.enable_hierarchical_shrinkage and avg_w < 0.55:
-            reason_codes.append("ood_epistemic_shrinkage_active")
+            mode = self.active_mode
+            self.mode_counts[mode] = self.mode_counts.get(mode, 0) + 1
 
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        return RoutingDecision(
-            model_index=chosen,
-            model_name=self.model_names[chosen],
-            propensity=float(prop),
-            predicted_quality={self.model_names[i]: float(q_hier[i]) for i in elig},
-            predicted_cost={self.model_names[i]: float(c_hat[i]) for i in elig},
-            predicted_utility={self.model_names[i]: float(u_hier[i]) for i in elig},
-            uncertainty={self.model_names[i]: float(unc_hier[i]) for i in elig},
-            policy_mode=mode,
-            policy_version=self.policy_version,
-            reason_codes=reason_codes,
-            shrinkage_weight=round(avg_w, 4),
-            abstained_to_fallback=(mode != "CONTEXTUAL_SGA"),
-            decision_latency_ms=dt_ms,
-        )
+            # 2. Safe baseline arm (live-pricing aware!)
+            safe_fixed_idx = self._price_aware_fixed_choice(elig, registry, est_in, eff_a, eff_b)
+            p_fix_cond = np.zeros(self.n_models, dtype=np.float64)
+            p_fix_cond[safe_fixed_idx] = 1.0
 
-    def _is_anomalous_feedback(self, pred_q: float, obs_q: float, explicit_suspect: bool) -> bool:
-        if not self.enable_poison_filter:
-            return False
-        if explicit_suspect or obs_q < -0.05 or obs_q > 1.05:
-            self._poison_burst_counter += 1
-            return True
-        err = abs(obs_q - pred_q)
-        self._recent_err_window.append(err)
-        if len(self._recent_err_window) >= 25:
-            mean_e = self._abs_err_ewma
-            std_e = max(float(np.sqrt(self._abs_err_var_ewma)), 0.12)
-            recent_hi = float(np.mean(list(self._recent_err_window)[-10:]))
-            if err > 0.78 and recent_hi > mean_e + self.poison_z_threshold * std_e:
-                self._poison_burst_counter += 1
-                return True
-        self._poison_burst_counter = max(0, self._poison_burst_counter - 1)
-        self._abs_err_ewma = 0.98 * self._abs_err_ewma + 0.02 * err
-        self._abs_err_var_ewma = 0.98 * self._abs_err_var_ewma + 0.02 * ((err - self._abs_err_ewma) ** 2)
-        return False
+            # 3. Contextual candidate with decoupled CLUCB per-query conservative budget gate
+            ucb_scores = {i: u_hier[i] + (self.ucb_kappa * unc_hier[i] if allow_explore else 0.0) for i in elig}
+            lcb_scores = {i: u_hier[i] - self.ucb_kappa * unc_hier[i] for i in elig}
+            ctx_cand = max(elig, key=lambda i: ucb_scores[i])
+
+            reason_codes: List[str] = []
+            used_conservative_fallback = False
+            if (
+                self.enable_forge_guard
+                and self.enable_conservative_gate
+                and allow_explore
+                and assigned_strategy == "CONTEXTUAL_SGA"
+                and ctx_cand != safe_fixed_idx
+            ):
+                # Kazerouni et al. CLUCB conservative budget step on decoupled live-pricing utility
+                step_margin = float(lcb_scores[ctx_cand] - ucb_scores[safe_fixed_idx])
+                if self.cum_conservative_budget + step_margin + self.conservative_slack >= 0.0:
+                    ctx_choice = ctx_cand
+                    self.cum_conservative_budget = min(
+                        self.cum_conservative_budget + step_margin + self.conservative_slack, 1.0
+                    )
+                else:
+                    ctx_choice = safe_fixed_idx
+                    self.cum_conservative_budget = min(
+                        self.cum_conservative_budget + self.conservative_slack, 1.0
+                    )
+                    self.n_conservative_fallbacks += 1
+                    used_conservative_fallback = True
+                    reason_codes.append("conservative_clucb_gate:safe_fixed_fallback")
+            else:
+                ctx_choice = ctx_cand
+
+            # Plausible exploration support floor for valid IPS/SNDR & cold-start discovery
+            max_lcb = max(lcb_scores.values())
+            frontier_set = set(self.pareto_frontier_indices) | self._cold_start_arms | {ctx_choice, safe_fixed_idx}
+            plausible = [i for i in elig if (ucb_scores[i] >= max_lcb - 0.02) and (i in frontier_set)] or [ctx_choice]
+
+            p_ctx_cond = np.zeros(self.n_models, dtype=np.float64)
+            eps = self.epsilon_explore if (allow_explore and k_elig > 1 and not used_conservative_fallback) else 0.0
+            if eps > 0.0:
+                p_ctx_cond[ctx_choice] += max(0.0, 1.0 - eps)
+                for i in plausible:
+                    p_ctx_cond[i] += (eps * 0.80) / len(plausible)
+                for i in elig:
+                    p_ctx_cond[i] += (eps * 0.20) / k_elig
+            else:
+                p_ctx_cond[ctx_choice] = 1.0
+
+            cond_dist = p_fix_cond if assigned_strategy == "PRICE_AWARE_FIXED" else p_ctx_cond
+            if allow_explore and k_elig > 1 and float(cond_dist[elig].max()) < 1.0 - 1e-12:
+                p_elig = cond_dist[elig]
+                p_elig = p_elig / max(float(p_elig.sum()), 1e-12)
+                draw_pos = int(self.rng.choice(k_elig, p=p_elig))
+                chosen = elig[draw_pos]
+                cond_prop = float(p_elig[draw_pos])
+            else:
+                chosen = safe_fixed_idx if assigned_strategy == "PRICE_AWARE_FIXED" else ctx_choice
+                cond_prop = 1.0
+
+            marg_prop = (
+                strat_probs.get("PRICE_AWARE_FIXED", 0.0) * float(p_fix_cond[chosen])
+                + strat_probs.get("CONTEXTUAL_SGA", 0.0) * float(p_ctx_cond[chosen])
+            )
+            marg_prop = float(np.clip(marg_prop, 1e-6, 1.0))
+
+            if self.poison_detector.alarm_active:
+                reason_codes.append("poison_cusum:quarantine_safe_fixed")
+            if assigned_strategy == "PRICE_AWARE_FIXED":
+                reason_codes.append("anytime_guard:price_aware_fixed")
+            elif not used_conservative_fallback:
+                reason_codes.append("forge_learn:decoupled_conservative_bandit")
+
+            avg_w = float(np.mean([shrink_w[i] for i in elig]))
+            if self.enable_hierarchical_shrinkage and avg_w < 0.55:
+                reason_codes.append("ood_epistemic_shrinkage_active")
+
+            event = self._build_decision_event(
+                decision_id=did,
+                tenant_id=tenant_id,
+                decision_timestamp=decision_timestamp,
+                assigned_strategy=assigned_strategy,
+                strategy_propensity=strat_prop,
+                chosen_idx=chosen,
+                model_propensity=marg_prop,
+                conditional_model_propensity=cond_prop,
+                registry=registry,
+                eligible_indices=elig,
+                eff_alpha=eff_a,
+                eff_beta=eff_b,
+                pred_q=float(q_hier[chosen]),
+                pred_c=float(c_hat[chosen]),
+                pred_u=float(u_hier[chosen]),
+            )
+            self._decision_store[event.decision_id] = event
+            if len(self._decision_store) > self._max_decision_store:
+                self._decision_store.popitem(last=False)
+
+            return RoutingDecision(
+                model_index=chosen,
+                model_name=self.model_names[chosen],
+                propensity=marg_prop,
+                predicted_quality={self.model_names[i]: float(q_hier[i]) for i in elig},
+                predicted_cost={self.model_names[i]: float(c_hat[i]) for i in elig},
+                predicted_utility={self.model_names[i]: float(u_hier[i]) for i in elig},
+                uncertainty={self.model_names[i]: float(unc_hier[i]) for i in elig},
+                policy_mode=mode,
+                policy_version=self.policy_version,
+                reason_codes=reason_codes,
+                shrinkage_weight=round(avg_w, 4),
+                abstained_to_fallback=(assigned_strategy == "PRICE_AWARE_FIXED" or used_conservative_fallback),
+                decision_latency_ms=(time.perf_counter() - t0) * 1000.0,
+                decision_id=event.decision_id,
+                assigned_strategy=assigned_strategy,
+                strategy_propensity=strat_prop,
+                event=event,
+            )
 
     def _update_single_arm(
         self,
@@ -522,10 +632,12 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         obs_in: float,
         obs_out: float,
         obs_cost: float,
+        eff_alpha: float,
+        eff_beta: float,
     ) -> None:
-        obs_u = float(self.alpha * obs_perf - self.beta * (obs_cost / self.cost_scale))
+        obs_u = float(eff_alpha * obs_perf - eff_beta * (obs_cost / self.cost_scale))
 
-        # 1. Level-1 non-contextual discounted arm update
+        # 1. Level-1 arm tracker update
         self.arm_n *= self.gamma_arm
         self.arm_q_sum *= self.gamma_arm
         self.arm_u_sum *= self.gamma_arm
@@ -538,29 +650,25 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         self.arm_in_sum[k] += obs_in
         self.arm_out_sum[k] += obs_out
 
-        denom_k = self.arm_prior_strength + self.arm_n[k]
-        mu_q_k = (self.arm_prior_strength * self.q_arm_prior[k] + self.arm_q_sum[k]) / denom_k
-        mu_u_k = (self.arm_prior_strength * self.u_arm_prior[k] + self.arm_u_sum[k]) / denom_k
+        # 2. Cumulative (or gentle-discounted) Bayesian Ridge update (preserves warm_start!)
+        target = obs_perf if self.enable_decoupled_cost else obs_u
+        if self.gamma_ctx < 1.0:
+            A_inv_scaled = self.A_inv[k] / self.gamma_ctx
+            diag_max = float(np.max(np.diag(A_inv_scaled)))
+            max_cap = 2.0 / self.ridge_lambda
+            if diag_max > max_cap:
+                A_inv_scaled = A_inv_scaled * (max_cap / diag_max)
+            self.A_inv[k] = _sherman_morrison(A_inv_scaled, x)
+            self.b_vec[k] = self.gamma_ctx * self.b_vec[k] + x * target
+        else:
+            self.A_inv[k] = _sherman_morrison(self.A_inv[k], x)
+            self.b_vec[k] = self.b_vec[k] + x * target
+        self.theta[k] = self.A_inv[k] @ self.b_vec[k]
 
-        # 2. Level-2 discounted Bayesian ridge contextual residual update
-        target_res = (obs_perf - mu_q_k) if self.enable_decoupled_cost else (obs_u - mu_u_k)
-        A_inv_scaled = self.A_inv[k] / self.gamma_ctx
-        diag_max = float(np.max(np.diag(A_inv_scaled)))
-        max_cap = 2.0 / self.ridge_lambda
-        if diag_max > max_cap:
-            A_inv_scaled = A_inv_scaled * (max_cap / diag_max)
-        self.A_inv[k] = _sherman_morrison(A_inv_scaled, x)
-        self.b_res[k] = self.gamma_ctx * self.b_res[k] + x * target_res
-        self.theta_res[k] = self.A_inv[k] @ self.b_res[k]
-
-        # 3. Online output-token update
+        # 3. Cumulative online output-token update
         y_out = float(np.log1p(max(obs_out, 0.0)))
-        out_inv = self.out_A_inv[k] / 0.998
-        dmax_o = float(np.max(np.diag(out_inv)))
-        if dmax_o > 2.0 / 15.0:
-            out_inv = out_inv * ((2.0 / 15.0) / dmax_o)
-        self.out_A_inv[k] = _sherman_morrison(out_inv, x)
-        self.out_b[k] = 0.998 * self.out_b[k] + x * y_out
+        self.out_A_inv[k] = _sherman_morrison(self.out_A_inv[k], x)
+        self.out_b[k] = self.out_b[k] + x * y_out
         self.out_theta[k] = self.out_A_inv[k] @ self.out_b[k]
 
     def observe_bandit(
@@ -574,29 +682,61 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         propensity: float,
         registry: ModelRegistry,
         is_poison_suspect: bool = False,
+        decision_event: Optional[DecisionEvent] = None,
+        feedback_timestamp: Optional[float] = None,
     ) -> None:
-        self.step += 1
-        q_hier, _, _, _, _, _ = self._predict_vectorized(x, [chosen_idx], registry, est_input_tokens=observed_in_tokens)
-        pred_q = float(q_hier[chosen_idx])
-        obs_u = float(self.alpha * observed_perf - self.beta * (observed_cost / self.cost_scale))
+        with self._lock:
+            if decision_event is not None:
+                if decision_event.decision_id in self._processed_feedback_ids:
+                    return
+                stored = self._decision_store.pop(decision_event.decision_id, None)
+                if stored is not None:
+                    decision_event = stored
+                self._processed_feedback_ids.add(decision_event.decision_id)
 
-        if self._is_anomalous_feedback(pred_q, observed_perf, is_poison_suspect):
-            self.n_quarantined += 1
-            return
+            self.step += 1
+            eff_a, eff_b, _ = (
+                decision_event.objective_weights if decision_event is not None else (self.alpha, self.beta, self.cost_scale)
+            )
+            if decision_event is not None:
+                pred_q = decision_event.predicted_quality_chosen
+                if decision_event.pricing_snapshot and decision_event.selected_model_name in decision_event.pricing_snapshot:
+                    eval_cost = decision_event.compute_cost_at_decision_pricing(observed_in_tokens, observed_out_tokens)
+                else:
+                    eval_cost = observed_cost
+            else:
+                q_hier, _, _, _, _, _ = self._predict_vectorized(
+                    x, [chosen_idx], registry, est_input_tokens=observed_in_tokens, eff_alpha=eff_a, eff_beta=eff_b
+                )
+                pred_q = float(q_hier[chosen_idx])
+                eval_cost = observed_cost
 
-        # Record unbiased model-free realized utility into ForgeGuard buffers!
-        safe_fix = self.honest_fixed_ranking[0]
-        if chosen_idx == safe_fix:
-            self._realized_fix.append(obs_u)
-        if self._last_decision_arm_source in ("CONTEXTUAL_SGA", "RECOVERY_CTX"):
-            self._realized_ctx.append(obs_u)
+            obs_u = float(eff_a * observed_perf - eff_b * (eval_cost / self.cost_scale))
 
-        self._update_single_arm(
-            chosen_idx, x, observed_perf, observed_in_tokens, observed_out_tokens, observed_cost
-        )
-        self.n_updates += 1
-        if self.n_updates % 500 == 0:
-            self.save_checkpoint()
+            if self.poison_detector.check_and_update(
+                arm_idx=chosen_idx,
+                pred_q=pred_q,
+                obs_q=observed_perf,
+                explicit_suspect=is_poison_suspect,
+                step=self.step,
+            ):
+                return
+
+            if self.enable_forge_guard and decision_event is not None:
+                self.arbiter.observe(
+                    assigned_strategy=decision_event.assigned_strategy,
+                    strategy_propensity=decision_event.strategy_propensity,
+                    realized_utility=obs_u,
+                    decision_id=decision_event.decision_id,
+                    step=self.step,
+                )
+
+            self._update_single_arm(
+                chosen_idx, x, observed_perf, observed_in_tokens, observed_out_tokens, eval_cost, eff_a, eff_b
+            )
+            self.n_updates += 1
+            if self.n_updates % 500 == 0:
+                self.save_checkpoint()
 
     def observe_full_info(
         self,
@@ -607,61 +747,47 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         cost_vec: np.ndarray,
         registry: ModelRegistry,
     ) -> None:
-        self.step += 1
-        u_vec = compute_utility(perf_vec, cost_vec, self.alpha, self.beta, self.cost_scale)
+        with self._lock:
+            self.step += 1
+            u_vec = compute_utility(perf_vec, cost_vec, self.alpha, self.beta, self.cost_scale)
 
-        # Record exact realized full-info utility for ForgeGuard
-        elig = list(range(self.n_models))
-        _, _, u_hier, _, _, _ = self._predict_vectorized(x, elig, registry, est_input_tokens=float(in_tokens_vec.mean()))
-        self._realized_ctx.append(float(u_vec[int(np.argmax(u_hier))]))
-        self._realized_fix.append(float(u_vec[self.honest_fixed_ranking[0]]))
+            self.arm_n = self.gamma_arm * self.arm_n + 1.0
+            self.arm_q_sum = self.gamma_arm * self.arm_q_sum + perf_vec
+            self.arm_u_sum = self.gamma_arm * self.arm_u_sum + u_vec
+            self.arm_in_sum = self.gamma_arm * self.arm_in_sum + in_tokens_vec
+            self.arm_out_sum = self.gamma_arm * self.arm_out_sum + out_tokens_vec
 
-        self.arm_n = self.gamma_arm * self.arm_n + 1.0
-        self.arm_q_sum = self.gamma_arm * self.arm_q_sum + perf_vec
-        self.arm_u_sum = self.gamma_arm * self.arm_u_sum + u_vec
-        self.arm_in_sum = self.gamma_arm * self.arm_in_sum + in_tokens_vec
-        self.arm_out_sum = self.gamma_arm * self.arm_out_sum + out_tokens_vec
+            targets = perf_vec if self.enable_decoupled_cost else u_vec
+            Ax = self.A_inv @ x
+            denom_sm = 1.0 + (Ax @ x)
+            self.A_inv = self.A_inv - (Ax[:, :, None] * Ax[:, None, :]) / np.maximum(denom_sm[:, None, None], 1e-12)
+            self.b_vec = self.b_vec + targets[:, None] * x[None, :]
+            self.theta = (self.A_inv @ self.b_vec[:, :, None])[:, :, 0]
 
-        denom = self.arm_prior_strength + self.arm_n
-        mu_q = (self.arm_prior_strength * self.q_arm_prior + self.arm_q_sum) / denom
-        mu_u = (self.arm_prior_strength * self.u_arm_prior + self.arm_u_sum) / denom
-
-        targets = (perf_vec - mu_q) if self.enable_decoupled_cost else (u_vec - mu_u)
-        A_scaled = self.A_inv / self.gamma_ctx
-        dmax = np.max(np.diagonal(A_scaled, axis1=1, axis2=2), axis=1)
-        cap = 2.0 / self.ridge_lambda
-        scale = np.where(dmax > cap, cap / np.maximum(dmax, 1e-12), 1.0)
-        A_scaled *= scale[:, None, None]
-        Ax = A_scaled @ x
-        denom_sm = 1.0 + (Ax @ x)
-        self.A_inv = A_scaled - (Ax[:, :, None] * Ax[:, None, :]) / np.maximum(denom_sm[:, None, None], 1e-12)
-        self.b_res = self.gamma_ctx * self.b_res + targets[:, None] * x[None, :]
-        self.theta_res = (self.A_inv @ self.b_res[:, :, None])[:, :, 0]
-
-        # Update output token models too
-        y_out = np.log1p(np.maximum(out_tokens_vec, 0.0))
-        O_scaled = self.out_A_inv / 0.998
-        dmax_o = np.max(np.diagonal(O_scaled, axis1=1, axis2=2), axis=1)
-        cap_o = 2.0 / 15.0
-        scale_o = np.where(dmax_o > cap_o, cap_o / np.maximum(dmax_o, 1e-12), 1.0)
-        O_scaled *= scale_o[:, None, None]
-        Ox = O_scaled @ x
-        denom_o = 1.0 + (Ox @ x)
-        self.out_A_inv = O_scaled - (Ox[:, :, None] * Ox[:, None, :]) / np.maximum(denom_o[:, None, None], 1e-12)
-        self.out_b = 0.998 * self.out_b + y_out[:, None] * x[None, :]
-        self.out_theta = (self.out_A_inv @ self.out_b[:, :, None])[:, :, 0]
-        self.n_updates += 1
+            y_out = np.log1p(np.maximum(out_tokens_vec, 0.0))
+            Ox = self.out_A_inv @ x
+            denom_o = 1.0 + (Ox @ x)
+            self.out_A_inv = self.out_A_inv - (Ox[:, :, None] * Ox[:, None, :]) / np.maximum(denom_o[:, None, None], 1e-12)
+            self.out_b = self.out_b + y_out[:, None] * x[None, :]
+            self.out_theta = (self.out_A_inv @ self.out_b[:, :, None])[:, :, 0]
+            self.n_updates += 1
 
     def get_diagnostics(self) -> Dict[str, object]:
-        return {
-            "policy": self.name,
-            "version": self.policy_version,
-            "active_mode": self.active_mode,
-            "step": self.step,
-            "n_updates": self.n_updates,
-            "n_quarantined": self.n_quarantined,
-            "mode_counts": dict(self.mode_counts),
-            "n_mode_transitions": len(self.mode_transitions),
-            "mode_transitions": self.mode_transitions[-10:],
-            "checkpoints": self.checkpoint_ids,
-        }
+        with self._lock:
+            return {
+                "policy": self.name,
+                "version": self.policy_version,
+                "active_mode": self.active_mode,
+                "step": self.step,
+                "n_updates": self.n_updates,
+                "n_quarantined": self.n_quarantined,
+                "n_conservative_fallbacks": self.n_conservative_fallbacks,
+                "poison_alarm_active": self.poison_detector.alarm_active,
+                "poison_alarm_events": self.poison_detector.alarm_events[-10:],
+                "mode_counts": dict(self.mode_counts),
+                "n_mode_transitions": len(self.mode_transitions),
+                "mode_transitions": self.mode_transitions[-10:],
+                "arbiter": self.arbiter.get_diagnostics(),
+                "pareto_frontier_size": len(self.pareto_frontier_indices),
+                "checkpoints": self.checkpoint_ids,
+            }

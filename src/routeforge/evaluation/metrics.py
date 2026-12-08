@@ -233,39 +233,52 @@ def online_economics_summary(
 ) -> Dict[str, object]:
     """Total online routing economics extending SaveRouter's SA-BEP / SA-CR to online loops.
 
-    Accounts for:
-      - Serving inference spend (including exploration actions)
-      - Online feedback/judge evaluation spend
-      - Upfront warm-start supervision spend
-      - Router CPU compute overhead
+    Corrects v0.1's amortization error by cleanly separating:
+      1. Ongoing-feedback deployment (feedback rate p_fb continues at horizon H):
+         margin_ongoing = (c_base - c_router) - p_fb * c_judge - c_cpu
+         SA-BEP_ongoing = F_upfront / margin_ongoing  (None if margin_ongoing <= 0)
+      2. Frozen-post-warmup deployment (feedback stops after finite calibration window).
     """
-    n = len(router_costs)
-    router_cost_per_1k = float(router_costs.mean() * 1000.0)
-    base_cost_per_1k = float(baseline_costs.mean() * 1000.0)
-    gross_savings_per_query = float(baseline_costs.mean() - router_costs.mean())
+    n = max(len(router_costs), 1)
+    p_fb = float(n_feedback_queries) / n
+    c_router_mean = float(router_costs.mean())
+    c_base_mean = float(baseline_costs.mean())
+    router_cost_per_1k = c_router_mean * 1000.0
+    base_cost_per_1k = c_base_mean * 1000.0
+    gross_savings_per_query = c_base_mean - c_router_mean
 
-    online_fb_cost_total = n_feedback_queries * judge_cost_per_feedback_usd
-    online_fb_cost_per_query = online_fb_cost_total / max(n, 1)
+    online_fb_cost_window = n_feedback_queries * judge_cost_per_feedback_usd
+    ongoing_fb_cost_per_query = p_fb * judge_cost_per_feedback_usd
     cpu_per_query = cpu_overhead_per_1k_usd / 1000.0
 
-    # Ongoing net savings per query once online feedback rate stabilizes (or post-warmup)
-    net_savings_per_query_ongoing = gross_savings_per_query - cpu_per_query
-    net_savings_with_continuous_judge = gross_savings_per_query - online_fb_cost_per_query - cpu_per_query
+    # Marginal net savings per query under ongoing continuous feedback vs frozen post-warmup
+    net_savings_ongoing_per_query = gross_savings_per_query - ongoing_fb_cost_per_query - cpu_per_query
+    net_savings_frozen_per_query = gross_savings_per_query - cpu_per_query
 
-    total_learning_overhead = upfront_warm_supervision_usd + online_fb_cost_total
-    if net_savings_per_query_ongoing > 0:
-        sa_bep_queries = float(total_learning_overhead / net_savings_per_query_ongoing)
-    else:
-        sa_bep_queries = float("inf")
+    sa_bep_ongoing = (
+        float(upfront_warm_supervision_usd / net_savings_ongoing_per_query)
+        if net_savings_ongoing_per_query > 0.0
+        else float("inf")
+    )
+    sa_bep_frozen_post_window = (
+        float((upfront_warm_supervision_usd + online_fb_cost_window) / net_savings_frozen_per_query)
+        if net_savings_frozen_per_query > 0.0
+        else float("inf")
+    )
 
-    amortized = {}
+    amortized_ongoing = {}
+    amortized_frozen = {}
     for H in deployment_horizons:
-        total_spend_H = total_learning_overhead + H * (float(router_costs.mean()) + cpu_per_query)
-        base_spend_H = H * float(baseline_costs.mean())
-        sa_cr = total_spend_H / max(base_spend_H, 1e-12)
-        amortized[f"H_{H}"] = {
-            "sa_cr": round(float(sa_cr), 4),
-            "net_savings_usd": round(float(base_spend_H - total_spend_H), 4),
+        base_spend_H = H * c_base_mean
+        total_ongoing_H = upfront_warm_supervision_usd + H * (c_router_mean + ongoing_fb_cost_per_query + cpu_per_query)
+        total_frozen_H = (upfront_warm_supervision_usd + online_fb_cost_window) + H * (c_router_mean + cpu_per_query)
+        amortized_ongoing[f"H_{H}"] = {
+            "sa_cr": round(float(total_ongoing_H / max(base_spend_H, 1e-12)), 4),
+            "net_savings_usd": round(float(base_spend_H - total_ongoing_H), 4),
+        }
+        amortized_frozen[f"H_{H}"] = {
+            "sa_cr": round(float(total_frozen_H / max(base_spend_H, 1e-12)), 4),
+            "net_savings_usd": round(float(base_spend_H - total_frozen_H), 4),
         }
 
     router_success = max(float(router_perf.sum()), 1e-9)
@@ -273,19 +286,50 @@ def online_economics_summary(
 
     return {
         "n_stream_queries": n,
+        "observed_feedback_rate": round(p_fb, 4),
         "router_cost_per_1k_usd": round(router_cost_per_1k, 5),
         "baseline_cost_per_1k_usd": round(base_cost_per_1k, 5),
-        "cost_reduction_pct": round(100.0 * gross_savings_per_query / max(float(baseline_costs.mean()), 1e-12), 2),
+        "cost_reduction_pct": round(100.0 * gross_savings_per_query / max(c_base_mean, 1e-12), 2),
         "cost_per_successful_task_router_usd": round(float(router_costs.sum() / router_success), 6),
         "cost_per_successful_task_baseline_usd": round(float(baseline_costs.sum() / base_success), 6),
         "router_mean_quality": round(float(router_perf.mean()), 5),
         "baseline_mean_quality": round(float(baseline_perf.mean()), 5),
         "quality_delta": round(float(router_perf.mean() - baseline_perf.mean()), 5),
-        "online_feedback_calls": n_feedback_queries,
-        "judge_cost_per_feedback_usd": judge_cost_per_feedback_usd,
-        "total_learning_overhead_usd": round(total_learning_overhead, 4),
-        "net_savings_per_1k_post_learning_usd": round(net_savings_per_query_ongoing * 1000.0, 5),
-        "net_savings_per_1k_continuous_judge_usd": round(net_savings_with_continuous_judge * 1000.0, 5),
-        "sa_bep_queries": None if not np.isfinite(sa_bep_queries) else round(sa_bep_queries, 1),
-        "sa_cr_by_horizon": amortized,
+        "online_feedback_calls": int(n_feedback_queries),
+        "judge_cost_per_feedback_usd": float(judge_cost_per_feedback_usd),
+        "upfront_warm_supervision_usd": round(float(upfront_warm_supervision_usd), 4),
+        "ongoing_feedback_cost_per_1k_usd": round(ongoing_fb_cost_per_query * 1000.0, 5),
+        "net_savings_per_1k_ongoing_usd": round(net_savings_ongoing_per_query * 1000.0, 5),
+        "net_savings_per_1k_frozen_post_window_usd": round(net_savings_frozen_per_query * 1000.0, 5),
+        "sa_bep_queries_ongoing": None if not np.isfinite(sa_bep_ongoing) else round(sa_bep_ongoing, 1),
+        "sa_bep_queries_frozen_post_window": None if not np.isfinite(sa_bep_frozen_post_window) else round(sa_bep_frozen_post_window, 1),
+        "sa_cr_by_horizon_ongoing": amortized_ongoing,
+        "sa_cr_by_horizon_frozen_post_window": amortized_frozen,
     }
+
+
+def pareto_hypervolume_2d(
+    points: Sequence[Tuple[float, float]],
+    max_cost: float,
+) -> float:
+    """Compute normalized 2D hypervolume of (cost, accuracy) points wrt ref (max_cost, 0.0).
+
+    Higher is better (area under the non-dominated upper-left step envelope divided by max_cost).
+    """
+    valid = [(c, q) for c, q in points if 0.0 <= c <= max_cost and q >= 0.0]
+    if not valid or max_cost <= 0.0:
+        return 0.0
+    # Sort ascending by cost, keep monotonically increasing accuracy envelope
+    valid.sort(key=lambda t: (t[0], -t[1]))
+    front: List[Tuple[float, float]] = []
+    best_q = -1.0
+    for c, q in valid:
+        if q > best_q:
+            front.append((c, q))
+            best_q = q
+    area = 0.0
+    for i, (c, q) in enumerate(front):
+        c_next = front[i + 1][0] if i + 1 < len(front) else max_cost
+        area += max(0.0, c_next - c) * q
+    return float(area / max_cost)
+

@@ -32,5 +32,28 @@ Direct audit of `Xunzhuo`'s review comments on PR #3503 revealed **three concret
 ---
 
 ## 3. Proposed New Issue & Minimal PR Plan for `vllm-project/semantic-router`
-- **Step 1 (Issue)**: Open a concise proposal linked to Epic #2333 referencing #2346's closing note, proposing a standalone `bench/decision_eval/` harness consuming v0.5 System One decision-model signal scores + Recipe YAML configs.
-- **Step 2 (PR)**: Submit a clean, self-contained PR (~250 LOC + regression tests) with zero modifications to unrelated Go data-plane code or legacy metric catalogs, runnable in CI in <2s on CPU.
+- **Step 1 (Issue)**: Open a concise proposal linked to Epic #2333 referencing #2346's closing note, proposing a standalone Go harness in `pkg/selection` exercising `DecisionModelSelector` deterministically with sealed manifest verification.
+- **Step 2 (PR)**: Submit a clean, self-contained PR (`docs/contribution/vllm_sr_decision_model_eval_harness.patch`) with zero modifications to existing Go data-plane code, runnable in CI in `<0.1s` on CPU.
+
+---
+
+## 4. Phase 2 Verified Upstream Go Patch (`00e263c54d`)
+
+- **Upstream Base Commit**: `vllm-project/semantic-router @ 00e263c54d62379477873d509f81797558bc6102`
+- **Exported Patch**: [`docs/contribution/vllm_sr_decision_model_eval_harness.patch`](vllm_sr_decision_model_eval_harness.patch) (adds `src/semantic-router/pkg/selection/decision_model_eval_harness.go` and `decision_model_eval_harness_test.go`, verified cleanly with `git apply --check`).
+- **Real Upstream Execution (`go test -v ./pkg/selection -run "TestDecisionModel"`)**:
+```text
+=== RUN   TestDecisionModelEvalHarnessRunsRealDecisionModelSelector
+--- PASS: TestDecisionModelEvalHarnessRunsRealDecisionModelSelector (0.00s)
+=== RUN   TestDecisionModelEvalHarnessRejectsTruncatedSubset
+--- PASS: TestDecisionModelEvalHarnessRejectsTruncatedSubset (0.00s)
+=== RUN   TestDecisionModelEvalHarnessRejectsInvalidQualitySeed
+--- PASS: TestDecisionModelEvalHarnessRejectsInvalidQualitySeed (0.00s)
+=== RUN   TestDecisionModelSelectorChoosesTheAnswer
+--- PASS: TestDecisionModelSelectorChoosesTheAnswer (0.00s)
+=== RUN   TestDecisionModelSelectorErrorsFallBack
+--- PASS: TestDecisionModelSelectorErrorsFallBack (0.00s)
+PASS
+ok  	github.com/vllm-project/semantic-router/src/semantic-router/pkg/selection	0.030s
+```
+
