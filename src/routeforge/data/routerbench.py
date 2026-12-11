@@ -236,7 +236,12 @@ def load_routerbench(
     pkl_path = data_root / "routerbench_0shot.pkl"
     if not pkl_path.exists():
         raise FileNotFoundError(f"Missing RouterBench file: {pkl_path}")
-    df = pd.read_pickle(pkl_path)
+    # Pin independently of the adjacent, potentially replaced manifest.
+    with pkl_path.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d":
+            raise ValueError("Untrusted RouterBench pickle digest")
+        source.seek(0)
+        df = pd.read_pickle(source)
     models = list(ROUTERBENCH_MODELS)
     df = df.dropna(subset=models + [f"{m}|total_cost" for m in models]).copy()
     df["parsed_prompt"] = [_parse_prompt(p) for p in df["prompt"].tolist()]

@@ -22,3 +22,8 @@ data/xroutebench/README.md
 *.sqlite3
 *.log
 .DS_Store
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.gguf
+*.part

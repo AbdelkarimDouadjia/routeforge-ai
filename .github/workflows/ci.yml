@@ -2,15 +2,19 @@ name: RouteForge CI
 
 on:
   push:
-    branches: ["main", "v0.2-*", "research/*"]
+    branches: ["main", "v0.2-*", "v0.3-*", "research/*"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     env:
+      PYTHONUTF8: "1"
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
     steps:
@@ -22,7 +26,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install -e ".[dev]"
+          python -m pip install -e ".[dev]"
+          python -m pip check
       - name: Cache xRouteBench dataset
         uses: actions/cache@v4
         with:
@@ -47,4 +52,6 @@ jobs:
         run: python scripts/download_routerbench.py --strict-manifest
       - name: Run full test suite (behavioral, integrity, leakage, concurrency, security, API)
         run: pytest -v --strict-markers
-
+      - name: Check hard process exits and retries
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/check_crash_recovery.py

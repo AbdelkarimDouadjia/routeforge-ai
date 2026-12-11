@@ -15,6 +15,8 @@ Demonstrates through RouteForge's actual FastAPI `/v1/chat/completions` & `/v1/f
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import re
 import subprocess
 import time
@@ -28,8 +30,8 @@ from routeforge.api.app import create_app
 from routeforge.inference.providers import OpenAICompatibleBackend, RoutedInferenceExecutor
 from routeforge.registry.models import ModelRegistry, ModelSpec, PricingSnapshot
 
-LLAMA_SERVER = Path("/home/antigravity/.local/llama-cpp/llama-b13077/llama-server")
-MODELS_DIR = Path("/home/antigravity/.local/models")
+LLAMA_SERVER = Path(os.getenv("ROUTEFORGE_LLAMA_SERVER") or shutil.which("llama-server") or "llama-server")
+MODELS_DIR = Path(os.getenv("ROUTEFORGE_MODELS_DIR", "models"))
 MODEL_SMALL = MODELS_DIR / "SmolLM2-135M-Instruct-Q4_K_M.gguf"
 MODEL_STRONG = MODELS_DIR / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 OUT_PATH = Path("results/live_local_inference_demo.json")

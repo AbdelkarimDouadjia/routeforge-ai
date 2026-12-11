@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -15,10 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = REPO_ROOT / "assets"
 RESULTS_PATH = REPO_ROOT / "results" / "experiment_results.json"
-RAW_LOGO_PATH = Path(
-    "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
-    "16a987d1-4bf4-4171-8fc6-c9b473fbd900/routeforge_logo_1796723085504.jpg"
-)
+RAW_LOGO_PATH = Path(os.getenv("ROUTEFORGE_LOGO_SOURCE", ASSETS_DIR / "original-logo.jpg"))
 
 
 def process_logo() -> None:

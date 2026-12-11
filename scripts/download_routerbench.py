@@ -28,6 +28,8 @@ def download_routerbench(root: Path = Path("data/routerbench"), strict_manifest:
     expected = json.loads(manifest_path.read_text(encoding="utf-8"))["files"] if manifest_path.exists() else {}
     manifest = {"dataset": "withmartian/routerbench", "source": BASE, "files": {}}
 
+    if strict_manifest and set(expected) != set(FILES):
+        raise ValueError("RouterBench manifest does not match required files")
     for rel in FILES:
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
