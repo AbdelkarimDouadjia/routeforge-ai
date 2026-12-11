@@ -152,8 +152,11 @@ def evaluate(name, loader, verify, count):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Pass a fresh output directory to preserve previous runs")
+    OUT = Path(sys.argv[1])
     meta = provenance()
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=False)
     for args in [("xroutebench", load_xroutebench, verify_manifest, 14),
                  ("routerbench", load_routerbench, verify_routerbench_manifest, 1)]:
         target = OUT / (args[0]+".json")

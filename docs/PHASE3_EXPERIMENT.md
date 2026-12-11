@@ -37,7 +37,7 @@ After both strict dataset downloads, activate the project environment and run th
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:OMP_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
-python scripts/phase3_baselines.py
+python scripts/phase3_baselines.py results/v0.3/replication-01
 python -m pytest tests/test_phase3_baselines.py
 ```
 

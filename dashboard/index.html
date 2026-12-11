@@ -9,13 +9,21 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
+    <aside style="border-left:4px solid #22867c;padding:12px 16px;background:#effaf8;color:#123e3c">
+      <strong>Phase 3 development replay</strong> � These are saved runs. No live telemetry is connected.
+      <p>At 80% quality weight, price-aware fixed routing led on xRouteBench (0.3460).
+      Frozen SGA led on RouterBench (0.5016). Buying feedback on early disagreements
+      did not improve on the best frozen mean. The local pilot tied at 7/40 for online and frozen routing.</p>
+      <small>Sources: P3-01 and the local pilot. The Phase 2 charts below use earlier experiments.
+      Their safety and counterfactual estimates cannot authorize deployment.</small>
+    </aside>
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-xl font-semibold tracking-tight">RouteForge Studio</h1>
           <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] font-medium">Phase 2 Audit 23/23 · 30/30 Tests</span>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">xRouteBench (212K) + RouterBench (36.5K) + Live 2-LLM</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">xRouteBench (212K) + RouterBench (36.5K) + Recorded 2-LLM demo</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
           Evidence-driven, uncertainty-gated adaptive LLM routing &amp; evaluation workbench · All charts populated strictly from verified <code class="text-[var(--code-foreground)]">results/phase2_results.json</code>, <code class="text-[var(--code-foreground)]">results/live_local_inference_demo.json</code> &amp; <code class="text-[var(--code-foreground)]">results/v0.1/</code>
@@ -65,7 +73,7 @@
     <section id="tab-phase2" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
-          <div class="text-[var(--muted-foreground)]">P2_01 Anytime-Valid CS (200 Null Streams)</div>
+          <div class="text-[var(--muted-foreground)]">P2_01 Simulated CS (200 Null Streams)</div>
           <div class="text-lg font-semibold text-[var(--success)] mt-1">0.0% FPR · 100.0% Power</div>
           <div class="text-[var(--muted-foreground)] mt-0.5">v0.1 Welch peeking FPR was 37.5% · median 130 pairs</div>
         </div>

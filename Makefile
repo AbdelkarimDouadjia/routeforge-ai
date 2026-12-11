@@ -27,5 +27,5 @@ live-demo:
 	$(PYTHON) scripts/run_live_local_demo.py
 
 serve:
-	$(PYTHON) -m routeforge.cli serve --host 0.0.0.0 --port 8000
+	$(PYTHON) -m routeforge.cli serve --host 127.0.0.1 --port 8000
 
