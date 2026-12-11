@@ -1,5 +1,7 @@
 # RouteForge AI — Threat Model & Security Controls
 
+> Phase 3 adds a trusted local snapshot containing the HMAC secret. Restrict the DB and WAL, use one writer and loopback only. Wildcard CORS has been removed. Public demo keys remain inappropriate for exposure. Estimated reservations cannot enforce invoice ceilings. See [failure boundaries](PHASE3_SAFETY.md).
+
 **Scope**: Routing API (`/v1/route`, `/v1/chat/completions`), Online Feedback Ingestion (`/v1/feedback`), Policy Governance (`/v1/policies/rollback`, `/v1/admin/models/update`), and Historical Decision Logs.
 
 | Threat ID | Attack Vector | Impact | Implemented Mitigation | Verification Test |

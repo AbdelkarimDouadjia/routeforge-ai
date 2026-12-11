@@ -1,5 +1,7 @@
 # RouteForge AI — Frozen Experimental Protocol
 
+> Historical protocol only. Both benchmarks have been examined in development. See the [future confirmation conditions](PHASE3_EXPERIMENT.md#future-confirmation).
+
 **Protocol Version**: `v1.0-frozen`  
 **Frozen Date**: 2026-12-08 UTC (prior to running final evaluations)  
 **Primary Dataset**: `ulab-ai/xRouteBench` (6 scenarios, 18 real LLMs, 212,058 query-model rows; SHA256 manifest in `data/xroutebench/manifest.json`)

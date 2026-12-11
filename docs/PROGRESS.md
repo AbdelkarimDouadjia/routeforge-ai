@@ -1,5 +1,7 @@
 # RouteForge AI — Persistent Progress & Handoff Report
 
+> The cloud report below is archived. See the [current handover](PROJECT_HANDOVER.md).
+
 **Last Updated**: 2026-12-08 UTC  
 **Owner**: Abdelkarim Douadjia  
 **Repository**: `/home/antigravity/routeforge-ai`

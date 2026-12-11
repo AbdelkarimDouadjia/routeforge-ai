@@ -1,5 +1,7 @@
 # RouteForge AI — Complete Experiment Registry (E01–E16)
 
+> Phase 3 adds [P3-01 static controls and pilot](PHASE3_EXPERIMENT.md), [P3-02 adaptation and replay](PROJECT_HANDOVER.md), [P3-03 monitoring stress](PHASE3_SAFETY.md) and [P3-04 local inference](LOCAL_BENCHMARK.md). All are exploratory.
+
 **Protocol**: `v1.0-frozen` | **Dataset**: `ulab-ai/xRouteBench` | **Evidence File**: `results/experiment_results.json` | **Independent Audit**: `results/independent_audit_report.json` (`audit_passed: true`)
 
 | ID | Experiment | Seeds / N | Key Verified Outcome | Status | Reproduction Command |

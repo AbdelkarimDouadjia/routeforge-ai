@@ -1,0 +1,304 @@
+{
+  "utc": "2026-12-11T23:27:28.347301+00:00",
+  "python": "3.12.1",
+  "host": "Windows-11-10.0.26300-SP0",
+  "command": [
+    "scripts/phase3_adaptation.py",
+    "results/v0.3/replication.json"
+  ],
+  "sha256": {
+    "phase3_adaptation.py": "c7c360d1cba8cb3bbf7a97a69277f28dd10955cc6e7d1baa48c3d6f517ddf061",
+    "src/routeforge/cli.py": "d96cb2ac6a7ce72eb0fc5a158144e26d385af6e0b75abc83e633708f8eb68a80",
+    "src/routeforge/__init__.py": "7bd0239175619a3ea8166287e64a457abaa18e319ac6190631b197c9360e6d64",
+    "src/routeforge/api/app.py": "f7753dae2c86bea2315c4cac1727ee40373932599e85a6119f472e47ab5264ef",
+    "src/routeforge/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/benchmarks/vllm_sr_harness.py": "64fbddccb998b7ca42eab707f3d6065d359fa308633d10bdba9add97ffc805ef",
+    "src/routeforge/benchmarks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/data/routerbench.py": "bf1e02e5685e68395ed8f10c4a26a5996a3891a6c5f4f597cd58cb365517a821",
+    "src/routeforge/data/xroutebench.py": "b9261406a666c0a459362d85e2df61482451be7d4d295c783ce4f26f37532de3",
+    "src/routeforge/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/evaluation/metrics.py": "b3f984e0d62e0d80c96da721d2d220d4308ace6c996e1956bd5a4094c96bc7c3",
+    "src/routeforge/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/experiments/run_all.py": "79f67ca296db2638746b0dc3fa863408660ec222c1f7b8b0e6e47cc50aebf12e",
+    "src/routeforge/experiments/run_phase2.py": "445d00281440ede69c7ad1dea577a011dad838aeb8bbf174fc349487d3b77f4d",
+    "src/routeforge/experiments/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/features/extractor.py": "1219939ae92bb1702e75f54ff021b047c323dfb41e22bd7197af31a82d361962",
+    "src/routeforge/features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/inference/providers.py": "dd06dd37b0704142acadb22002760c00d61c26929cfd50f7989131eab5de8c8a",
+    "src/routeforge/inference/__init__.py": "8fe6a864f16efe5f8809e6541e09b4a4b54ea375a70d43985a7ed91fd61b69ff",
+    "src/routeforge/learning/stream_runner.py": "7893a81d1dea235f68a8ec6f4f8b4570982252b136218ce0cf1de46d84ba6e73",
+    "src/routeforge/learning/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/policies/base.py": "037e65c117545b80d1d73ae117fc4967d16dce89cda7fd25b47681a431f37fad",
+    "src/routeforge/policies/baselines.py": "be0029534f62dd5a2f30a97987a200d38a8b3beae1d66841432e738353f20aba",
+    "src/routeforge/policies/competitors.py": "479c31f79134659eb6b6d32667bc0cf4ef43c04a35fc7131efcbfa19a7a903ab",
+    "src/routeforge/policies/meta_router.py": "3f288a8acdccc3fe6c86b45e6a895c65c326f69dbba020ec1a21a47cd2c6d977",
+    "src/routeforge/policies/routeforge_sga.py": "f9092b710ba9fc4498f1de238a706e5cf49e02667c2341d65e029952d5dc44f8",
+    "src/routeforge/policies/safety.py": "1d5514b68a0f769717b470a2e20de6b2dd681741781188e4460aefc453df27e7",
+    "src/routeforge/policies/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/registry/models.py": "8e1194edadd4f26d32e3911725a6cc1e006eab9a523e521b930878491fa0c355",
+    "src/routeforge/registry/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/replay/engine.py": "21f696b33816bcbdc3d0d4c80181966cc717dd91526503a37ed32701dededa6a",
+    "src/routeforge/replay/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/security/guard.py": "d39a615a3c1a52008ff8fd966fae0f1e6156a31ab15dc64a5a79e4f250e4e94b",
+    "src/routeforge/security/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/storage/sqlite_store.py": "ae7959f565b3fb60e732ebd20545383628433bebf7b107910a12d986952b424c",
+    "src/routeforge/storage/__init__.py": "0eafe2eee93b6e4d28bad57c94c2081e4e4e50fb305ddac70074b2fbe9c3c412",
+    "data/routerbench/manifest.json": "fabc3586c8e1eec43445198f930f2e46621da532fba7d39139bcc02330b8d0f4",
+    "data/xroutebench/manifest.json": "95d7675d67a275ac2889f5667cce392b93ef5d5e055429fa53525eb73d79efa0",
+    "requirements-windows-py312.txt": "26f25ff2092ae5f81a439bb94c96282bbe96e05f921cb998851b655b99be18aa"
+  },
+  "revision": "bd7951002eaecf0c312a534bd8b7d2cdb4555763",
+  "dirty": false,
+  "seed": 42,
+  "weights": [
+    0.8,
+    0.2
+  ],
+  "verdict": "exploratory only, no promotion",
+  "xroutebench": {
+    "cost_scale": 0.000592935,
+    "n": 4418,
+    "price_aware_registry_utility": 0.3460366407471345,
+    "RouteForgeSGAPolicy_0.0": {
+      "utility": 0.3230929627606839,
+      "quality": 0.44298213819541915,
+      "cost_usd": 0.40987035,
+      "sampled": 0,
+      "delivered": 0,
+      "feedback_rate": 0.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.3230929627606839,
+        "0.0002": 0.3230929627606839,
+        "0.001": 0.3230929627606839,
+        "0.005": 0.3230929627606839
+      }
+    },
+    "RouteForgeSGAPolicy_1.0": {
+      "utility": 0.33707892382121424,
+      "quality": 0.4745956834310327,
+      "cost_usd": 0.55794086,
+      "sampled": 4418,
+      "delivered": 4418,
+      "feedback_rate": 1.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.33707892382121424,
+        "0.0002": 0.26961790364193655,
+        "0.001": -0.00022617707517413876,
+        "0.005": -1.3494465806607274
+      },
+      "ope": {
+        "available": true,
+        "n_observed": 4418,
+        "missing_rate": 0.0,
+        "match_rate": 0.4468,
+        "ess": 384.45,
+        "ess_ratio": 0.087,
+        "max_weight": 64.32,
+        "pct_clipped": 0.0131,
+        "dm_estimate": 0.360747,
+        "snips_estimate": 0.417506,
+        "sndr_estimate": 0.389697,
+        "raw_ess": 190.21847414114367,
+        "unclipped_sndr": 0.39857500630716325,
+        "policy_change_authorized": false,
+        "clip_sensitivity": {
+          "clip_5": 0.368336,
+          "clip_10": 0.377088,
+          "clip_20": 0.389697,
+          "clip_50": 0.398323
+        }
+      },
+      "error": 0.04366035925286549
+    },
+    "RouteForgeSGAPolicy_0.25": {
+      "utility": 0.33022871299681816,
+      "quality": 0.4666147425691148,
+      "cost_usd": 0.5640373999999999,
+      "sampled": 1140,
+      "delivered": 1124,
+      "feedback_rate": 0.25,
+      "delay": 50,
+      "net_utility_by_fee": {
+        "0.0": 0.33022871299681816,
+        "0.0002": 0.31282138773552876,
+        "0.001": 0.24319208669037118,
+        "0.005": -0.1049544185354167
+      }
+    },
+    "RouteForgeMetaPolicy_0.0": {
+      "utility": 0.3409954083307897,
+      "quality": 0.46118848480478164,
+      "cost_usd": 0.36615771999999996,
+      "sampled": 0,
+      "delivered": 0,
+      "feedback_rate": 0.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.3409954083307897,
+        "0.0002": 0.3409954083307897,
+        "0.001": 0.3409954083307897,
+        "0.005": 0.3409954083307897
+      }
+    },
+    "RouteForgeMetaPolicy_1.0": {
+      "utility": 0.3427819688230254,
+      "quality": 0.4642973578634287,
+      "cost_usd": 0.37533331999999997,
+      "sampled": 4418,
+      "delivered": 4418,
+      "feedback_rate": 1.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.3427819688230254,
+        "0.0002": 0.27532094864374773,
+        "0.001": 0.005476867926637041,
+        "0.005": -1.3437435356589162
+      },
+      "ope": {
+        "available": false,
+        "reason": "target_support_violation",
+        "unsupported_rows": 51
+      }
+    },
+    "RouteForgeMetaPolicy_0.25": {
+      "utility": 0.33983500530589106,
+      "quality": 0.4612705595410118,
+      "cost_usd": 0.38221660999999996,
+      "sampled": 1140,
+      "delivered": 1124,
+      "feedback_rate": 0.25,
+      "delay": 50,
+      "net_utility_by_fee": {
+        "0.0": 0.33983500530589106,
+        "0.0002": 0.32242768004460165,
+        "0.001": 0.2527983789994441,
+        "0.005": -0.09534812622634381
+      }
+    }
+  },
+  "routerbench": {
+    "cost_scale": 0.004672399999999965,
+    "n": 3970,
+    "price_aware_registry_utility": 0.45563511020992675,
+    "RouteForgeSGAPolicy_0.0": {
+      "utility": 0.49494686402908605,
+      "quality": 0.7284005037783375,
+      "cost_usd": 8.140744709333333,
+      "sampled": 0,
+      "delivered": 0,
+      "feedback_rate": 0.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.49494686402908605,
+        "0.0002": 0.49494686402908605,
+        "0.001": 0.49494686402908605,
+        "0.005": 0.49494686402908605
+      }
+    },
+    "RouteForgeSGAPolicy_1.0": {
+      "utility": 0.5383280817739737,
+      "quality": 0.7372292191435768,
+      "cost_usd": 4.772331313777778,
+      "sampled": 3970,
+      "delivered": 3970,
+      "feedback_rate": 1.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.5383280817739737,
+        "0.0002": 0.5297671708930559,
+        "0.001": 0.49552352736938476,
+        "0.005": 0.3243053097510289
+      },
+      "ope": {
+        "available": true,
+        "n_observed": 3970,
+        "missing_rate": 0.0,
+        "match_rate": 0.6156,
+        "ess": 555.78,
+        "ess_ratio": 0.14,
+        "max_weight": 62.911,
+        "pct_clipped": 0.0106,
+        "dm_estimate": 0.532137,
+        "snips_estimate": 0.483598,
+        "sndr_estimate": 0.459878,
+        "raw_ess": 215.46116993433836,
+        "unclipped_sndr": 0.422297808494637,
+        "policy_change_authorized": false,
+        "clip_sensitivity": {
+          "clip_5": 0.509903,
+          "clip_10": 0.490772,
+          "clip_20": 0.459878,
+          "clip_50": 0.422936
+        }
+      },
+      "error": 0.0042428897900732565
+    },
+    "RouteForgeSGAPolicy_0.25": {
+      "utility": 0.5165833352633115,
+      "quality": 0.7254785894206548,
+      "cost_usd": 5.917224522666666,
+      "sampled": 1020,
+      "delivered": 1010,
+      "feedback_rate": 0.25,
+      "delay": 50,
+      "net_utility_by_fee": {
+        "0.0": 0.5165833352633115,
+        "0.0002": 0.514383806523126,
+        "0.001": 0.5055856915623843,
+        "0.005": 0.46159511675867576
+      }
+    },
+    "RouteForgeMetaPolicy_0.0": {
+      "utility": 0.49626476264149727,
+      "quality": 0.7290050377833753,
+      "cost_usd": 8.063368422222222,
+      "sampled": 0,
+      "delivered": 0,
+      "feedback_rate": 0.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.49626476264149727,
+        "0.0002": 0.49626476264149727,
+        "0.001": 0.49626476264149727,
+        "0.005": 0.49626476264149727
+      }
+    },
+    "RouteForgeMetaPolicy_1.0": {
+      "utility": 0.5337330098444721,
+      "quality": 0.732418136020151,
+      "cost_usd": 4.841539733333333,
+      "sampled": 3970,
+      "delivered": 3970,
+      "feedback_rate": 1.0,
+      "delay": 0,
+      "net_utility_by_fee": {
+        "0.0": 0.5337330098444721,
+        "0.0002": 0.5251720989635543,
+        "0.001": 0.49092845543988317,
+        "0.005": 0.3197102378215273
+      },
+      "ope": {
+        "available": false,
+        "reason": "target_support_violation",
+        "unsupported_rows": 4
+      }
+    },
+    "RouteForgeMetaPolicy_0.25": {
+      "utility": 0.508189698835397,
+      "quality": 0.7239924433249371,
+      "cost_usd": 6.585441655555556,
+      "sampled": 1020,
+      "delivered": 1010,
+      "feedback_rate": 0.25,
+      "delay": 50,
+      "net_utility_by_fee": {
+        "0.0": 0.508189698835397,
+        "0.0002": 0.5059901700952115,
+        "0.001": 0.49719205513446985,
+        "0.005": 0.4532014803307613
+      }
+    }
+  }
+}

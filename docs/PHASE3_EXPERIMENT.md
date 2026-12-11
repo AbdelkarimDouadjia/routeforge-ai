@@ -31,7 +31,7 @@ For quality-only xRouteBench, pooled execution savings divided by labels imply c
 
 ## Reproduce from the repository root
 
-After both strict dataset downloads, activate the project environment and run the following in PowerShell. Use a clean checkout for each replication. The runner replaces its own two JSON summaries. Preserve earlier runs separately.
+After both strict dataset downloads, activate the project environment and run the following in PowerShell. Use a clean checkout for each replication. The runner now requires a fresh destination and preserves earlier summaries.
 
 ```powershell
 $env:OPENBLAS_NUM_THREADS = "1"

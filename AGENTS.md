@@ -8,3 +8,12 @@ Record the revision, source and manifest hashes, configuration, evaluator, envir
 Keep decision, execution and feedback records separate. A model-selection probability is not an execution probability.
 Run the complete tests after behavioral edits and the process-exit check after persistence changes.
 Do not push, merge, publish, spend money or transmit private code without the owner's approval.
+
+## Continuing development
+
+RouteForge compares fixed, offline and adaptive policies on the same eligible models and objective. Keep model predictions independent of execution and label availability. Work on a local research branch based on the latest verified development revision. Inspect status and fetch before changing branches. Preserve main, v0.2-phase2 and all prior results.
+
+* src/routeforge contains data loaders, features, policies, stream execution, evaluation, API and storage.
+* scripts contains acquisition, experiments, audits and the local Ollama launcher. dashboard contains Studio. tests contains the behavioral and data regressions.
+* Follow docs/LOCAL_SETUP.md for uv and activation. Run both download scripts with --strict-manifest, then python -m pytest --strict-markers -ra and python scripts/check_crash_recovery.py.
+* Read docs/HANDOFF.md for current evidence and blockers. Update it, the experiment registry and claims registry when findings change. Never mix stage artifacts across source or config identities.

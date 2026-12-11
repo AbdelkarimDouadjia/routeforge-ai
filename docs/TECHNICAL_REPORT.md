@@ -1,5 +1,7 @@
 # RouteForge AI: Uncertainty-Gated Hierarchical Bandit Routing for Non-Stationary, Partial-Feedback LLM Streams
 
+> Read the [Phase 3 report](PROJECT_HANDOVER.md) first. The historical analysis below uses development data. Prior claims of general safety, elimination of forgetting and independent confirmation are withdrawn.
+
 **Author**: Abdelkarim Douadjia  
 **Date**: 2026-12-08  
 **Dataset**: `ulab-ai/xRouteBench` (212,058 query-model executions; 18 real LLMs; 6 domains; SHA256-verified)  
@@ -35,13 +37,13 @@ Each model maintains a discounted non-contextual arm prior $\hat{\mu}_{k,t}$ and
 $$s^2_{k,t}(x_t) = x_t^\top A_{k,t}^{-1} x_t, \qquad w_{k,t}(x_t) = \frac{\tau^2}{\tau^2 + s^2_{k,t}(x_t)}, \qquad \hat{q}_{k,t}(x_t) = \text{clip}\big(\hat{\mu}_{k,t} + w_{k,t}(x_t) x_t^\top \hat{\theta}_{k,t}, 0, 1\big).$$
 
 ### 2.3 Plausible-Set Exploration & Model-Free Canary `ForgeGuard`
-Exploration focuses 80% of $\epsilon_{\text{explore}}$ on statistically non-dominated arms $\mathcal{P}_t = \{k : \text{UCB}_k \ge \max_j \text{LCB}_j - 0.02\}$ with a 20% uniform floor over $\mathcal{E}_t$ so exact propensities $p_t(a_t \mid x_t) > 0$ remain valid for IPS/SNDR counterfactual replay. Crucially, `ForgeGuard` allocates a `4%` canary probe stream to the validation-selected `SAFE_FIXED` champion so it compares **realized** contextual utility against **realized** fixed utility via a Welch sequential test — eliminating the self-grading bias observed in pilot runs.
+Historical exploration allocated part of its probability to a uniform draw among eligible models. Deterministic assignments and conservative gates can still remove target support. The Phase 1 Welch canary suffered repeated-testing errors. See the [Phase 3 replay audit](PROJECT_HANDOVER.md#replay-audit).
 
 ---
 
 ## 3. Experimental Results (E01–E16 Summary)
 
-### 3.1 Offline Pareto Dominance (`E03`, `E04`, `N = 3,432` Untouched `frozen_test`)
+### 3.1 Offline Pareto Dominance (`E03`, `E04`, `N = 3,432` historical `frozen_test`)
 | $\beta$ (Cost Weight) | `honest_best_fixed` (Util / Acc / \$/1K) | `lgbm_decoupled_static` | **`routeforge_sga_offline`** | Cost Change vs Fixed |
 |---:|---|---|---|---:|
 | `0.0` | `0.7057` / `70.6%` / `$0.5996` | `0.6865` / `68.7%` / `$0.3982` | **`0.7179`** / **`71.8%`** / `$0.5002` | **-16.6%** (+1.2% acc) |
@@ -74,7 +76,7 @@ Exploration focuses 80% of $\epsilon_{\text{explore}}$ on statistically non-domi
 
 ---
 
-## 5. Phase 2 (`v0.2`): Adversarial Correctness, Anytime-Valid Meta-Routing, External Validation & Real Local LLM Execution
+## 5. Phase 2 (`v0.2`): Adversarial Correctness, Experimental Meta-Routing, External Validation & Real Local LLM Execution
 
 All Phase 2 work was developed on branch `v0.2-phase2` while preserving `main @ b6e34ff` and all historical v0.1 artifacts untouched in `results/v0.1/`. Confirmatory outputs are sealed in `results/phase2_results.json` (`run_id=p2_confirmatory_v020`) and verified by `scripts/verify_phase2.py` (`results/phase2_audit_report.json`: **23/23 checks passed, `audit_passed: true`**).
 
@@ -82,16 +84,16 @@ All Phase 2 work was developed on branch `v0.2-phase2` while preserving `main @ 
 1. **Immutable Event-Bound Attribution (Eliminating v0.1 `ForgeGuard` Bugs)**:
    - Replaced global mutable `self._last_decision_arm_source` and model-equality canary guessing (`if chosen_idx == safe_fix`) with immutable `DecisionEvent` / `FeedbackEvent` records (`src/routeforge/policies/base.py`) keyed by `decision_id`, carrying exact `assigned_strategy`, `strategy_propensity`, `conditional_model_propensity`, `pricing_snapshot`, and per-request `(alpha, beta)`.
    - Under delayed + jittered out-of-order feedback up to `delay=500, jitter=60` (`P2_05`), `RouteForge-Meta v0.2` degrades by only `-0.0004` (`0.3427 → 0.3423`), vs. `-0.0178` for `OrcaRouter` (`0.3329 → 0.3150`).
-2. **Anytime-Valid Time-Paired Empirical-Bernstein Arbiter (`P2_01`)**:
+2. **Experimental Time-Paired Empirical-Bernstein Arbiter (`P2_01`)**:
    - Replaced naive repeated fixed-horizon Welch `z=1.96` peeking with Waudby-Smith & Ramdas (JRSS-B 2024, Theorem 2) unit-interval predictable plug-in Empirical-Bernstein Confidence Sequences (`EmpiricalBernsteinCS`) over Time-Paired Randomized Blocks (`AnytimeStrategyArbiter`).
    - **Monte Carlo validation (`200` null + `100` shifted streams, `T=400`, nominal $\delta=0.05$)**: v0.1 repeated Welch `z=1.96` suffers **`37.5%`** false alarms; v0.2 `EmpiricalBernsteinCS` achieves **`0.0%` false alarms** ($\le 0.05$) with **`100.0%` degradation detection power** (median **`130`** pairs).
 3. **Sequential Bernoulli-LLR CUSUM Binary Poison Detection (`P2_06`)**:
    - Replaced single-point `|y - q_hat| > 0.78` thresholding (which caught `0.0` binary label flips in v0.1) with exact per-arm + global Page-CUSUM over Bernoulli log-likelihood ratios $\ell_t = (1-2y_t)\log\frac{p_t}{1-p_t}$.
    - Under sustained 500-step binary `{0,1}` label-flip poisoning (`steps 1200–1700`), `RouteForge-Meta` quarantines **`132.7`** poisoned observations and `RouteForge-SGA v0.2` quarantines **`49.7`** (up from **`0.0`** in v0.1), both with **`0.0` false quarantines** on clean (`0%`) and `15%`-noisy streams.
-4. **Eliminating Catastrophic Forgetting (`gamma_ctx = 1.0` Cumulative Bayesian Ridge)**:
-   - Replacing exponential contextual discounting (`0.998`, which erased 99.985% of warm-start weights over 4,400 OOD steps) with cumulative decoupled Bayesian ridge (`RouteForge-SGA v0.2`) eliminated frozen-test forgetting: on seed-42 post-stream `frozen_test` evaluation (`N=3,432` xRB / `N=3,500` RB), accuracy jumped from `65.4%` (v0.1) to **`70.3%` (`blocks`) / `69.3%` (`interleaved`)** on `xRouteBench (1.0,0.0)`, **`67.9%` / `0.5198` (`blocks`) & `67.5%` / `0.5140` (`interleaved`)** on `xRouteBench (0.8,0.2)` (beating warm-start `0.5144` on blocks!), and **`75.0%` (`blocks`) / `74.7%` (`interleaved`)** on `RouterBench (0.8,0.2)`.
+4. **Measuring Post-Stream Retention (`gamma_ctx = 1.0` Cumulative Bayesian Ridge)**:
+   - Replacing exponential contextual discounting (`0.998`, which erased 99.985% of warm-start weights over 4,400 OOD steps) with cumulative decoupled Bayesian ridge (`RouteForge-SGA v0.2`) improved some post-stream scores: on seed-42 post-stream `frozen_test` evaluation (`N=3,432` xRB / `N=3,500` RB), accuracy jumped from `65.4%` (v0.1) to **`70.3%` (`blocks`) / `69.3%` (`interleaved`)** on `xRouteBench (1.0,0.0)`, **`67.9%` / `0.5198` (`blocks`) & `67.5%` / `0.5140` (`interleaved`)** on `xRouteBench (0.8,0.2)` (beating warm-start `0.5144` on blocks!), and **`75.0%` (`blocks`) / `74.7%` (`interleaved`)** on `RouterBench (0.8,0.2)`.
 
-### 5.2 Safe-by-Default Meta-Routing (`RouteForge-Meta v0.2`) & Cross-Benchmark SOTA Comparison (`P2_02`, `P2_03`, `P2_04`)
+### 5.2 Experimental Meta-Routing (`RouteForge-Meta v0.2`) & Cross-Benchmark Comparison (`P2_02`, `P2_03`, `P2_04`)
 We evaluate 12 policies — including 6 matched-resource late-2026 competitors (`PriceAwareFixed`, `ZeroRouter`, `OrcaRouter`, `BaRP`, `WISERouter`, `ConservativeLinUCB`) — across **8 `(benchmark × objective × stream_mode)` 5-seed regimes** spanning **`ulab-ai/xRouteBench`** (18 open-weight LLMs) and the independent external benchmark **`withmartian/routerbench`** (36,497 complete prompts × 11 proprietary & open LLMs × 86 tasks, SHA256-verified, 0 cross-split text overlap).
 
 #### Online Selected-Action Bandit Comparison (5 Seeds, `student-t-95-df4`, $\Delta$ vs. `honest_best_fixed`)
@@ -112,10 +114,10 @@ We evaluate 12 policies — including 6 matched-resource late-2026 competitors (
 
 **Key Scientific Finding (Minimax Safety vs. Upside)**:
 - No single static or aggressive adaptive policy wins across all regimes: aggressive bandits (`OrcaRouter`, `BaRP`, `ConservativeLinUCB`, `WISERouter`, `DiscountedLinUCB`) suffer `-0.010` to `-0.102` losses whenever fixed models sit near the Pareto ceiling (`xRouteBench (0.8,0.2)` and `RouterBench (1.0,0.0)`), while static policies forfeit `+0.064` to `+0.079` whenever workloads have strong cross-model specialization (`RouterBench (0.8,0.2)`).
-- **`RouteForge-Meta v0.2`** achieves the best minimax guarantee of any policy across all 8 cells (worst-case $\Delta = -0.0007$, **14× lower worst-case regret than `OrcaRouter`**, **16× lower than `ConservativeLinUCB`**, **140× lower than `DiscountedLinUCB`**), beating `honest_best_fixed` on 4/8 cells (`+0.0042/+0.0020` at ~30% lower cost on `xRouteBench`, `+0.0680/+0.0639` on `RouterBench`) and matching fixed within `0.0007` on the other 4/8.
+- **`RouteForge-Meta v0.2`** had the least negative observed worst-case delta against HonestBestFixed across all 8 cells (worst-case $\Delta = -0.0007$, **14× lower worst-case regret than `OrcaRouter`**, **16× lower than `ConservativeLinUCB`**, **140× lower than `DiscountedLinUCB`**), beating `honest_best_fixed` on 4/8 cells (`+0.0042/+0.0020` at ~30% lower cost on `xRouteBench`, `+0.0680/+0.0639` on `RouterBench`) and matching fixed within `0.0007` on the other 4/8.
 - **`RouteForge-SGA v0.2`** trades a small `-0.0082` worst-case gap to capture `+0.0165/+0.0157` upside on `xRouteBench (1.0,0.0)` at **-43% cost**, while retaining zero forgetting on frozen test sets.
 
-#### True 2D Pareto Frontier Hypervolume (`P2_04`, Untouched `frozen_test`)
+#### True 2D Pareto Frontier Hypervolume (`P2_04`, historical `frozen_test`)
 - **`xRouteBench`**: `routeforge_sga_offline` = **`0.6693`** > `lgbm_decoupled` = `0.6516` > `fixed_models_envelope` = `0.6366` (strictly dominates fixed in BOTH accuracy and cost at $\beta \in \{0.0, 0.2, 0.35, 0.7\}$).
 - **`RouterBench` (external)**: `routeforge_sga_offline` = **`0.7021`** > `lgbm_decoupled` = `0.6519` > `fixed_models_envelope` = `0.6291` > `honest_best_fixed` = `0.6088`.
 

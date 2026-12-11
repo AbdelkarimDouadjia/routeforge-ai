@@ -5,12 +5,22 @@
 <h1 align="center">RouteForge AI</h1>
 
 <p align="center">
-  <strong>Safe-by-default, anytime-valid, cost-aware adaptive LLM routing &amp; evaluation infrastructure.</strong>
+  <strong>Cost-aware LLM routing and evaluation under partial feedback.</strong>
 </p>
 
 <p align="center">
   <img src="assets/banner.svg" alt="RouteForge AI — Safe-Gated Adaptive LLM Routing Infrastructure" width="100%">
 </p>
+
+## Phase 3 local research
+
+**When is it worth buying feedback?** On the historical cost-aware streams, PriceAwareFixed led the frozen controls on xRouteBench and frozen SGA led on RouterBench. An early disagreement pilot never beat the best frozen mean. [Reproduced controls and pilot](docs/PHASE3_EXPERIMENT.md) � [Local setup](docs/LOCAL_SETUP.md) � [Current handover](docs/PROJECT_HANDOVER.md)
+
+The API now separates routing from execution, recovers committed learner state and keeps automatic strategy switching off. [Failure tests](docs/PHASE3_SAFETY.md) show why selective feedback breaks the former safety interpretation. [Matched local inference](docs/LOCAL_BENCHMARK.md) found no accuracy gain from online updates. These are exploratory findings.
+
+## Historical Phase 2 portfolio
+
+The following graphics, counts and measurements describe the December 8 snapshot. The current [claims registry](docs/claims_registry.json) qualifies them. Competitor names refer to local analogues unless otherwise verified. Prior use of both datasets precludes fresh confirmation.
 
 <table align="center">
   <tr>
@@ -92,7 +102,7 @@ The central research question behind the project:
 
 | Failure Mode | Empirical Evidence | RouteForge AI v0.2 Solution |
 | --- | --- | --- |
-| **Un-gated adaptive collapse across regimes** | Aggressive bandits (`OrcaRouter`, `BaRP`, `WISERouter`, `DiscountedLinUCB`) lose `-0.010` to `-0.102` when a strong cheap fixed model dominates (`xRouteBench (0.8,0.2)` / `RouterBench (1.0,0.0)`), while static policies forfeit `+0.064–0.079` when specialization is strong (`RouterBench (0.8,0.2)`). | **Safe-by-Default `RouteForge-Meta v0.2`**: arbitrates `{PRICE_AWARE_FIXED, FROZEN_OFFLINE_SGA, NONCONTEXTUAL_TRACKER, ONLINE_SGA_BANDIT}` via preregistered `warm_val` lift gating + time-paired anytime-valid CS — achieving **`-0.0007` worst-case minimax regret** across all 8 benchmark regimes (`14×` better than `OrcaRouter`, `140×` better than `DiscountedLinUCB`). |
+| **Un-gated adaptive collapse across regimes** | Aggressive bandits (`OrcaRouter`, `BaRP`, `WISERouter`, `DiscountedLinUCB`) lose `-0.010` to `-0.102` when a strong cheap fixed model dominates (`xRouteBench (0.8,0.2)` / `RouterBench (1.0,0.0)`), while static policies forfeit `+0.064–0.079` when specialization is strong (`RouterBench (0.8,0.2)`). | **Experimental `RouteForge-Meta v0.2`**: arbitrates `{PRICE_AWARE_FIXED, FROZEN_OFFLINE_SGA, NONCONTEXTUAL_TRACKER, ONLINE_SGA_BANDIT}` via `warm_val` lift gating + time-paired monitoring — achieving **`-0.0007` worst observed delta vs honest fixed** across all 8 benchmark regimes (`14×` better than `OrcaRouter`, `140×` better than `DiscountedLinUCB`). |
 | **Sequential peeking & delayed attribution bugs** | Fixed-horizon Welch `z=1.96` peeking suffers **`37.5%`** null false alarms (`P2_01`), and global mutable strategy state misattributes delayed/jittered feedback. | **Immutable `DecisionEvent` joins + Waudby-Smith & Ramdas (2024) `EmpiricalBernsteinCS`** over Time-Paired Randomized Blocks: **`0.0%` false alarms**, **`100.0%` shift power** (median `130` pairs), `-0.0004` drift at `delay=500, jitter=60`. |
 | **OOD catastrophic forgetting & binary poison blindness** | Exponential discounting (`0.998`) erased warm-start weights on OOD streams (`65.4%` post-stream test acc), and single-point thresholds caught `0.0` binary `{0,1}` label flips. | **Cumulative decoupled Bayesian ridge (`gamma_ctx=1.0`) + exact Bernoulli-LLR Page-CUSUM**: lifts post-stream test accuracy to **`70.3%`** (`xRouteBench`) / **`75.0%`** (`RouterBench`) and quarantines **`132.7`** (`Meta`) / **`49.7`** (`SGA`) binary flips at **`0.0` clean FP**. |
 | **Winner-label tie collapse & hidden supervision cost** | `LLMRouter` Issue #210 (`93.54%` ties → `-0.1562` utility drop) and hidden continuous LLM-judge costs. | **Decoupled per-model quality + live token-pricing** (`#1` 2D Pareto HV on both corpora) + **corrected per-rate SA-BEP economics** proving `25%` sampling at `$0.0002`/eval breaks even in **`34.2K` queries**, while `$0.005`/eval judges stay net-negative at every rate. |
@@ -130,8 +140,8 @@ Selected-action bandit utility ($\Delta$ vs. `honest_best_fixed` in parentheses)
 
 | Experiment | Scope | Verified Phase 2 Result |
 | --- | --- | --- |
-| **P2_01 Anytime-Valid CS** | 200 null + 100 shift streams | v0.1 Welch `z=1.96`: **`37.5%`** FPR; v0.2 `EmpiricalBernsteinCS`: **`0.0%`** FPR, **`100.0%`** power (median `130` pairs). |
-| **P2_04 2D Pareto HV** | 7 $\beta$ × 2 untouched tests | `xRouteBench`: **`0.6693`** (`SGA`) > `0.6516` (`LGBM`) > `0.6366` (fixed); `RouterBench`: **`0.7021`** (`SGA`) > `0.6519` (`LGBM`) > `0.6291` (fixed). |
+| **P2_01 paired monitoring** | 200 null + 100 shift streams | v0.1 Welch `z=1.96`: **`37.5%`** FPR; v0.2 `EmpiricalBernsteinCS`: **`0.0%`** FPR, **`100.0%`** power (median `130` pairs). |
+| **P2_04 2D Pareto HV** | 7 $\beta$ × 2 historical tests | `xRouteBench`: **`0.6693`** (`SGA`) > `0.6516` (`LGBM`) > `0.6366` (fixed); `RouterBench`: **`0.7021`** (`SGA`) > `0.6519` (`LGBM`) > `0.6291` (fixed). |
 | **P2_05 Delayed & Jittered** | `delay=0..500, jitter=0..60` | `RouteForge-Meta v0.2` degrades `-0.0004` (`0.3427 → 0.3423`) vs `-0.0178` for `OrcaRouter`. |
 | **P2_06 Binary Poison CUSUM** | 500-step `{0,1}` label-flip attack | `RouteForge-Meta` quarantines **`132.7`**, `RouteForge-SGA v0.2` quarantines **`49.7`** (up from **`0.0`** in v0.1), both **`0.0` clean FP**. |
 | **P2_07 Price Shock & Outage** | 3×–4× hike + top-2 outage | `RouteForge-Meta v0.2`: `0.3237` (`$0.0605/1k`, **-87.3% spend** vs stale fixed `0.2206`), beating `OrcaRouter` (`0.3193`) & matching `PriceAwareFixed` (`0.3252`); `0` violations. |
@@ -178,7 +188,7 @@ flowchart LR
 | --- | --- |
 | [`dashboard/index.html`](dashboard/index.html) | **RouteForge Studio**: self-contained offline interactive explorer backed by verified v0.1 + v0.2 experimental JSON and live local LLM traces. |
 | [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) | Complete Phase 1 + Phase 2 research report, derivations, cross-benchmark SOTA comparisons, and honest revised rubric assessment (`89.0 / 100` vs. v0.1 external `76.0 / 100`). |
-| [`results/phase2_results.json`](results/phase2_results.json) | Provenance-locked Phase 2 confirmatory suite (`P2_01–P2_11`, `run_id=p2_confirmatory_v020`) plus CSVs (`P2_xroutebench_5seeds.csv`, `P2_routerbench_5seeds.csv`). |
+| [`results/phase2_results.json`](results/phase2_results.json) | Provenance-locked Phase 2 historical suite (`P2_01–P2_11`, `run_id=p2_confirmatory_v020`) plus CSVs (`P2_xroutebench_5seeds.csv`, `P2_routerbench_5seeds.csv`). |
 | [`results/phase2_audit_report.json`](results/phase2_audit_report.json) | Automated Phase 2 verification output (`23/23` checks passed, `audit_passed: true`, zero leakage on both corpora). |
 | [`results/live_local_inference_demo.json`](results/live_local_inference_demo.json) | Real 2-LLM local CPU execution trace (`SmolLM2-135M` + `Qwen2.5-0.5B`) + live outage fallback proof. |
 | [`results/v0.1/`](results/v0.1/) | Preserved historical v0.1 experimental artifacts (`E01–E16`) for transparent v0.1 → v0.2 comparison. |
@@ -221,18 +231,18 @@ configs/                   Default router, safety, and serving YAML configuratio
 dashboard/                 Self-contained RouteForge Studio interactive web explorer
 docker/                    Production Dockerfile and docker-compose stack
 docs/                      Technical report, threat model, limitations, claims registry & upstream patches
-results/                   Phase 2 confirmatory JSON/CSV/audit + live local demo + preserved results/v0.1/
+results/                   Phase 2 historical JSON/CSV/audit + live local demo + preserved results/v0.1/
 scripts/                   SHA256 data downloaders, Phase 2 verifier, live local LLM demo & asset builder
 src/routeforge/            Core Python package:
   ├── api/                 Thread-safe OpenAI-compatible FastAPI routing, feedback, replay & rollback endpoints
   ├── benchmarks/          vLLM Semantic Router v0.5 DecisionModelEvalHarness
   ├── data/                xRouteBench + RouterBench SHA256 verifiers & strict zero-leakage splitters
   ├── evaluation/          Paired bootstrap, Student-t CIs, 2D Pareto HV, Brier/ECE, SNDR & SA-BEP economics
-  ├── experiments/         Phase 1 (run_all.py) + Phase 2 provenance-locked confirmatory suite (run_phase2.py)
+  ├── experiments/         Phase 1 (run_all.py) + Phase 2 historical suite (run_phase2.py)
   ├── features/            Leak-free TF-IDF + TruncatedSVD-48 + 12 structural lexical featurizer
   ├── inference/           OllamaBackend, OpenAICompatibleBackend, OfflineDryRunBackend & live fallback executor
   ├── learning/            Causal prequential stream simulator (bandit, sparse, delayed/jittered, poison, shock)
-  ├── policies/            RouteForge-Meta, RouteForge-SGA v0.2, Anytime-Valid CS, CUSUM & 6 late-2026 SOTA competitors
+  ├── policies/            RouteForge-Meta, RouteForge-SGA v0.2, paired monitoring, CUSUM & 6 research baselines
   ├── registry/            Time-dependent pricing snapshots & hard pre-routing eligibility
   ├── replay/              Deterministic historical replay & counterfactual SNDR engine
   ├── security/            Role-separated auth, HMAC feedback tokens, rate limiting & redaction
@@ -261,7 +271,8 @@ make download-routerbench
 # 3. Run full 30-test suite (integrity, zero-leakage, anytime CS, CUSUM, concurrency, SQLite, API, live fallback)
 make test
 
-# 4. Reproduce Phase 2 confirmatory suite (P2_01–P2_11) and strict 22-check verifier
+# 4. Reproduce Phase 2 historical suite (P2_01–P2_11) and historical 23-check verifier
+# Only in a disposable checkout of 9ad4bbb (writes archived filenames)
 make phase2
 make verify-phase2
 

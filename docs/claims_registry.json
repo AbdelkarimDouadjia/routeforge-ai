@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "project": "RouteForge AI",
   "audit_date": "2026-12-08",
   "v01_independent_audit_passed": true,
@@ -8,11 +8,12 @@
   "claims": [
     {
       "id": "C01",
-      "claim": "93.54% of ulab-ai/xRouteBench llmrouter_generic/train queries have multi-model top-score ties, causing row-order-dependent idxmax winner-label kNN to underperform honest_best_fixed by -0.1562 [-0.1723, -0.1397] on untouched frozen_test.",
+      "claim": "93.54% of ulab-ai/xRouteBench llmrouter_generic/train queries have multi-model top-score ties, causing row-order-dependent idxmax winner-label kNN to underperform honest_best_fixed by -0.1562 [-0.1723, -0.1397] on historical frozen_test.",
       "experiment_id": "E01, E02, E03",
       "data_version": "ulab-ai/xRouteBench (SHA256 verified)",
       "statistical_support": "Paired bootstrap 95% CI (B=1000, N=3432); independently recomputed from raw Parquet",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C02",
@@ -20,7 +21,8 @@
       "experiment_id": "E03, E04, P2_04",
       "data_version": "xRouteBench frozen_test (N=3,432) + RouterBench frozen_test (N=3,500)",
       "statistical_support": "Exact 2D Pareto hypervolume over 7 beta points + paired bootstrap 95% CI",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C03",
@@ -28,24 +30,28 @@
       "experiment_id": "P2_01",
       "data_version": "Monte Carlo (200 null + 100 degraded streams, T=400, nominal delta=0.05)",
       "statistical_support": "Direct Monte Carlo Type I / Power measurement + unit test",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED",
+      "limitations": "Simulation only. Outcome-dependent availability invalidated the deployment interpretation in P3-03."
     },
     {
       "id": "C04",
-      "claim": "Across all 8 (benchmark x objective x stream_mode) 5-seed online bandit cells spanning xRouteBench and external RouterBench, Safe-by-Default RouteForge-Meta v0.2 achieves the best minimax worst-case delta vs honest_best_fixed (-0.0007) compared to OrcaRouter (-0.0101), ConservativeLinUCB (-0.0114), BaRP (-0.0195), ZeroRouter (-0.0267), WISERouter (-0.0339), DiscountedTracker (-0.0568), and DiscountedLinUCB (-0.1020), while beating honest_best_fixed by +0.0042/+0.0020 on xRouteBench (0.8,0.2) and +0.0680/+0.0639 on RouterBench (0.8,0.2).",
+      "claim": "Across all 8 (benchmark x objective x stream_mode) 5-seed online bandit cells spanning xRouteBench and external RouterBench, RouteForge-Meta v0.2 achieves the best minimax worst-case delta vs honest_best_fixed (-0.0007) compared to OrcaRouter (-0.0101), ConservativeLinUCB (-0.0114), BaRP (-0.0195), ZeroRouter (-0.0267), WISERouter (-0.0339), DiscountedTracker (-0.0568), and DiscountedLinUCB (-0.1020), while beating honest_best_fixed by +0.0042/+0.0020 on xRouteBench (0.8,0.2) and +0.0680/+0.0639 on RouterBench (0.8,0.2).",
       "experiment_id": "P2_02, P2_03",
       "data_version": "xRouteBench + RouterBench (5 seeds each, student-t-95-df4)",
       "statistical_support": "Student-t 95% CI (student-t-95-df4, n=5) across 12 policies",
       "limitations": "On xRouteBench (1.0,0.0), conservative warm_val gating leaves +0.0165 contextual upside captured by RouteForge-SGA v0.2 (0.4995) and OrcaRouter (0.5083); on RouterBench (0.8,0.2), OrcaRouter/ConservativeLinUCB edge RouteForge-Meta by 0.006-0.015 without a safety canary.",
-      "verification_status": "VERIFIED_QUALIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED_QUALIFIED"
     },
     {
       "id": "C05",
-      "claim": "Cumulative decoupled Bayesian ridge (gamma_ctx=1.0) in RouteForge-SGA v0.2 eliminates v0.1 OOD catastrophic forgetting: on seed-42 post-stream frozen_test evaluation, accuracy improves from 65.4% (v0.1) to 70.3% (blocks) / 69.3% (interleaved) on xRouteBench (1.0,0.0), 67.9% (0.5198 utility, blocks) / 67.5% (0.5140, interleaved) on xRouteBench (0.8,0.2), and 75.0% (blocks) / 74.7% (interleaved) on RouterBench (0.8,0.2).",
+      "claim": "Cumulative decoupled Bayesian ridge (gamma_ctx=1.0) in RouteForge-SGA v0.2 improved some post-stream scores relative to v0.1: on seed-42 post-stream frozen_test evaluation, accuracy improves from 65.4% (v0.1) to 70.3% (blocks) / 69.3% (interleaved) on xRouteBench (1.0,0.0), 67.9% (0.5198 utility, blocks) / 67.5% (0.5140, interleaved) on xRouteBench (0.8,0.2), and 75.0% (blocks) / 74.7% (interleaved) on RouterBench (0.8,0.2).",
       "experiment_id": "P2_02, P2_03, E16",
       "data_version": "xRouteBench frozen_test (N=3,432) + RouterBench frozen_test (N=3,500)",
       "statistical_support": "Seed-42 (blocks and interleaved) post-stream frozen_test evaluation",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C06",
@@ -54,7 +60,8 @@
       "data_version": "xRouteBench interleaved stream (3 seeds, steps 1200-1700 binary flip attack)",
       "statistical_support": "3-seed mean quarantine count + unit test",
       "limitations": "Detection recall naturally scales with |p_hat - 0.5| because KL(Bern(1-p)||Bern(p)) -> 0 at p=0.5.",
-      "verification_status": "VERIFIED_QUALIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED_QUALIFIED"
     },
     {
       "id": "C07",
@@ -62,7 +69,8 @@
       "experiment_id": "P2_07",
       "data_version": "xRouteBench interleaved stream (3 seeds)",
       "statistical_support": "Student-t 95% CI (student-t-95-df2, n=3)",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C08",
@@ -70,7 +78,8 @@
       "experiment_id": "P2_09",
       "data_version": "xRouteBench actual per-rate bandit trajectories (N=4,418)",
       "statistical_support": "Exact ongoing and post-window SA-BEP / SA-CR accounting",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C09",
@@ -79,15 +88,52 @@
       "data_version": "10 verifiable prompts + 1 live backend kill test",
       "statistical_support": "Direct logged execution trace with real token counts and SQLite persistence",
       "limitations": "Local CPU demonstration of real inference wiring, strictly separated from offline benchmark statistics and not a commercial SaaS load test.",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED"
     },
     {
       "id": "C10",
-      "claim": "Two minimal upstream patches were exported and verified directly against live upstream HEAD commits: vllm-project/semantic-router @ 00e263c54d (Go DecisionModelEvalHarness: 5/5 go test PASS in 0.030s) and ulab-uiuc/LLMRouter @ f026119a18 (vectorized Issue #210 cost-aware tie-breaker: 3/3 pytest PASS across 50,544 rows).",
+      "claim": "Two minimal upstream patches were exported and verified directly against historical upstream commits: vllm-project/semantic-router @ 00e263c54d (Go DecisionModelEvalHarness: 5/5 go test PASS in 0.030s) and ulab-uiuc/LLMRouter @ f026119a18 (vectorized Issue #210 cost-aware tie-breaker: 3/3 pytest PASS across 50,544 rows).",
       "experiment_id": "docs/contribution/*.patch",
       "data_version": "Upstream HEAD snapshots 00e263c54d & f026119a18",
       "statistical_support": "Direct go test / pytest execution + git apply --check verification",
-      "verification_status": "VERIFIED"
+      "verification_status": "HISTORICAL_ONLY",
+      "historical_status": "VERIFIED",
+      "limitations": "Current findings in docs/contribution/PHASE3_STATUS.md. Neither patch was submitted."
+    },
+    {
+      "id": "C11",
+      "claim": "24 static comparisons matched the historical CSVs at six decimals. The disagreement pilot did not beat the best frozen mean.",
+      "experiment_id": "P3-01",
+      "evidence": "docs/PHASE3_EXPERIMENT.md",
+      "limitations": "The comparator envelope is retrospective.",
+      "verification_status": "EXPLORATORY"
+    },
+    {
+      "id": "C12",
+      "claim": "With immediate feedback SGA exceeded the best static control on one RouterBench order but fell short on xRouteBench.",
+      "experiment_id": "P3-02",
+      "evidence": "docs/PROJECT_HANDOVER.md",
+      "limitations": "One order, before fees, no generalization claim.",
+      "verification_status": "EXPLORATORY"
+    },
+    {
+      "id": "C13",
+      "claim": "In 200 of 200 selective-completion simulations the monitor crossed positively for a harmful challenger.",
+      "experiment_id": "P3-03",
+      "evidence": "docs/PHASE3_SAFETY.md",
+      "limitations": "Synthetic stress test with 10% retention of challenger failures.",
+      "verification_status": "EXPLORATORY"
+    },
+    {
+      "id": "C14",
+      "claim": "Online and frozen policies each scored 7/40 in replay of the matched local suffix.",
+      "experiment_id": "P3-04",
+      "evidence": "docs/LOCAL_BENCHMARK.md",
+      "limitations": "Five templates and a short output cap.",
+      "verification_status": "EXPLORATORY"
     }
-  ]
+  ],
+  "phase3_review": "2026-12-12",
+  "scope": "C01-C10 describe historical runs. Original wording is preserved at 9ad4bbb. Public benchmarks and local pilot are development data."
 }

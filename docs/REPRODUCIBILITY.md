@@ -1,8 +1,10 @@
 # RouteForge AI — Reproducibility Guide
 
+> Use [Windows setup](LOCAL_SETUP.md) for the current branch. Run the archived instructions below only in a disposable checkout of 9ad4bbb.
+
 ## 1. Environment Requirements
 - **Hardware**: Verified on a 2-vCPU, 7.8 GiB RAM Linux VM with **zero GPU** and **zero paid API calls**.
-- **Software**: Python 3.12+, `git`, standard scientific Python packages pinned in `pyproject.toml`.
+- **Software**: Python 3.12+, `git`, standard scientific Python packages specified in `pyproject.toml`.
 
 ## 2. Exact Clean-Environment Reproduction Steps
 

@@ -1,5 +1,7 @@
 # RouteForge AI — System Architecture & Architectural Decision Records
 
+> For Phase 3 the [execution and recovery contract](PHASE3_SAFETY.md) supersedes the earlier storage, replay and strategy descriptions below.
+
 ## 1. High-Level Architecture
 
 RouteForge AI is an **evidence-driven, uncertainty-gated adaptive decision and evaluation layer** designed to sit cleanly *above* existing LLM inference gateways (vLLM, LiteLLM, TensorZero, OrcaRouter-Lite, or direct provider SDKs).

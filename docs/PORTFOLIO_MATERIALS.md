@@ -1,5 +1,12 @@
 # RouteForge AI — Portfolio, CV, Interview & Owner ML Guide
 
+## Current description for interviews
+
+Built and tested a cost-aware LLM router with separate execution and feedback records, recoverable SQLite learning state and reproducible comparisons against static policies on two public benchmarks. Found cases where buying feedback reduced net utility.
+
+For a three-minute demonstration, show Studio's archived evidence, then run the live Ollama smoke test. Explain why the failed primary gets no quality update. Show the repeated process exits and the comparison between free and paid feedback. Close with the selective-feedback counterexample and the need for a fresh evaluation corpus. The earlier bullets below are historical drafts. Do not present their rankings as general guarantees.
+
+
 > **Owner**: Abdelkarim Douadjia  
 > **Integrity Note**: Every single number below is directly verified in `results/experiment_results.json` and `results/independent_audit_report.json`. Upstream datasets (`ulab-ai/xRouteBench`) and baselines are explicitly distinguished from original engineering & research contributions.
 

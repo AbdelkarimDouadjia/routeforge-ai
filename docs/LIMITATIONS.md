@@ -1,12 +1,14 @@
 # RouteForge AI — Honest Limitations & Negative Findings (v0.1 & v0.2)
 
+> Phase 3 supersedes claims of general safety and complete retention. Read the [stress tests](PHASE3_SAFETY.md) and [remaining work](PROJECT_HANDOVER.md).
+
 In strict adherence to scientific integrity, we explicitly document both what Phase 2 (`v0.2`) resolved from v0.1 and every boundary condition or unfavorable empirical finding that remains:
 
 ## What Phase 2 (`v0.2`) Resolved vs. v0.1
 - **Resolved**: Failing clean-environment GitHub Actions CI (both `xRouteBench` and `RouterBench` are now downloaded, cached, and SHA256-verified before `pytest`).
 - **Resolved**: Critical `ForgeGuard` delayed-feedback misattribution (`_last_decision_arm_source`) and selection-bias (`chosen_idx == safe_fix`) bugs (replaced with immutable `DecisionEvent`/`FeedbackEvent` + time-paired randomized blocks).
-- **Resolved**: Uncalibrated repeated Welch `z=1.96` peeking (`37.5%` FPR in v0.1 → `0.0%` FPR & `100%` power with Waudby-Smith & Ramdas `EmpiricalBernsteinCS`).
-- **Resolved**: Catastrophic forgetting on generic-heavy `frozen_test` after OOD bandit streams (cumulative decoupled Bayesian ridge improved post-stream accuracy `65.4% → 70.3%` on `xRouteBench (1.0,0.0)` and `75.0%` on `RouterBench (0.8,0.2)`).
+- **Simulation only**: Uncalibrated repeated Welch `z=1.96` peeking (`37.5%` FPR in v0.1 → `0.0%` FPR & `100%` power with Waudby-Smith & Ramdas `EmpiricalBernsteinCS`).
+- **Measured improvement**: Retention on generic-heavy `frozen_test` after OOD bandit streams (cumulative decoupled Bayesian ridge improved post-stream accuracy `65.4% → 70.3%` on `xRouteBench (1.0,0.0)` and `75.0%` on `RouterBench (0.8,0.2)`).
 - **Resolved**: Zero detection of binary `{0,1}` label-flip poisoning in v0.1 (`0.0` quarantined → `132.7` quarantined by `RouteForge-Meta` and `49.7` by `RouteForge-SGA v0.2` via Bernoulli-LLR CUSUM with `0.0` clean false positives).
 - **Resolved**: Single-benchmark scope (`RouterBench` external 11-LLM validation added), in-memory API persistence (WAL SQLite added), and dry-run-only execution (live 2-model local `llama-server` CPU demo + live outage fallback verified).
 
