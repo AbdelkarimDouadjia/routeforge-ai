@@ -83,6 +83,7 @@ class RoutingDecision:
     strategy_probabilities: Dict[str, float] = field(default_factory=dict)
     model_probabilities: Dict[str, float] = field(default_factory=dict)
     pair: Optional[dict] = None
+    pre_assignment_utility: Optional[Dict[str, float]] = None
 
 
 def snapshot_pricing(registry: ModelRegistry, model_names: Sequence[str]) -> Dict[str, Tuple[float, float]]:

@@ -29,7 +29,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from routeforge.data.xroutebench import load_xroutebench
@@ -313,12 +312,6 @@ def create_app(
         version="0.2.0",
         description="Self-learning, cost-aware, and experimental uncertainty-gated LLM routing engine.",
     )
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
     state = RouteForgeState(
         data_root=data_root,
         warm_start=warm_start,
@@ -504,7 +497,7 @@ def create_app(
             "conditional_model_propensity": dec.event.conditional_model_propensity,
             "eligible_indices": elig_indices,
             "requires_execution": chat,
-            "reserved_usd": reserved,
+            "reserved_usd": reserved if budget_info is not None else 0.0,
             "assigned_strategy": dec.assigned_strategy,
             "strategy_propensity": dec.strategy_propensity,
             "policy_name": pol.name,

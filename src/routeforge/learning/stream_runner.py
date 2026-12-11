@@ -171,7 +171,7 @@ def run_prequential_stream(
         propensities[t] = dec.propensity
         for i in elig_indices:
             name = stream.model_names[i]
-            utilities[t, i] = dec.predicted_utility.get(name, np.nan)
+            utilities[t, i] = (dec.pre_assignment_utility or dec.predicted_utility).get(name, np.nan)
             if dec.model_probabilities:
                 probabilities[t, i] = dec.model_probabilities.get(name, 0)
             elif dec.propensity == 1:
@@ -202,11 +202,12 @@ def run_prequential_stream(
         if config.feedback_rate < 1.0 and rng.random() > config.feedback_rate:
             continue
 
-        obs_mask[t] = True
         n_fb_events += 1
         jitter = int(rng.integers(0, config.feedback_jitter + 1)) if config.feedback_jitter > 0 else 0
         eff_delay = config.feedback_delay + jitter
         deliver_at = t + 1 + eff_delay
+        # Count purchases separately from arrivals within the evaluation horizon.
+        obs_mask[t] = eff_delay == 0 or deliver_at < N
 
         if config.feedback_mode == "bandit":
             obs_p = true_p

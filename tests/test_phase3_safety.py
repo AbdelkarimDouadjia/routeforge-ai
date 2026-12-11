@@ -147,3 +147,39 @@ def test_server_monitor_cannot_promote_from_selected_completions():
         assert cs.lcb() > 0
         arb.observe(challenger, 1, 1, "test", 501)
         assert arb.active_strategy == arb.baseline_strategy
+
+
+def test_budget_activation_cannot_refund_an_unreserved_route():
+    app = create_app(warm_start=False)
+    state = app.state.rf
+    client = TestClient(app)
+    first = client.post("/v1/route", headers=HEADERS, json={"prompt": "pre-budget"}).json()
+    state.store.set_tenant_budget("default", 1)
+    second = client.post("/v1/route", headers=HEADERS, json={"prompt": "reserved"}).json()
+    assert second["reserved_usd"] > 0
+    response = client.post("/v1/feedback", headers=HEADERS, json=dict(
+        decision_id=first["decision_id"], model_name=first["selected_model"],
+        decision_token=first["decision_token"], idempotency_key="pre-budget", observed_quality=.7,
+        observed_input_tokens=0, observed_output_tokens=0))
+    assert response.status_code == 200
+    assert state.store.get_tenant_budget("default")["spent_usd"] == pytest.approx(second["reserved_usd"])
+
+
+def test_untrusted_web_origin_has_no_demo_access():
+    client = TestClient(create_app(warm_start=False))
+    response = client.options("/v1/chat/completions", headers={
+        "Origin": "https://example.invalid", "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "X-API-Key"})
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_stale_stage_fails_closed():
+    from routeforge.experiments.run_phase2 import _check_stages
+    current = dict(run_id="r", git_commit="abc", source_sha256="src", config_sha256="cfg",
+                   dependencies={"numpy": "1"}, python_version="3.12",
+                   xroutebench_manifest_sha256="x", routerbench_manifest_sha256="y")
+    valid = {"provenance": current}
+    _check_stages(current, valid)
+    for key in current:
+        with pytest.raises(ValueError, match=key):
+            _check_stages(current, valid, {"provenance": {**current, key: "changed"}})

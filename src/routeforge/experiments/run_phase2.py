@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from importlib.metadata import version
 import json
 import platform
 import subprocess
@@ -66,6 +67,20 @@ def _file_sha256(p: Path) -> str:
     if not p.exists():
         return "missing"
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _source_identity():
+    root = Path(__file__).resolve().parents[1]
+    files = {f.relative_to(root).as_posix(): _file_sha256(f) for f in root.rglob("*.py")}
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def _check_stages(active, *stages):
+    for stage in stages:
+        for key in ("run_id", "git_commit", "source_sha256", "config_sha256", "python_version",
+                    "dependencies", "xroutebench_manifest_sha256", "routerbench_manifest_sha256"):
+            if not active.get(key) or stage.get("provenance", {}).get(key) != active[key]:
+                raise ValueError(f"Incompatible stage provenance: {key}")
 
 
 def _fit(pol, X_tr, bundle, X_val, cold_idx=None):
@@ -564,7 +579,14 @@ def main() -> None:
     run_id = args.run_id or f"p2_{uuid.uuid4().hex[:12]}"
     t0 = time.perf_counter()
 
+    seeds = [42, 43, 44, 45, 46]
+    features = dict(n_svd=48, max_features=8000, random_state=42)
+    config = dict(seeds=seeds, features=features, split_seed=42)
     provenance = {
+        "source_sha256": _source_identity(),
+        "config": config,
+        "config_sha256": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest(),
+        "dependencies": {pkg: version(pkg) for pkg in ("numpy", "pandas", "lightgbm", "scikit-learn", "scipy", "pyarrow")},
         "run_id": run_id,
         "git_commit": _git_head(),
         "python_version": platform.python_version(),
@@ -572,7 +594,6 @@ def main() -> None:
         "xroutebench_manifest_sha256": _file_sha256(Path("data/xroutebench/manifest.json")),
         "routerbench_manifest_sha256": _file_sha256(Path("data/routerbench/manifest.json")),
     }
-    seeds = [42, 43, 44, 45, 46]
 
     need_x = args.stage in ("1", "1a", "1b", "2", "2b", "3", "all")
     need_r = args.stage in ("2", "2a", "2b", "3", "all")
@@ -581,7 +602,7 @@ def main() -> None:
     rb = load_routerbench(Path("data/routerbench"), split_seed=42) if need_r else None
 
     if need_x and xb is not None:
-        feat_x = PreDecisionFeaturizer(n_svd=48, max_features=8000, random_state=42)
+        feat_x = PreDecisionFeaturizer(**features)
         X_xtr = feat_x.fit_transform(xb.warm_train.queries)
         X_xval = feat_x.transform(xb.warm_val.queries)
         X_xte = feat_x.transform(xb.frozen_test.queries)
@@ -589,7 +610,7 @@ def main() -> None:
         feat_x = X_xtr = X_xval = X_xte = None
 
     if need_r and rb is not None:
-        feat_r = PreDecisionFeaturizer(n_svd=48, max_features=8000, random_state=42)
+        feat_r = PreDecisionFeaturizer(**features)
         X_rtr = feat_r.fit_transform(rb.warm_train.queries)
         X_rval = feat_r.transform(rb.warm_val.queries)
         X_rte = feat_r.transform(rb.frozen_test.queries)
@@ -662,14 +683,14 @@ def main() -> None:
     if (results_dir / "p2_stage1a.json").exists() and (results_dir / "p2_stage1b.json").exists() and args.stage in ("1a", "1b"):
         a = json.loads((results_dir / "p2_stage1a.json").read_text(encoding="utf-8"))
         b = json.loads((results_dir / "p2_stage1b.json").read_text(encoding="utf-8"))
-        if a["provenance"]["run_id"] == b["provenance"]["run_id"] == run_id:
-            s1 = {
-                "provenance": provenance,
-                "P2_01_anytime_safety_validation": a["P2_01_anytime_safety_validation"],
-                "P2_02_xroutebench_primary_bandit_5seeds": a["P2_02_part"] + b["P2_02_part"],
-            }
-            _write_stage1_outputs(s1)
-            print(f"[Merged Stage 1a+1b -> p2_stage1.json | run_id={run_id}]", flush=True)
+        _check_stages(provenance, a, b)
+        s1 = {
+            "provenance": provenance,
+            "P2_01_anytime_safety_validation": a["P2_01_anytime_safety_validation"],
+            "P2_02_xroutebench_primary_bandit_5seeds": a["P2_02_part"] + b["P2_02_part"],
+        }
+        _write_stage1_outputs(s1)
+        print(f"[Merged Stage 1a+1b -> p2_stage1.json | run_id={run_id}]", flush=True)
 
     if args.stage in ("1", "all"):
         s1 = {
@@ -709,14 +730,14 @@ def main() -> None:
     if (results_dir / "p2_stage2a.json").exists() and (results_dir / "p2_stage2b.json").exists() and args.stage in ("2a", "2b"):
         a = json.loads((results_dir / "p2_stage2a.json").read_text(encoding="utf-8"))
         b = json.loads((results_dir / "p2_stage2b.json").read_text(encoding="utf-8"))
-        if a["provenance"]["run_id"] == b["provenance"]["run_id"] == run_id:
-            s2 = {
-                "provenance": provenance,
-                "P2_03_routerbench_external_validation_5seeds": a["P2_03_part"] + b["P2_03_part"],
-                "P2_04_true_pareto_dominance": b["P2_04_true_pareto_dominance"],
-            }
-            _write_stage2_outputs(s2)
-            print(f"[Merged Stage 2a+2b -> p2_stage2.json | run_id={run_id}]", flush=True)
+        _check_stages(provenance, a, b)
+        s2 = {
+            "provenance": provenance,
+            "P2_03_routerbench_external_validation_5seeds": a["P2_03_part"] + b["P2_03_part"],
+            "P2_04_true_pareto_dominance": b["P2_04_true_pareto_dominance"],
+        }
+        _write_stage2_outputs(s2)
+        print(f"[Merged Stage 2a+2b -> p2_stage2.json | run_id={run_id}]", flush=True)
 
     if args.stage in ("2", "all"):
         s2 = {
@@ -742,13 +763,13 @@ def main() -> None:
     stage_files = [results_dir / f"p2_stage{i}.json" for i in (1, 2, 3)]
     if all(p.exists() for p in stage_files):
         loaded = [json.loads(p.read_text(encoding="utf-8")) for p in stage_files]
-        run_ids = {d["provenance"]["run_id"] for d in loaded}
-        if len(run_ids) != 1:
-            raise RuntimeError(f"Refusing to merge stale stage artifacts with mismatched run_ids: {run_ids}")
-        manifests_x = {d["provenance"]["xroutebench_manifest_sha256"] for d in loaded}
-        manifests_r = {d["provenance"]["routerbench_manifest_sha256"] for d in loaded}
-        if len(manifests_x) != 1 or len(manifests_r) != 1:
-            raise RuntimeError("Refusing to merge stages with mismatched dataset manifest hashes!")
+        _check_stages(provenance, *loaded)
+        if _source_identity() != provenance["source_sha256"]:
+            raise RuntimeError("Source changed during evaluation")
+        if xb is None:
+            xb = load_xroutebench(Path("data/xroutebench"), split_seed=42)
+        if rb is None:
+            rb = load_routerbench(Path("data/routerbench"), split_seed=42)
 
         merged_exps: Dict[str, Any] = {}
         for d in loaded:

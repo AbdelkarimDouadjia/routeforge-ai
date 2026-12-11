@@ -444,6 +444,7 @@ class RouteForgeMetaPolicy(RoutingPolicy):
                 predicted_quality={self.model_names[i]: float(q_on[i]) for i in elig},
                 predicted_cost={self.model_names[i]: float(c_on[i]) for i in elig},
                 predicted_utility={self.model_names[i]: float(u_active[i]) for i in elig},
+                pre_assignment_utility={self.model_names[i]: float(u_on[i]) for i in elig},
                 uncertainty={self.model_names[i]: float(unc[i]) for i in elig},
                 policy_mode=self.active_mode,
                 policy_version=self.policy_version,
