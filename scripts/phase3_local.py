@@ -117,7 +117,8 @@ def summarize(folder):
     """Regrade live traces, then compare policies on a shared post-calibration suffix."""
     manifest = json.loads((folder / "manifest.json").read_text("utf8"))
     cases = manifest["tasks"]
-    raw = (folder / "answers.jsonl").read_bytes()
+    # Git may normalize CRLF on checkout. Hash the LF representation everywhere.
+    raw = (folder / "answers.jsonl").read_text("utf8").encode("utf8")
     rows = [json.loads(line) for line in raw.splitlines()]
     matrix = {(r["id"], r["model"]): r for r in rows}
     if (cases != tasks() or len(matrix) != len(rows)
@@ -126,7 +127,9 @@ def summarize(folder):
     for (i, _), row in matrix.items():
         if row["correct"] != ("error" not in row and grade(row["answer"], cases[i]["expected"])):
             raise ValueError("Stored grade does not match verifier")
-    result = {"answers_sha256": hashlib.sha256(raw).hexdigest(), "live": {}, "replay": {}}
+    result = {"answers_lf_sha256": hashlib.sha256(raw).hexdigest(),
+              "analysis_lf_sha256": hashlib.sha256(Path(__file__).read_text("utf8").encode()).hexdigest(),
+              "live": {}, "replay": {}}
     for model in MODELS:
         batch = [r for r in rows if r["model"] == model]
         measured = [r for r in batch if r.get("eval_ns") and r.get("output_tokens")]
