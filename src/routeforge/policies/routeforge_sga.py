@@ -1,26 +1,8 @@
-"""RouteForge-SGA v0.2: Decoupled Conservative Bayesian Bandit with Time-Paired Anytime-Valid Guard.
+"""Decoupled ridge quality and token prediction with experimental bandit updates.
 
-Combines five cleanly ablatable mechanisms grounded in Phase 2 empirical discoveries:
-  1. Decoupled Tie-Free Quality & Live-Pricing Cost Estimation:
-     Predicts per-model success probability q_hat_k(x) separately from Duan-smeared
-     output tokens + exact pre-decision prompt length proxy + LIVE ModelRegistry pricing.
-     Eliminates 93.54% idxmax tie bias and reacts instantaneously to price shocks.
-  2. Undiscounted / Anchored Bayesian Ridge Contextual Residual (Zero Forgetting):
-     Unlike exponentially discounted bandits that erase warm-start knowledge on OOD
-     streams (`71.79% -> 65.36%`), maintains cumulative posterior precision anchored to
-     offline warm_start weights (`gamma_ctx = 1.0` default) with epistemic variance shrinkage.
-  3. Per-Query Conservative Safety Budgeting (Decoupled CLUCB):
-     Extends Kazerouni et al. (NeurIPS 2017) CLUCB to decoupled live-pricing routing:
-     deviates from the live `PRICE_AWARE_FIXED` champion only when cumulative safety
-     slack plus `(LCB_ctx - UCB_fix)` stays nonnegative — protecting tight-headroom
-     workloads while unleashing full contextual specialization when LCB > UCB_fix.
-  4. Time-Paired Randomized Block Anytime-Valid Arbitration (`AnytimeStrategyArbiter`):
-     Uses immutable `DecisionEvent` attribution (zero `_last_decision_arm_source`, zero
-     model-equality selection bias) and Waudby-Smith & Ramdas (2024) predictable
-     Empirical-Bernstein confidence sequences on drift-matched randomized pairs.
-  5. Bernoulli-LLR CUSUM Binary Poison Detector (`BernoulliCUSUMPoisonDetector`):
-     Catches sustained binary `{0, 1}` label-flip poisoning attacks and quarantines
-     poisoned updates while locking to `PRICE_AWARE_FIXED`.
+The conservative gate is a heuristic. Paired monitoring requires assumptions
+about feedback and interference. Retaining past statistics does not prove
+retention of out-of-distribution performance. See docs/PHASE3_SAFETY.md.
 """
 
 from __future__ import annotations
@@ -518,24 +500,22 @@ class RouteForgeSGAPolicy(RoutingPolicy):
                 self.enable_forge_guard
                 and self.enable_conservative_gate
                 and allow_explore
-                and assigned_strategy == "CONTEXTUAL_SGA"
                 and ctx_cand != safe_fixed_idx
             ):
                 # Kazerouni et al. CLUCB conservative budget step on decoupled live-pricing utility
                 step_margin = float(lcb_scores[ctx_cand] - ucb_scores[safe_fixed_idx])
-                if self.cum_conservative_budget + step_margin + self.conservative_slack >= 0.0:
-                    ctx_choice = ctx_cand
+                budget = self.cum_conservative_budget + self.conservative_slack
+                used_conservative_fallback = budget + step_margin < 0
+                ctx_choice = safe_fixed_idx if used_conservative_fallback else ctx_cand
+                # Compute the hypothetical contextual distribution even on
+                # fixed draws. Only actual contextual draws spend this budget.
+                if assigned_strategy == "CONTEXTUAL_SGA":
                     self.cum_conservative_budget = min(
-                        self.cum_conservative_budget + step_margin + self.conservative_slack, 1.0
+                        budget if used_conservative_fallback else budget + step_margin, 1.0
                     )
-                else:
-                    ctx_choice = safe_fixed_idx
-                    self.cum_conservative_budget = min(
-                        self.cum_conservative_budget + self.conservative_slack, 1.0
-                    )
-                    self.n_conservative_fallbacks += 1
-                    used_conservative_fallback = True
-                    reason_codes.append("conservative_clucb_gate:safe_fixed_fallback")
+                    if used_conservative_fallback:
+                        self.n_conservative_fallbacks += 1
+                        reason_codes.append("conservative_clucb_gate:safe_fixed_fallback")
             else:
                 ctx_choice = ctx_cand
 
@@ -566,11 +546,9 @@ class RouteForgeSGAPolicy(RoutingPolicy):
                 chosen = safe_fixed_idx if assigned_strategy == "PRICE_AWARE_FIXED" else ctx_choice
                 cond_prop = 1.0
 
-            marg_prop = (
-                strat_probs.get("PRICE_AWARE_FIXED", 0.0) * float(p_fix_cond[chosen])
-                + strat_probs.get("CONTEXTUAL_SGA", 0.0) * float(p_ctx_cond[chosen])
-            )
-            marg_prop = float(np.clip(marg_prop, 1e-6, 1.0))
+            marginal = (strat_probs.get("PRICE_AWARE_FIXED", 0.0) * p_fix_cond
+                        + strat_probs.get("CONTEXTUAL_SGA", 0.0) * p_ctx_cond)
+            marg_prop = float(marginal[chosen])
 
             if self.poison_detector.alarm_active:
                 reason_codes.append("poison_cusum:quarantine_safe_fixed")
@@ -621,6 +599,9 @@ class RouteForgeSGAPolicy(RoutingPolicy):
                 decision_id=event.decision_id,
                 assigned_strategy=assigned_strategy,
                 strategy_propensity=strat_prop,
+                strategy_probabilities=strat_probs,
+                model_probabilities={self.model_names[i]: float(marginal[i]) for i in elig},
+                pair=getattr(self.arbiter, "last_pair", None),
                 event=event,
             )
 
@@ -679,11 +660,12 @@ class RouteForgeSGAPolicy(RoutingPolicy):
         observed_in_tokens: float,
         observed_out_tokens: float,
         observed_cost: float,
-        propensity: float,
+        propensity: Optional[float],
         registry: ModelRegistry,
         is_poison_suspect: bool = False,
         decision_event: Optional[DecisionEvent] = None,
         feedback_timestamp: Optional[float] = None,
+        executed_prediction: Optional[float] = None,
     ) -> None:
         with self._lock:
             if decision_event is not None:
@@ -694,11 +676,17 @@ class RouteForgeSGAPolicy(RoutingPolicy):
                     decision_event = stored
                 self._processed_feedback_ids.add(decision_event.decision_id)
 
+            matched = decision_event is not None and decision_event.selected_model_index == chosen_idx
+            if decision_event is not None and not matched and executed_prediction is None:
+                raise ValueError("Fallback requires the executed model's pre-decision prediction")
             self.step += 1
             eff_a, eff_b, _ = (
                 decision_event.objective_weights if decision_event is not None else (self.alpha, self.beta, self.cost_scale)
             )
-            if decision_event is not None:
+            if executed_prediction is not None:
+                pred_q = executed_prediction
+                eval_cost = observed_cost
+            elif decision_event is not None:
                 pred_q = decision_event.predicted_quality_chosen
                 if decision_event.pricing_snapshot and decision_event.selected_model_name in decision_event.pricing_snapshot:
                     eval_cost = decision_event.compute_cost_at_decision_pricing(observed_in_tokens, observed_out_tokens)
@@ -722,7 +710,7 @@ class RouteForgeSGAPolicy(RoutingPolicy):
             ):
                 return
 
-            if self.enable_forge_guard and decision_event is not None:
+            if self.enable_forge_guard and matched and decision_event.policy_name == self.name:
                 self.arbiter.observe(
                     assigned_strategy=decision_event.assigned_strategy,
                     strategy_propensity=decision_event.strategy_propensity,

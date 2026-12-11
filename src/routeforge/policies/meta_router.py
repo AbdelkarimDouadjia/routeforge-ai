@@ -1,15 +1,15 @@
 """RouteForge-Meta (v0.2 Contribution A): Policy-Level Adaptive Meta-Router.
 
 Explicitly arbitrates among four distinct decision strategies using Time-Paired
-Randomized Block Anytime-Valid Confidence Sequences (`AnytimeStrategyArbiter`):
+Randomized Block experimental monitors (`AnytimeStrategyArbiter`):
 
   1. PRICE_AWARE_FIXED     : Validation-selected fixed quality champion, re-ranked
                              instantaneously on live ModelRegistry pricing.
   2. FROZEN_OFFLINE_SGA    : Decoupled warm-start ridge quality + Duan-smeared output
-                             token cost (zero online exploration, zero forgetting).
+                             token cost (frozen parameters).
   3. NONCONTEXTUAL_TRACKER : Discounted empirical arm quality tracker + live pricing.
   4. ONLINE_SGA_BANDIT     : Cumulative decoupled Bayesian ridge bandit with per-query
-                             conservative CLUCB safety gating & frontier exploration.
+                             frontier exploration.
 """
 
 from __future__ import annotations
@@ -400,8 +400,8 @@ class RouteForgeMetaPolicy(RoutingPolicy):
                 chosen = max(elig, key=lambda i: dist[i])
                 cond_prop = 1.0
 
-            marg_prop = sum(strat_probs.get(s, 0.0) * float(p_cond[s][chosen]) for s in self.STRATEGIES)
-            marg_prop = float(np.clip(marg_prop, 1e-6, 1.0))
+            marginal = sum(strat_probs[s] * p_cond[s] for s in self.STRATEGIES)
+            marg_prop = float(marginal[chosen])
 
             u_active = {
                 "PRICE_AWARE_FIXED": u_fix,
@@ -453,6 +453,9 @@ class RouteForgeMetaPolicy(RoutingPolicy):
                 decision_id=event.decision_id,
                 assigned_strategy=assigned,
                 strategy_propensity=strat_prop,
+                strategy_probabilities=strat_probs,
+                model_probabilities={self.model_names[i]: float(marginal[i]) for i in elig},
+                pair=getattr(self.arbiter, "last_pair", None),
                 event=event,
             )
 
@@ -464,11 +467,12 @@ class RouteForgeMetaPolicy(RoutingPolicy):
         observed_in_tokens: float,
         observed_out_tokens: float,
         observed_cost: float,
-        propensity: float,
+        propensity: Optional[float],
         registry: ModelRegistry,
         is_poison_suspect: bool = False,
         decision_event: Optional[DecisionEvent] = None,
         feedback_timestamp: Optional[float] = None,
+        executed_prediction: Optional[float] = None,
     ) -> None:
         with self._lock:
             if decision_event is not None:
@@ -479,11 +483,17 @@ class RouteForgeMetaPolicy(RoutingPolicy):
                     decision_event = stored
                 self._processed_feedback_ids.add(decision_event.decision_id)
 
+            matched = decision_event is not None and decision_event.selected_model_index == chosen_idx
+            if decision_event is not None and not matched and executed_prediction is None:
+                raise ValueError("Fallback requires the executed model's pre-decision prediction")
             self.step += 1
             eff_a, eff_b, _ = (
                 decision_event.objective_weights if decision_event is not None else (self.alpha, self.beta, self.cost_scale)
             )
-            if decision_event is not None and decision_event.pricing_snapshot and decision_event.selected_model_name in decision_event.pricing_snapshot:
+            if executed_prediction is not None:
+                pred_q = executed_prediction
+                eval_cost = observed_cost
+            elif decision_event is not None and decision_event.pricing_snapshot and decision_event.selected_model_name in decision_event.pricing_snapshot:
                 eval_cost = decision_event.compute_cost_at_decision_pricing(observed_in_tokens, observed_out_tokens)
                 pred_q = decision_event.predicted_quality_chosen
             else:
@@ -501,7 +511,7 @@ class RouteForgeMetaPolicy(RoutingPolicy):
             ):
                 return
 
-            if decision_event is not None:
+            if matched and decision_event.policy_name == self.name:
                 self.arbiter.observe(
                     assigned_strategy=decision_event.assigned_strategy,
                     strategy_propensity=decision_event.strategy_propensity,
@@ -517,7 +527,7 @@ class RouteForgeMetaPolicy(RoutingPolicy):
             self.arm_q_sum[chosen_idx] += observed_perf
             self.arm_out_sum[chosen_idx] += observed_out_tokens
 
-            # Cumulative decoupled Bayesian Ridge update (zero catastrophic forgetting!)
+            # Cumulative decoupled Bayesian Ridge update (retains historical sufficient statistics)
             self.A_inv[chosen_idx] = _sherman_morrison(self.A_inv[chosen_idx], x)
             self.b_vec[chosen_idx] += x * float(observed_perf)
             self.theta_on[chosen_idx] = self.A_inv[chosen_idx] @ self.b_vec[chosen_idx]

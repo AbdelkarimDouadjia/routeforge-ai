@@ -574,6 +574,11 @@ class DiscountedTrackerPolicy(RoutingPolicy):
             policy_version=self.policy_version,
             reason_codes=["discounted_noncontextual_tracker"],
             decision_id=ev.decision_id,
+            model_probabilities={
+                self.model_names[i]: ((1-self.epsilon if i == greedy else 0) + self.epsilon/k_elig)
+                if allow_explore and k_elig > 1 else float(i == greedy)
+                for i in eligible_indices
+            },
             assigned_strategy="NONCONTEXTUAL_TRACKER",
             strategy_propensity=1.0,
             event=ev,

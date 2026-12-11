@@ -227,8 +227,34 @@ def test_real_openai_compatible_backend_and_automatic_fallback(tmp_path: Path):
         assert body["choices"][0]["message"]["content"] == "SECONDARY_LIVE: OK"
         assert body["usage"]["total_tokens"] == 27
         assert body["routeforge"]["executed_model"] == "cogito-v2-1-671b"
-        if body["routeforge"]["routed_model"] != "cogito-v2-1-671b":
-            assert body["routeforge"]["fallback_used"] is True
+        trace = body["routeforge"]
+        assert trace["routed_model"] != trace["executed_model"]
+        assert trace["fallback_used"] is True
+        state = app.state.rf
+        before = state.meta_policy.arm_n.copy()
+        sga_before = state.sga_policy.arm_n.copy()
+        tracker_before = state.tracker_policy.n_eff.copy()
+        headers = {"X-API-Key": "rf-demo-admin-key"}
+        feedback = client.post("/v1/feedback", headers=headers, json={
+            "decision_id": trace["decision_id"], "model_name": trace["executed_model"],
+            "decision_token": trace["decision_token"], "idempotency_key": "fallback-test",
+            "observed_quality": 1.0,
+        })
+        assert feedback.status_code == 200, feedback.text
+        delta = state.meta_policy.arm_n - before * state.meta_policy.gamma_arm
+        names = state.registry.model_names
+        assert delta[names.index(trace["routed_model"])] == pytest.approx(0)
+        assert delta[names.index(trace["executed_model"])] == pytest.approx(1)
+        for change in (state.sga_policy.arm_n - sga_before * state.sga_policy.gamma_arm,
+                       state.tracker_policy.n_eff - tracker_before * state.tracker_policy.gamma):
+            assert change == pytest.approx(delta)
+        assert not sum(state.sga_policy.arbiter.strategy_feedback_counts.values())
+        assert not sum(state.meta_policy.arbiter.strategy_feedback_counts.values())
+        rec = client.get("/v1/decisions/" + trace["decision_id"], headers=headers).json()
+        assert rec["execution"]["model"] == trace["executed_model"]
+        assert rec["execution"]["attempts"] == trace["attempts"]
+        assert rec["observed_cost_usd"] == pytest.approx(27 * 1.25 / 1e6)
+        assert state.replay_engine.records[-1].observed_utility is None
     finally:
         srv_fail.shutdown()
         srv_ok.shutdown()

@@ -1,32 +1,7 @@
-"""Anytime-valid sequential statistical safety, time-paired randomized policy arbitration,
-and sequential Bernoulli-LLR CUSUM binary/continuous poison detection.
+"""Experimental paired strategy monitoring and residual shift detection.
 
-Mathematical guarantees:
-1. `EmpiricalBernsteinCS`:
-   Waudby-Smith & Ramdas (2024, JRSS-B) / Howard et al. (2021, AoS) predictable
-   plug-in Empirical-Bernstein / Kelly-betting anytime-valid confidence sequence for
-   bounded martingale difference sequences Z_t in [-B, B]:
-     P(exists t >= 1: |mu_hat_t - mu_t| > w_t) <= delta
-   Valid simultaneously at ALL stopping times under continuous every-step peeking.
-
-2. `TimePairedStrategyArbiter`:
-   Eliminates BOTH the 1/p IPS variance explosion AND non-stationary block-drift
-   confounding via **Time-Paired Randomized Blocks**:
-     - Evaluation probe blocks pair adjacent traffic into randomized 2-step blocks
-       `[baseline, challenger]` or `[challenger, baseline]` (50/50 coin flip), tagged
-       with an immutable `(pair_id, pair_role)` in `DecisionEvent`.
-     - When BOTH members of a pair receive feedback (in ANY order, after ANY delay!),
-       the pair closes and emits a single bounded paired difference
-         D_m = u_challenger - u_baseline  clipped to [-2*utility_bound, +2*utility_bound] (default [-1.1, +1.1]).
-     - Runs a single anytime-valid `EmpiricalBernsteinCS` directly on {D_m}, guaranteeing
-       exact time-uniform Type I error <= delta with zero window confounding and zero
-       selection bias even when policies select identical models.
-
-3. `BernoulliCUSUMPoisonDetector`:
-   Exact sequential log-likelihood ratio (LLR) Page-CUSUM detector for binary {0, 1}
-   label-flip poisoning:
-     llr_t = (1 - 2*y_t) * log(p_t / (1 - p_t))
-   combined with range checks and hysteresis recovery.
+Completion order, informative missingness, interference and multiple challengers
+can invalidate a fixed-mean interpretation. See docs/PHASE3_SAFETY.md.
 """
 
 from __future__ import annotations
@@ -38,7 +13,7 @@ import numpy as np
 
 
 class EmpiricalBernsteinCS:
-    """Anytime-valid predictable Empirical-Bernstein confidence sequence
+    """Predictable Empirical-Bernstein monitor for a common conditional mean
     (Waudby-Smith & Ramdas, JRSS-B 2024, Theorem 2) for bounded observations
     Z_t in [-bound, +bound].
 
@@ -257,16 +232,7 @@ class StrategyArbiterConfig:
 
 
 class AnytimeStrategyArbiter:
-    """Time-Paired Randomized Block Anytime-Valid Confidence Sequence Policy Arbiter.
-
-    Allocates a small fraction (`pair_probe_rate`) of incoming requests into adjacent
-    2-request randomized pairs comparing `challenger` vs `baseline_strategy` in random
-    order `[challenger, baseline]` or `[baseline, challenger]`.
-    When both halves of a pair receive feedback (regardless of arrival order or delay!),
-    the completed pair emits an unbiased, drift-matched paired difference:
-        D_m(challenger) = u_challenger - u_baseline
-    monitored by a Waudby-Smith & Ramdas (2024) anytime-valid Empirical-Bernstein CS.
-    """
+    """Pair-order randomization. Completed pairs are descriptive under selective feedback."""
 
     def __init__(
         self,
@@ -281,6 +247,7 @@ class AnytimeStrategyArbiter:
         self.baseline_strategy = baseline_strategy
         self.challengers = [s for s in self.strategies if s != baseline_strategy]
         self.config = config or StrategyArbiterConfig()
+        self.monitor_only = False
         self.initial_active = initial_active or baseline_strategy
         self.reset()
 
@@ -301,6 +268,18 @@ class AnytimeStrategyArbiter:
             for s in self.challengers
         }
 
+    def discard(self, decision_id: str) -> None:
+        """Invalidate the whole incomplete comparison when a response is unusable."""
+        pair = self._decision_to_pair.pop(decision_id, None)
+        if pair is None:
+            return
+        self._open_pairs.pop(pair[0], None)
+        if self._pending_second_half and self._pending_second_half[0] == pair[0]:
+            self._pending_second_half = None
+        for other, value in list(self._decision_to_pair.items()):
+            if value[0] == pair[0]:
+                del self._decision_to_pair[other]
+
     def assign_strategy(
         self,
         decision_id: str,
@@ -310,6 +289,7 @@ class AnytimeStrategyArbiter:
         probe_rate: Optional[float] = None,
     ) -> Tuple[str, float, Dict[str, float]]:
         """Assign strategy with exact probability and optional time-paired A/B tag."""
+        self.last_pair = None
         if poison_alarm_active:
             probs = {s: (1.0 if s == self.baseline_strategy else 0.0) for s in self.strategies}
             self.strategy_counts[self.baseline_strategy] += 1
@@ -327,10 +307,11 @@ class AnytimeStrategyArbiter:
             role = "challenger" if second_strat == chall else "baseline"
             self._decision_to_pair[decision_id] = (pair_id, chall, role)
             probs = {s: 0.0 for s in self.strategies}
-            probs[chall] = 0.5
-            probs[self.baseline_strategy] = 0.5
+            probs[second_strat] = 1.0
+            self.last_pair = dict(id=pair_id, position=2, challenger=chall, role=role,
+                                  order_probability=0.5, conditional_probability=1.0)
             self.strategy_counts[second_strat] += 1
-            return second_strat, 0.5, probs
+            return second_strat, 1.0, probs
 
         eff_rate = self.config.pair_probe_rate if probe_rate is None else float(probe_rate)
         # During initial certification while on baseline, use slightly faster paired probe rate
@@ -341,18 +322,26 @@ class AnytimeStrategyArbiter:
             eff_rate = max(0.06, eff_rate * 0.5)
 
         p_start_pair = min(max(eff_rate * 0.5, 0.0), 0.25)
+        # Integrate over pair initiation, challenger choice and both orders
+        # before drawing any of them. Preserve the historical RNG draw order.
+        under = [s for s in self.challengers if self.cs_diff_vs_base[s].n < 15]
+        pool = under or [max(self.challengers, key=lambda s: self.cs_diff_vs_base[s].ucb())]
+        prefer = 0.0 if self.active_strategy == self.baseline_strategy else (1.0 if len(self.challengers) == 1 else 0.7)
+        probs = {s: 0.0 for s in self.strategies}
+        probs[self.active_strategy] = 1.0 - p_start_pair
+        probs[self.baseline_strategy] += p_start_pair / 2
+        probs[self.active_strategy] += p_start_pair * prefer / 2
+        for candidate in pool:
+            probs[candidate] += p_start_pair * (1 - prefer) / (2 * len(pool))
         if rng.random() < p_start_pair:
-            # F_{t-1}-measurable challenger selection (preserves exact 50/50 martingale validity):
-            # Prioritize active challenger when active != base, else pick highest-UCB challenger
-            # (with minimum exploration so every challenger gets at least min_pairs_before_switch).
-            if self.active_strategy != self.baseline_strategy and (len(self.challengers) == 1 or rng.random() < 0.70):
+            if prefer == 1.0 or (prefer > 0 and rng.random() < prefer):
                 chall = self.active_strategy
             else:
-                under = [s for s in self.challengers if self.cs_diff_vs_base[s].n < 15]
-                if under:
-                    chall = under[int(rng.integers(0, len(under)))]
-                else:
-                    chall = max(self.challengers, key=lambda s: self.cs_diff_vs_base[s].ucb())
+                chall = pool[int(rng.integers(len(pool)))] if under else pool[0]
+            if len(self._open_pairs) >= 2000:
+                oldest = next(iter(self._open_pairs))
+                expired = next(key for key, pair in self._decision_to_pair.items() if pair[0] == oldest)
+                self.discard(expired)
             self._pair_seq += 1
             pair_id = self._pair_seq
             self._open_pairs[pair_id] = {"challenger": chall, "challenger_u": None, "baseline_u": None}
@@ -362,16 +351,16 @@ class AnytimeStrategyArbiter:
                 first_strat, second_strat, role = self.baseline_strategy, chall, "baseline"
             self._pending_second_half = (pair_id, chall, second_strat)
             self._decision_to_pair[decision_id] = (pair_id, chall, role)
-            probs = {s: 0.0 for s in self.strategies}
-            probs[chall] = 0.5
-            probs[self.baseline_strategy] = 0.5
+            self.last_pair = dict(id=pair_id, position=1, challenger=chall, role=role,
+                                  order_probability=0.5, conditional_probability=0.5,
+                                  start_probability=p_start_pair,
+                                  challenger_probability=(prefer if chall == self.active_strategy else 0.0)
+                                  + ((1-prefer)/len(pool) if chall in pool else 0.0))
             self.strategy_counts[first_strat] += 1
-            return first_strat, 0.5, probs
+            return first_strat, probs[first_strat], probs
 
-        # Standard production exploitation of active_strategy
-        probs = {s: (1.0 if s == self.active_strategy else 0.0) for s in self.strategies}
         self.strategy_counts[self.active_strategy] += 1
-        return self.active_strategy, 1.0, probs
+        return self.active_strategy, probs[self.active_strategy], probs
 
     def observe(
         self,
@@ -381,7 +370,7 @@ class AnytimeStrategyArbiter:
         decision_id: Optional[str] = None,
         step: int = 0,
     ) -> str:
-        """Close completed time-paired blocks and update anytime-valid CS strictly by decision_id."""
+        """Close completed time-paired blocks and update descriptive bounds strictly by decision_id."""
         if assigned_strategy not in self.strategy_counts:
             return self.active_strategy
         self.rounds_observed += 1
@@ -396,10 +385,9 @@ class AnytimeStrategyArbiter:
                     diff = float(slot["challenger_u"]) - float(slot["baseline_u"])
                     self.cs_diff_vs_base[chall].update(diff)
                     self._open_pairs.pop(pair_id, None)
-                    # Prune very old unclosed pairs (missing feedback) to bound memory
-                    if len(self._open_pairs) > 2000:
-                        oldest_key = next(iter(self._open_pairs))
-                        self._open_pairs.pop(oldest_key, None)
+
+        if self.monitor_only:
+            return self.active_strategy
 
         if (self.rounds_observed - self.last_switch_round) < self.config.cooldown_rounds:
             return self.active_strategy
@@ -409,14 +397,14 @@ class AnytimeStrategyArbiter:
         new_active = self.active_strategy
         reason = ""
 
-        # 1. Demote active challenger to baseline if anytime-valid UCB(chall - base) < -demote_margin
+        # 1. Demote active challenger to baseline if monitored UCB(chall - base) < -demote_margin
         if self.active_strategy != base:
             cs_cur = self.cs_diff_vs_base[self.active_strategy]
             if cs_cur.n >= min_p and cs_cur.ucb() < -self.config.demote_margin:
                 new_active = base
                 reason = "anytime_paired_cs_demote_to_baseline"
 
-        # 2. Promote best challenger with strictly positive anytime-valid LCB(chall - base) > promote_margin
+        # 2. Promote best challenger with strictly positive monitored LCB(chall - base) > promote_margin
         best_cand = None
         best_mean = -1e9
         for s, cs in self.cs_diff_vs_base.items():
@@ -452,6 +440,7 @@ class AnytimeStrategyArbiter:
         return {
             "active_strategy": self.active_strategy,
             "baseline_strategy": self.baseline_strategy,
+            "monitor_only": self.monitor_only,
             "rounds_observed": self.rounds_observed,
             "strategy_counts": dict(self.strategy_counts),
             "strategy_feedback_counts": dict(self.strategy_feedback_counts),

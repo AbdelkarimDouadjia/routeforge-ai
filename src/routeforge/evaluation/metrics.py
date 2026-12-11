@@ -144,6 +144,7 @@ def off_policy_sndr(
     predicted_rewards_matrix: np.ndarray,
     observed_mask: Optional[np.ndarray] = None,
     weight_clip: float = 20.0,
+    action_probabilities: Optional[np.ndarray] = None,
 ) -> Dict[str, object]:
     """Self-Normalized Doubly Robust (SNDR) and SNIPS off-policy value evaluation.
 
@@ -156,6 +157,26 @@ def off_policy_sndr(
     a_tgt = np.asarray(target_actions, dtype=int)
     q_hat = np.asarray(predicted_rewards_matrix, dtype=np.float64)
     mask = np.ones(len(a_log), dtype=bool) if observed_mask is None else np.asarray(observed_mask, dtype=bool)
+
+    if action_probabilities is None:
+        return {"available": False, "reason": "target_support_unknown"}
+    probs = np.asarray(action_probabilities, dtype=float)
+    rows = np.arange(len(a_log))
+    if (probs.shape != q_hat.shape or probs.ndim != 2 or len(probs) != len(rows)
+            or not np.isfinite(probs).all() or np.any(probs < 0)
+            or not np.allclose(probs.sum(axis=1), 1)
+            or np.any(a_log < 0) or np.any(a_tgt < 0)
+            or np.any(a_log >= probs.shape[1]) or np.any(a_tgt >= probs.shape[1])
+            or not np.allclose(probs[rows, a_log], p_log, atol=0, rtol=1e-10)
+            or np.any(p_log <= 0)):
+        return {"available": False, "reason": "invalid_behavior_distribution"}
+    unsupported = int(np.sum(probs[rows, a_tgt] <= 0))
+    if unsupported:
+        return {"available": False, "reason": "target_support_violation", "unsupported_rows": unsupported}
+    if not mask.all() or not np.isfinite(r_log).all():
+        return {"available": False, "reason": "incomplete_feedback"}
+    if not np.isfinite(q_hat[rows, a_tgt]).all() or not np.isfinite(q_hat[rows, a_log]).all():
+        return {"available": False, "reason": "missing_predecision_predictions"}
 
     valid = mask & np.isfinite(p_log) & (p_log > 0.0) & np.isfinite(r_log)
     n_valid = int(valid.sum())
@@ -174,7 +195,7 @@ def off_policy_sndr(
     q_hat_v = q_hat[valid]
 
     match = (a_log_v == a_tgt_v).astype(np.float64)
-    raw_w = match / np.maximum(p_log_v, 1e-6)
+    raw_w = match / p_log_v
     clipped_w = np.minimum(raw_w, weight_clip)
     sum_w = float(clipped_w.sum())
     sum_w2 = float((clipped_w ** 2).sum())
@@ -216,6 +237,9 @@ def off_policy_sndr(
         "dm_estimate": round(float(dm.mean()), 6),
         "snips_estimate": round(snips, 6),
         "sndr_estimate": round(sndr, 6),
+        "raw_ess": float(raw_w.sum() ** 2 / (raw_w @ raw_w)),
+        "unclipped_sndr": float(dm.mean() + raw_w @ (r_log_v - q_logged) / raw_w.sum()),
+        "policy_change_authorized": False,
         "clip_sensitivity": clip_sens,
     }
 

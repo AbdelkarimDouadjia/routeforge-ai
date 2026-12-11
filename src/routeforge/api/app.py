@@ -1,4 +1,4 @@
-"""RouteForge AI v0.2 FastAPI Service — Production-Hardened Routing, Real Local Inference & Persistence.
+"""RouteForge AI v0.2 FastAPI Service — Experimental Routing, Real Local Inference & Persistence.
 
 Endpoints:
   - GET  /health
@@ -11,13 +11,17 @@ Endpoints:
   - GET  /v1/policies
   - POST /v1/policies/rollback     (Admin-only durable checkpoint rollback)
   - POST /v1/admin/models/update   (Admin-only live registry pricing & availability update)
-  - POST /v1/admin/tenants/budget  (Admin-only strict per-tenant spend budget cap)
-  - POST /v1/replay                (Counterfactual SNDR historical replay)
+  - POST /v1/admin/tenants/budget  (Admin-only per-tenant estimated budget)
+  - POST /v1/replay                (Support status for logged replay)
   - GET  /v1/metrics               (Live operational & economic telemetry)
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from functools import wraps
+import pickle
+import secrets
 import threading
 import time
 import uuid
@@ -72,13 +76,13 @@ class ChatMessage(BaseModel):
 
 class ChatCompletionRequest(BaseModel):
     model: str = "routeforge-auto"
-    messages: List[ChatMessage]
-    max_tokens: Optional[int] = 256
+    messages: List[ChatMessage] = Field(min_length=1)
+    max_tokens: Optional[int] = Field(default=256, gt=0)
     temperature: Optional[float] = 0.2
-    quality_weight: float = 0.8
-    cost_weight: float = 0.2
+    quality_weight: float = Field(default=0.8, ge=0, le=1)
+    cost_weight: float = Field(default=0.2, ge=0, le=1)
     local_only: bool = False
-    max_estimated_cost_usd: Optional[float] = None
+    max_estimated_cost_usd: Optional[float] = Field(default=None, gt=0)
     policy_override: Optional[str] = None
     dry_run: bool = False
     timeout_s: float = Field(default=45.0, gt=0.1, le=300.0)
@@ -90,8 +94,8 @@ class FeedbackRequest(BaseModel):
     decision_token: str
     idempotency_key: str
     observed_quality: float = Field(..., ge=0.0, le=1.0)
-    observed_input_tokens: float = Field(default=250.0, ge=0.0)
-    observed_output_tokens: float = Field(default=120.0, ge=0.0)
+    observed_input_tokens: float = Field(default=250.0, ge=0.0, allow_inf_nan=False)
+    observed_output_tokens: float = Field(default=120.0, ge=0.0, allow_inf_nan=False)
     feedback_source: str = Field(default="automated_eval", description="human | automated_eval | unit_test | implicit")
 
 
@@ -132,7 +136,7 @@ class RouteForgeState:
         self.ready: bool = False
         self.started_at: float = time.time()
         self._lock = threading.RLock()
-        self.security = SecurityManager()
+        self.security = SecurityManager(signing_secret=secrets.token_hex(32))
         self.store = SQLiteRouteForgeStore(db_path=db_path)
         self.executor = inference_executor or RoutedInferenceExecutor(default_backend=OfflineDryRunBackend())
         self.latencies_ms: List[float] = []
@@ -149,9 +153,60 @@ class RouteForgeState:
         else:
             self._init_minimal_fallback()
 
-        # Persist initial warm_start checkpoint durably into SQLite
-        self._persist_checkpoints()
+        for pol in (self.sga_policy, self.meta_policy):
+            pol.arbiter.monitor_only = True
+        # Only open a trusted, access-controlled local database (pickle snapshots).
+        with self.store.transaction():
+            self.generation, payload = self.store.load_runtime()
+            if payload is None:
+                if self.store.count_decisions():
+                    raise RuntimeError("Legacy decisions have no learner snapshot. Preserve this DB and start a new one.")
+                self._persist_checkpoints()
+                self.store.save_runtime(0, self._snapshot())
+                self.generation = 1
+            else:
+                self._restore(payload)
         self.ready = True
+
+    _policies = ("sga_policy", "meta_policy", "tracker_policy", "fixed_policy", "price_fixed_policy", "cheapest_policy")
+
+    def _snapshot(self):
+        policies = {
+            name: {k: v for k, v in vars(getattr(self, name)).items() if k != "_lock"}
+            for name in self._policies
+        }
+        return pickle.dumps((1, self.dataset_source, self.registry, self.featurizer,
+                             self.cost_scale, self.security._secret, policies), protocol=5)
+
+    def _restore(self, payload):
+        version, source, registry, features, scale, secret, policies = pickle.loads(payload)
+        if version != 1 or source != self.dataset_source or registry.model_names != self.registry.model_names:
+            raise RuntimeError("Incompatible learner snapshot. Use the original data source and model order.")
+        self.registry, self.featurizer, self.cost_scale = registry, features, scale
+        self.security._secret = secret
+        for name, attrs in policies.items():
+            obj = getattr(self, name)
+            lock = getattr(obj, "_lock", None)
+            vars(obj).clear()
+            vars(obj).update(attrs)
+            if lock is not None:
+                obj._lock = lock
+            if hasattr(obj, "arbiter"):
+                obj.arbiter.monitor_only = True
+
+    @contextmanager
+    def mutation(self):
+        """Publish the complete learner state in the same commit as its SQL effects."""
+        with self._lock:
+            try:
+                with self.store.transaction():
+                    yield
+                    self.store.save_runtime(self.generation, self._snapshot())
+                self.generation += 1
+            except BaseException:
+                self.generation, payload = self.store.load_runtime()
+                self._restore(payload)
+                raise
 
     def _persist_checkpoints(self) -> None:
         for vid in self.sga_policy.checkpoint_ids:
@@ -256,7 +311,7 @@ def create_app(
     app = FastAPI(
         title="RouteForge AI",
         version="0.2.0",
-        description="Self-learning, cost-aware, and anytime-valid uncertainty-gated LLM routing engine.",
+        description="Self-learning, cost-aware, and experimental uncertainty-gated LLM routing engine.",
     )
     app.add_middleware(
         CORSMiddleware,
@@ -272,6 +327,13 @@ def create_app(
         custom_registry=custom_registry,
     )
     app.state.rf = state
+
+    def atomic(handler):
+        @wraps(handler)
+        def run(*args, **kwargs):
+            with state.mutation():
+                return handler(*args, **kwargs)
+        return run
 
     def _auth(required_roles: Optional[Set[str]] = None):
         def _dep(
@@ -308,6 +370,7 @@ def create_app(
             "active_policy": state.sga_policy.policy_version,
             "active_mode": state.sga_policy.active_mode,
             "persistence": state.store.db_path,
+            "automatic_strategy_switching": False,
         }
 
     @app.get("/v1/models")
@@ -341,6 +404,10 @@ def create_app(
         req: RouteRequest,
         principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"})),
     ) -> Dict[str, Any]:
+        return decide(req, principal, chat=False)
+
+    @atomic
+    def decide(req, principal, chat):
         try:
             state.security.validate_prompt_size(req.prompt)
         except ValueError as exc:
@@ -359,15 +426,17 @@ def create_app(
         decision_id = f"dec_{uuid.uuid4().hex[:16]}"
         trace_id = f"trc_{uuid.uuid4().hex[:16]}"
 
-        # Zero shared-attribute mutation: pass alpha/beta directly per call!
+        # Keep eligibility probes from advancing counters, RNG or pair state.
         est_costs = None
         if req.max_estimated_cost_usd is not None:
             all_idx = list(range(len(state.registry.model_names)))
+            previous = state._snapshot()
             probe = pol.select(
                 x, all_idx, state.registry, allow_explore=False, est_input_tokens=est_in_tok,
                 alpha=req.quality_weight, beta=req.cost_weight,
             )
             est_costs = probe.predicted_cost
+            state._restore(previous)
 
         constraints = RoutingConstraints(
             allowed_providers=set(req.allowed_providers) if req.allowed_providers else None,
@@ -402,9 +471,10 @@ def create_app(
             decision_timestamp=time.time(),
         )
 
-        # Enforce strict per-tenant spend budget atomically before returning decision
+        # Reserve a prediction, not a hard bound on the provider invoice.
         est_chosen_cost = float(dec.predicted_cost.get(dec.model_name, 0.0))
-        ok_budget, budget_info = state.store.check_and_reserve_budget(principal.tenant_id, est_chosen_cost)
+        reserved = max(dec.predicted_cost[m] for m in elig_names) if chat else est_chosen_cost
+        ok_budget, budget_info = state.store.check_and_reserve_budget(principal.tenant_id, reserved)
         if not ok_budget:
             raise HTTPException(
                 status_code=402,
@@ -427,9 +497,16 @@ def create_app(
             "structural_features": struct_feats,
             "selected_model": dec.model_name,
             "model_index": dec.model_index,
-            "propensity": round(dec.propensity, 6),
+            "propensity": dec.propensity,
+            "strategy_probabilities": dec.strategy_probabilities or {dec.assigned_strategy: 1.0},
+            "model_probabilities": dec.model_probabilities or {dec.model_name: 1.0},
+            "pair": dec.pair,
+            "conditional_model_propensity": dec.event.conditional_model_propensity,
+            "eligible_indices": elig_indices,
+            "requires_execution": chat,
+            "reserved_usd": reserved,
             "assigned_strategy": dec.assigned_strategy,
-            "strategy_propensity": round(dec.strategy_propensity, 6),
+            "strategy_propensity": dec.strategy_propensity,
             "policy_name": pol.name,
             "policy_version": dec.policy_version,
             "policy_mode": dec.policy_mode,
@@ -438,7 +515,7 @@ def create_app(
             "abstained_to_fallback": dec.abstained_to_fallback,
             "eligible_candidates": elig_names,
             "eligibility_rejections": {k: v for k, v in elig_report.items() if v},
-            "predicted_quality": {k: round(v, 5) for k, v in dec.predicted_quality.items()},
+            "predicted_quality": dec.predicted_quality,
             "predicted_cost_usd": {k: round(v, 7) for k, v in dec.predicted_cost.items()},
             "predicted_utility": {k: round(v, 5) for k, v in dec.predicted_utility.items()},
             "uncertainty": {k: round(v, 5) for k, v in dec.uncertainty.items()},
@@ -481,7 +558,7 @@ def create_app(
         principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"})),
     ) -> Dict[str, Any]:
         combined_prompt = "\n".join(f"{m.role}: {m.content}" for m in req.messages)
-        route_res = route_request(
+        route_res = decide(
             RouteRequest(
                 prompt=combined_prompt,
                 quality_weight=req.quality_weight,
@@ -490,13 +567,13 @@ def create_app(
                 max_estimated_cost_usd=req.max_estimated_cost_usd,
                 policy_override=req.policy_override,
             ),
-            principal=principal,
+            principal=principal, chat=True,
         )
         # Rank eligible candidates by predicted utility for automatic provider fallback
         ranked = [route_res["selected_model"]] + [
             m
             for m, _ in sorted(route_res["predicted_utility"].items(), key=lambda kv: -kv[1])
-            if m != route_res["selected_model"]
+            if m != route_res["selected_model"] and m in route_res["eligible_candidates"]
         ]
         msg_dicts = [{"role": m.role, "content": m.content} for m in req.messages]
         try:
@@ -509,20 +586,31 @@ def create_app(
                 force_dry_run=req.dry_run,
             )
         except Exception as exc:
-            raise HTTPException(status_code=502, detail={"error": "upstream_inference_failed", "detail": str(exc)})
+            with state.store.transaction():
+                state.store.record_execution(route_res["decision_id"], {
+                    "status": "failed", "attempts": getattr(exc, "attempts", []),
+                })
+                state.store.reconcile_budget_delta(principal.tenant_id, route_res["reserved_usd"], 0)
+            raise HTTPException(status_code=502, detail="upstream_inference_failed") from exc
 
         executed_model = inf.model_name
-        # Re-issue token bound to the actually executed model if fallback switched models
-        token = (
-            state.security.issue_decision_token(route_res["decision_id"], executed_model, principal.tenant_id)
-            if executed_model != route_res["selected_model"]
-            else route_res["decision_token"]
-        )
-        realized_cost = (
-            state.registry.compute_cost(executed_model, inf.prompt_tokens, inf.completion_tokens)
-            if executed_model in state.registry.model_names
-            else 0.0
-        )
+        did = route_res["decision_id"]
+        _, _, event = state.store.get_decision(did)
+        dry = inf.execution_mode == "offline_dry_run"
+        in_rate, out_rate = event.pricing_snapshot[executed_model]
+        realized_cost = 0.0 if dry else (inf.prompt_tokens * in_rate + inf.completion_tokens * out_rate) / 1e6
+        with state.store.transaction():
+            state.store.record_execution(did, {
+                "status": "dry_run" if dry else "completed", "model": executed_model,
+                "mode": inf.execution_mode, "backend_model_id": inf.backend_model_id,
+                "attempts": inf.attempts, "fallback": inf.fallback_used,
+                "finish_reason": inf.finish_reason, "latency_ms": inf.latency_ms,
+                "input_tokens": inf.prompt_tokens, "output_tokens": inf.completion_tokens,
+                "usage_estimated": inf.usage_estimated or dry,
+                "cost_usd": realized_cost, "execution_propensity": None,
+            })
+            state.store.reconcile_budget_delta(principal.tenant_id, route_res["reserved_usd"], realized_cost)
+        token = state.security.issue_decision_token(did, executed_model, principal.tenant_id)
 
         return {
             "id": f"chatcmpl-{route_res['decision_id']}",
@@ -550,7 +638,9 @@ def create_app(
                 "fallback_reason": inf.fallback_reason,
                 "attempts": inf.attempts,
                 "inference_latency_ms": inf.latency_ms,
-                "realized_cost_usd": round(realized_cost, 7),
+                "usage_estimated": inf.usage_estimated or dry,
+                "registry_cost_usd": realized_cost,
+                "realized_cost_usd": None if inf.usage_estimated or dry else realized_cost,
                 "decision_id": route_res["decision_id"],
                 "decision_token": token,
                 "trace_id": route_res["trace_id"],
@@ -563,6 +653,7 @@ def create_app(
         }
 
     @app.post("/v1/feedback")
+    @atomic
     def submit_feedback(
         req: FeedbackRequest,
         principal: AuthPrincipal = Depends(_auth({"feedback_writer", "admin"})),
@@ -587,12 +678,20 @@ def create_app(
         if dec_event.tenant_id != principal.tenant_id and principal.role != "admin":
             raise HTTPException(status_code=403, detail={"accepted": False, "reason": "tenant_mismatch"})
 
-        # 3. Attribute cost strictly using immutable decision-time pricing_snapshot!
-        if req.model_name in dec_event.pricing_snapshot:
-            in_r, out_r = dec_event.pricing_snapshot[req.model_name]
-            obs_cost = float((req.observed_input_tokens * in_r + req.observed_output_tokens * out_r) / 1e6)
-        else:
-            obs_cost = state.registry.compute_cost(req.model_name, req.observed_input_tokens, req.observed_output_tokens)
+        execution = dec_rec.get("execution")
+        if dec_rec.get("requires_execution") and (not execution or execution["status"] != "completed"):
+            raise HTTPException(status_code=409, detail="No completed live response")
+        model = execution["model"] if execution else dec_event.selected_model_name
+        if model != req.model_name or dec_event.tenant_id != principal.tenant_id:
+            raise HTTPException(status_code=403, detail="execution_binding_mismatch")
+        if execution:
+            # Provider usage takes precedence over untrusted feedback token counts.
+            req = req.model_copy(update={"observed_input_tokens": execution["input_tokens"],
+                                         "observed_output_tokens": execution["output_tokens"]})
+        in_r, out_r = dec_event.pricing_snapshot[model]
+        obs_cost = (req.observed_input_tokens * in_r + req.observed_output_tokens * out_r) / 1e6
+        fallback = model != dec_event.selected_model_name
+        arm = state.registry.model_names.index(model)
 
         # 4. Atomic SQLite exactly-once lock on BOTH decision_id AND idempotency_key
         ok_db, reason_db = state.store.record_feedback_atomic(
@@ -609,51 +708,30 @@ def create_app(
         if not ok_db:
             raise HTTPException(status_code=409, detail={"accepted": False, "reason": reason_db})
 
-        # Reconcile tenant budget with actual realized cost
-        state.store.reconcile_budget_delta(principal.tenant_id, dec_event.predicted_cost_chosen, obs_cost)
+        if not execution:
+            state.store.reconcile_budget_delta(principal.tenant_id, dec_rec["reserved_usd"], obs_cost)
 
-        # 5. Update online policies strictly using immutable DecisionEvent
+        # These are direct outcome regressions, never importance weighted. Only
+        # the originating arbiter may consume a matched, non-fallback outcome.
         before_q = state.sga_policy.n_quarantined
         fb_ts = time.time()
-        state.sga_policy.observe_bandit(
-            x=feat_vec,
-            chosen_idx=dec_event.selected_model_index,
-            observed_perf=req.observed_quality,
-            observed_in_tokens=req.observed_input_tokens,
-            observed_out_tokens=req.observed_output_tokens,
-            observed_cost=obs_cost,
-            propensity=dec_event.model_propensity,
-            registry=state.registry,
-            decision_event=dec_event,
-            feedback_timestamp=fb_ts,
-        )
-        state.meta_policy.observe_bandit(
-            x=feat_vec,
-            chosen_idx=dec_event.selected_model_index,
-            observed_perf=req.observed_quality,
-            observed_in_tokens=req.observed_input_tokens,
-            observed_out_tokens=req.observed_output_tokens,
-            observed_cost=obs_cost,
-            propensity=dec_event.model_propensity,
-            registry=state.registry,
-            decision_event=dec_event,
-            feedback_timestamp=fb_ts,
-        )
-        state.tracker_policy.observe_bandit(
-            x=feat_vec,
-            chosen_idx=dec_event.selected_model_index,
-            observed_perf=req.observed_quality,
-            observed_in_tokens=req.observed_input_tokens,
-            observed_out_tokens=req.observed_output_tokens,
-            observed_cost=obs_cost,
-            propensity=dec_event.model_propensity,
-            registry=state.registry,
-            decision_event=dec_event,
-            feedback_timestamp=fb_ts,
-        )
+        for learner in (state.sga_policy, state.meta_policy, state.tracker_policy):
+            extras = {}
+            if learner is not state.tracker_policy and fallback:
+                extras["executed_prediction"] = dec_rec["predicted_quality"][model]
+            if fallback and learner.name == dec_event.policy_name and hasattr(learner, "arbiter"):
+                learner.arbiter.discard(req.decision_id)
+            learner.observe_bandit(
+                x=feat_vec, chosen_idx=arm, observed_perf=req.observed_quality,
+                observed_in_tokens=req.observed_input_tokens, observed_out_tokens=req.observed_output_tokens,
+                observed_cost=obs_cost, propensity=None if fallback else dec_event.model_propensity,
+                registry=state.registry, decision_event=dec_event,
+                feedback_timestamp=fb_ts, **extras,
+            )
+            if state.sga_policy.n_quarantined > before_q:
+                state.store.mark_quarantined(req.decision_id)
+                break
         quarantined = state.sga_policy.n_quarantined > before_q
-
-        # Persist any newly created checkpoints durably
         state._persist_checkpoints()
 
         eff_a, eff_b, eff_cs = dec_event.objective_weights
@@ -661,7 +739,7 @@ def create_app(
         with state._lock:
             state.total_observed_spend_usd += obs_cost
             for r in state.replay_engine._records:
-                if r.decision_id == req.decision_id:
+                if r.decision_id == req.decision_id and not fallback and not quarantined:
                     r.observed_perf = req.observed_quality
                     r.observed_cost = obs_cost
                     r.observed_utility = obs_u
@@ -670,6 +748,8 @@ def create_app(
         return {
             "accepted": True,
             "decision_id": req.decision_id,
+            "evaluated_model": model,
+            "fallback": fallback,
             "quarantined_by_poison_guard": quarantined,
             "observed_cost_usd": round(obs_cost, 7),
             "cost_basis": "decision_pricing_snapshot",
@@ -706,6 +786,7 @@ def create_app(
         }
 
     @app.post("/v1/policies/rollback")
+    @atomic
     def rollback_policy(
         req: RollbackRequest,
         principal: AuthPrincipal = Depends(_auth({"admin"})),
@@ -729,6 +810,7 @@ def create_app(
         return {"rolled_back": True, "policy": state.sga_policy.get_diagnostics()}
 
     @app.post("/v1/admin/models/update")
+    @atomic
     def update_model_registry(
         req: ModelPriceUpdateRequest,
         principal: AuthPrincipal = Depends(_auth({"admin"})),
@@ -765,7 +847,13 @@ def create_app(
             pol = state.get_policy(req.candidate_policy)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
-        return state.replay_engine.replay_policy(pol, state.registry)
+        # Replaying select() on a live learner would change its random stream
+        # and pair assignments. Historical logs also lack full target support.
+        with state._lock:
+            return {"n_records": state.store.count_decisions(principal.tenant_id),
+                    "candidate_policy": pol.name, "evaluation_type": "inconclusive",
+                    "policy_change_authorized": False,
+                    "reason": "Target support and feedback observation probabilities unverified"}
 
     @app.get("/v1/metrics")
     def metrics() -> Dict[str, Any]:
@@ -776,8 +864,9 @@ def create_app(
             usage = dict(state.model_selection_counts)
         return {
             "requests_routed": state.store.count_decisions(),
-            "feedback_events_accepted": state.sga_policy.n_updates,
+            "feedback_events_accepted": state.store.count_feedback(),
             "feedback_events_quarantined": state.sga_policy.n_quarantined,
+            "spend_scope": "process-local estimates and feedback costs, not invoices",
             "estimated_spend_usd": round(est_spend, 6),
             "observed_spend_usd": round(obs_spend, 6),
             "decision_latency_ms": {

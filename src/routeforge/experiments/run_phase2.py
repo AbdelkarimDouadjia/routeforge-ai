@@ -535,11 +535,11 @@ def run_stage_3_stress_and_audits(xb, rb, feat_x, X_xtr, X_xval, X_xte, feat_r, 
             tgt_pol.select(X_stb[i], elig_b, bundle.registry, allow_explore=False, est_input_tokens=max(1.0, len(st_b.queries[i])/3.6)).model_index
             for i in range(st_b.n_queries)
         ])
-        Q_hat = np.zeros((st_b.n_queries, len(mb)))
-        for i in range(st_b.n_queries):
-            _, _, u_h, _, _, _ = log_pol._predict_vectorized(X_stb[i], elig_b, bundle.registry, est_input_tokens=max(1.0, len(st_b.queries[i])/3.6))
-            Q_hat[i] = u_h
-        sndr = off_policy_sndr(log_res.chosen_indices, log_res.propensities, log_res.realized_utility, tgt_actions, Q_hat)
+        sndr = off_policy_sndr(
+            log_res.chosen_indices, log_res.propensities, log_res.realized_utility, tgt_actions,
+            log_res.predicted_utilities, observed_mask=log_res.observed_feedback_mask,
+            action_probabilities=log_res.action_probabilities,
+        )
         idx_r = np.arange(st_b.n_queries)
         true_tgt_u = float(compute_utility(st_b.performance[idx_r, tgt_actions], st_b.cost[idx_r, tgt_actions], 0.8, 0.2, csb).mean())
         p2_10[bname] = {

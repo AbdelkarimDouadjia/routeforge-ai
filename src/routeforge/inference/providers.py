@@ -28,6 +28,7 @@ class InferenceResult:
     total_tokens: int
     latency_ms: float
     execution_mode: str  # "live_local_ollama" | "live_openai_compatible" | "offline_dry_run"
+    usage_estimated: bool = False
     finish_reason: str = "stop"
     fallback_used: bool = False
     fallback_reason: Optional[str] = None
@@ -63,7 +64,9 @@ class OllamaBackend(InferenceBackend):
         base_url: Optional[str] = None,
         model_map: Optional[Dict[str, str]] = None,
         timeout_s: float = 45.0,
+        options: Optional[Dict[str, Any]] = None,
     ) -> None:
+        self.options = dict(options or {})
         self.base_url = (base_url or os.environ.get("ROUTEFORGE_OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
         self.model_map = dict(model_map or {})
         self.timeout_s = float(timeout_s)
@@ -100,6 +103,7 @@ class OllamaBackend(InferenceBackend):
                 "messages": list(messages),
                 "stream": False,
                 "options": {
+                    **self.options,
                     "num_predict": int(max_tokens),
                     "temperature": float(temperature),
                 },
@@ -116,9 +120,13 @@ class OllamaBackend(InferenceBackend):
             body = json.loads(resp.read().decode("utf-8"))
         dt_ms = (time.perf_counter() - t0) * 1000.0
         content = str(body.get("message", {}).get("content", ""))
-        p_tok = int(body.get("prompt_eval_count") or max(1, sum(len(m["content"]) for m in messages) // 4))
-        c_tok = int(body.get("eval_count") or max(1, len(content) // 4))
+        prompt_count, output_count = body.get("prompt_eval_count"), body.get("eval_count")
+        p_tok = int(prompt_count) if prompt_count is not None else max(1, sum(len(m["content"]) for m in messages) // 4)
+        c_tok = int(output_count) if output_count is not None else max(1, len(content) // 4)
+        if min(p_tok, c_tok) < 0:
+            raise ValueError("Invalid negative token usage")
         return InferenceResult(
+            usage_estimated=prompt_count is None or output_count is None,
             model_name=model_name,
             backend_model_id=backend_id,
             content=content,
@@ -186,9 +194,13 @@ class OpenAICompatibleBackend(InferenceBackend):
         choice = body["choices"][0]
         content = str(choice["message"]["content"])
         usage = body.get("usage", {})
-        p_tok = int(usage.get("prompt_tokens") or max(1, sum(len(m["content"]) for m in messages) // 4))
-        c_tok = int(usage.get("completion_tokens") or max(1, len(content) // 4))
+        prompt_count, output_count = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        p_tok = int(prompt_count) if prompt_count is not None else max(1, sum(len(m["content"]) for m in messages) // 4)
+        c_tok = int(output_count) if output_count is not None else max(1, len(content) // 4)
+        if min(p_tok, c_tok) < 0:
+            raise ValueError("Invalid negative token usage")
         return InferenceResult(
+            usage_estimated=prompt_count is None or output_count is None,
             model_name=model_name,
             backend_model_id=backend_id,
             content=content,
@@ -234,6 +246,12 @@ class OfflineDryRunBackend(InferenceBackend):
             execution_mode=self.execution_mode,
             finish_reason="stop",
         )
+
+
+class InferenceFailure(RuntimeError):
+    def __init__(self, attempts):
+        super().__init__("All routed backends failed")
+        self.attempts = attempts
 
 
 class RoutedInferenceExecutor:
@@ -286,7 +304,7 @@ class RoutedInferenceExecutor:
                     res.fallback_reason = f"primary_{primary}_failed:{last_err}"
                 return res
             except Exception as exc:
-                last_err = f"{type(exc).__name__}:{exc}"
+                last_err = type(exc).__name__
                 attempts.append({"model": m, "execution_mode": backend.execution_mode, "ok": False, "error": last_err})
 
         if self.fallback_to_dry_run:
@@ -296,4 +314,4 @@ class RoutedInferenceExecutor:
             res.attempts = attempts
             return res
 
-        raise RuntimeError(f"All routed backends failed for {list(ranked_models)}: {attempts}")
+        raise InferenceFailure(attempts)

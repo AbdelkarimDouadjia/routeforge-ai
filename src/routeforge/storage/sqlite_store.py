@@ -4,6 +4,7 @@ versioned policy checkpoints, and per-tenant spend budgets.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import pickle
 import sqlite3
@@ -28,9 +29,46 @@ class SQLiteRouteForgeStore:
         self._conn.row_factory = sqlite3.Row
         if self.db_path != ":memory:":
             self._conn.execute("PRAGMA journal_mode=WAL;")
-            self._conn.execute("PRAGMA synchronous=NORMAL;")
+            self._conn.execute("PRAGMA synchronous=FULL;")
         self._conn.execute("PRAGMA foreign_keys=ON;")
         self._init_schema()
+
+    @contextmanager
+    def transaction(self):
+        """Nested operations share one commit boundary under the connection lock."""
+        with self._lock:
+            if self._conn.in_transaction:
+                yield
+                return
+            with self._conn:
+                self._conn.execute("BEGIN IMMEDIATE")
+                yield
+
+    def load_runtime(self):
+        with self._lock:
+            row = self._conn.execute("SELECT generation, payload FROM runtime WHERE id=1").fetchone()
+            return tuple(row) if row else (0, None)
+
+    def save_runtime(self, generation, payload):
+        with self.transaction():
+            if generation == 0:
+                self._conn.execute("INSERT INTO runtime VALUES (1, 1, ?)", (payload,))
+            else:
+                changed = self._conn.execute(
+                    "UPDATE runtime SET payload=?, generation=generation+1 WHERE id=1 AND generation=?",
+                    (payload, generation),
+                )
+                if changed.rowcount != 1:
+                    raise RuntimeError("Stale learner state. Reopen with one writer.")
+
+    def record_execution(self, decision_id, execution):
+        with self.transaction():
+            self._conn.execute("INSERT INTO executions VALUES (?, ?)", (decision_id, json.dumps(execution)))
+
+    def mark_quarantined(self, decision_id):
+        with self.transaction():
+            self._conn.execute("UPDATE feedback_events SET quarantined=1 WHERE decision_id=?", (decision_id,))
+            self._conn.execute("UPDATE decisions SET feedback_quarantined=1 WHERE decision_id=?", (decision_id,))
 
     def _init_schema(self) -> None:
         with self._lock, self._conn:
@@ -65,6 +103,12 @@ class SQLiteRouteForgeStore:
 
                 CREATE INDEX IF NOT EXISTS idx_decisions_tenant ON decisions(tenant_id, created_at);
 
+                CREATE TABLE IF NOT EXISTS runtime (
+                    id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL, payload BLOB NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS executions (
+                    decision_id TEXT PRIMARY KEY REFERENCES decisions(decision_id), payload TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS feedback_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     decision_id TEXT NOT NULL UNIQUE,
@@ -105,7 +149,7 @@ class SQLiteRouteForgeStore:
     # ---------- Tenant Budgets ----------
 
     def set_tenant_budget(self, tenant_id: str, max_spend_usd: float) -> None:
-        with self._lock, self._conn:
+        with self.transaction():
             self._conn.execute(
                 """
                 INSERT INTO tenant_budgets (tenant_id, max_spend_usd, spent_usd, updated_at)
@@ -131,7 +175,7 @@ class SQLiteRouteForgeStore:
 
     def check_and_reserve_budget(self, tenant_id: str, estimated_cost_usd: float) -> Tuple[bool, Optional[Dict[str, float]]]:
         """Atomically verify tenant remaining budget and reserve estimated cost."""
-        with self._lock, self._conn:
+        with self.transaction():
             row = self._conn.execute(
                 "SELECT max_spend_usd, spent_usd FROM tenant_budgets WHERE tenant_id = ?",
                 (tenant_id,),
@@ -155,7 +199,7 @@ class SQLiteRouteForgeStore:
 
     def reconcile_budget_delta(self, tenant_id: str, estimated_cost_usd: float, actual_cost_usd: float) -> None:
         delta = float(actual_cost_usd - estimated_cost_usd)
-        with self._lock, self._conn:
+        with self.transaction():
             self._conn.execute(
                 "UPDATE tenant_budgets SET spent_usd = MAX(0.0, spent_usd + ?), updated_at = ? WHERE tenant_id = ?",
                 (delta, time.time(), tenant_id),
@@ -173,7 +217,7 @@ class SQLiteRouteForgeStore:
         feat_blob = np.asarray(feature_vec, dtype=np.float64).tobytes()
         snap_json = json.dumps({k: [v[0], v[1]] for k, v in event.pricing_snapshot.items()})
         weights_json = json.dumps(list(event.objective_weights))
-        with self._lock, self._conn:
+        with self.transaction():
             self._conn.execute(
                 """
                 INSERT INTO decisions (
@@ -217,6 +261,11 @@ class SQLiteRouteForgeStore:
             if row is None:
                 return None
             rec = json.loads(row["record_json"])
+            execution = self._conn.execute(
+                "SELECT payload FROM executions WHERE decision_id=?", (decision_id,)
+            ).fetchone()
+            if execution:
+                rec["execution"] = json.loads(execution[0])
             rec["feedback_received"] = bool(row["feedback_received"])
             rec["observed_quality"] = row["observed_quality"]
             rec["observed_cost_usd"] = row["observed_cost_usd"]
@@ -236,7 +285,8 @@ class SQLiteRouteForgeStore:
                 selected_model_index=int(row["model_index"]),
                 selected_model_name=row["selected_model"],
                 model_propensity=float(row["propensity"]),
-                conditional_model_propensity=float(row["propensity"]),
+                conditional_model_propensity=float(rec.get("conditional_model_propensity", row["propensity"])),
+                eligible_indices=tuple(rec.get("eligible_indices", [])),
                 pricing_snapshot=snap,
                 objective_weights=(float(w[0]), float(w[1]), float(w[2])),
                 predicted_quality_chosen=float(row["predicted_quality_chosen"]),
@@ -260,7 +310,7 @@ class SQLiteRouteForgeStore:
         """Atomically insert feedback enforcing exactly-once per decision_id AND idempotency_key."""
         with self._lock:
             try:
-                with self._conn:
+                with self.transaction():
                     self._conn.execute(
                         """
                         INSERT INTO feedback_events (
@@ -291,7 +341,7 @@ class SQLiteRouteForgeStore:
                             feedback_quarantined = ?
                         WHERE decision_id = ?
                         """,
-                        (float(observed_quality), round(float(observed_cost_usd), 7), int(quarantined), decision_id),
+                        (float(observed_quality), float(observed_cost_usd), int(quarantined), decision_id),
                     )
                 return True, "ok"
             except sqlite3.IntegrityError as exc:
@@ -301,6 +351,10 @@ class SQLiteRouteForgeStore:
                 if "decision_id" in msg:
                     return False, "duplicate_decision_feedback"
                 return False, f"integrity_error:{msg}"
+
+    def count_feedback(self):
+        with self._lock:
+            return self._conn.execute("SELECT COUNT(*) FROM feedback_events").fetchone()[0]
 
     def count_decisions(self, tenant_id: Optional[str] = None) -> int:
         with self._lock:
@@ -314,7 +368,7 @@ class SQLiteRouteForgeStore:
 
     def save_checkpoint(self, version_id: str, policy_name: str, step: int, mode: str, state: Dict[str, object]) -> None:
         blob = pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL)
-        with self._lock, self._conn:
+        with self.transaction():
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO checkpoints (version_id, policy_name, step, mode, created_at, state_blob)

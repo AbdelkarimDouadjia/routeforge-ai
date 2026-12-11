@@ -54,6 +54,8 @@ class StreamResult:
     p95_decision_ms: float
     diagnostics: Dict[str, object]
     assigned_strategies: Optional[List[str]] = None
+    predicted_utilities: Optional[np.ndarray] = None
+    action_probabilities: Optional[np.ndarray] = None
 
 
 def run_prequential_stream(
@@ -79,6 +81,8 @@ def run_prequential_stream(
                 reg.set_availability(m, False)
 
     chosen_idx = np.zeros(N, dtype=int)
+    utilities = np.full((N, len(stream.model_names)), np.nan)
+    probabilities = np.zeros_like(utilities)
     propensities = np.ones(N, dtype=np.float64)
     real_perf = np.zeros(N, dtype=np.float64)
     real_cost = np.zeros(N, dtype=np.float64)
@@ -165,6 +169,15 @@ def run_prequential_stream(
 
         chosen_idx[t] = a
         propensities[t] = dec.propensity
+        for i in elig_indices:
+            name = stream.model_names[i]
+            utilities[t, i] = dec.predicted_utility.get(name, np.nan)
+            if dec.model_probabilities:
+                probabilities[t, i] = dec.model_probabilities.get(name, 0)
+            elif dec.propensity == 1:
+                probabilities[t, i] = float(i == a)
+            else:
+                probabilities[t, i] = np.nan
         pred_q_chosen[t] = dec.predicted_quality.get(dec.model_name, 0.5)
         unc_chosen[t] = dec.uncertainty.get(dec.model_name, 0.0)
         decision_times.append(dec.decision_latency_ms)
@@ -236,6 +249,8 @@ def run_prequential_stream(
         policy_name=policy.name,
         chosen_indices=chosen_idx,
         propensities=propensities,
+        predicted_utilities=utilities,
+        action_probabilities=probabilities,
         realized_perf=real_perf,
         realized_cost=real_cost,
         realized_latency=real_lat,
