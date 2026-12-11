@@ -1,0 +1,2138 @@
+{
+  "provenance": {
+    "git_commit": "60eee1071cacc0c6ceba93400dd5671e9a61c11f",
+    "dirty": true,
+    "timestamp": "2026-12-11T23:13:45.133562+00:00",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-u",
+      "scripts/phase3_baselines.py"
+    ],
+    "source_sha256": {
+      "results/P2_routerbench_5seeds.csv": "f6cfafc37b2a6ec1eb0254f97fe3321503ac1d8ab532735943f2686e06de7f47",
+      "results/P2_xroutebench_5seeds.csv": "7834909e9bd9e4fc0cbed1bd8944ab0c9fc0b540fcbaad9782cccd93c8ec2b5c",
+      "scripts/phase3_baselines.py": "fbd7c2eb486627e0297be9990352aba831c0db43ddbfe58438b5785b10934ded",
+      "src/routeforge/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/routeforge/data/routerbench.py": "0b44d063bdda27c96e817a2d7c19b24510cda383b47085fcea9cff1786bdc7ce",
+      "src/routeforge/data/xroutebench.py": "b9261406a666c0a459362d85e2df61482451be7d4d295c783ce4f26f37532de3",
+      "src/routeforge/features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/routeforge/features/extractor.py": "1219939ae92bb1702e75f54ff021b047c323dfb41e22bd7197af31a82d361962",
+      "src/routeforge/policies/baselines.py": "71712b19259e090e133724131fa8f74c8fc6e9412af9323522cee1fddf979fe2",
+      "src/routeforge/policies/routeforge_sga.py": "e16a2b0e5e953ee06688d0fdedeaba82555b3dd20214ddcb3f2d9fb6a32e8d3e",
+      "src/routeforge/registry/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/routeforge/registry/models.py": "8e1194edadd4f26d32e3911725a6cc1e006eab9a523e521b930878491fa0c355"
+    },
+    "config": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "split_seed": 42,
+      "settings": [
+        [
+          0.8,
+          0.2
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "modes": [
+        "blocks",
+        "interleaved"
+      ],
+      "pilot_fraction": 0.2,
+      "fees": [
+        0.0,
+        0.0002,
+        0.001,
+        0.005
+      ],
+      "features": {
+        "n_svd": 48,
+        "max_features": 8000,
+        "random_state": 42
+      }
+    },
+    "config_sha256": "a69db909cc270d82df42bcf3e033933a7f19a150174788115cf84569f3dc8e8f",
+    "protocol": "development replay on previously examined streams",
+    "python": "3.12.1",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "lightgbm": "4.7.0",
+      "pyarrow": "26.0.1",
+      "pandas": "3.1.2"
+    },
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+    "logical_cpus": 8,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "manifest_sha256": "fabc3586c8e1eec43445198f930f2e46621da532fba7d39139bcc02330b8d0f4",
+  "n": 3970,
+  "bounds": [
+    [
+      "R0_general",
+      0,
+      1200
+    ],
+    [
+      "R1_arc_reasoning",
+      1200,
+      2300
+    ],
+    [
+      "R2_code_and_other",
+      2300,
+      3383
+    ],
+    [
+      "R3_multilingual_zh",
+      3383,
+      3970
+    ]
+  ],
+  "models": [
+    "WizardLM/WizardLM-13B-V1.2",
+    "claude-instant-v1",
+    "claude-v1",
+    "claude-v2",
+    "gpt-3.5-turbo-1106",
+    "gpt-4-1106-preview",
+    "meta/code-llama-instruct-34b-chat",
+    "meta/llama-2-70b-chat",
+    "mistralai/mistral-7b-chat",
+    "mistralai/mixtral-8x7b-chat",
+    "zero-one-ai/Yi-34B-Chat"
+  ],
+  "scale": 0.004672399999999965,
+  "warm_matrix_usd": 32.301420036,
+  "settings": [
+    {
+      "setting": "a0.8_b0.2",
+      "static": {
+        "honest_best_fixed": {
+          "utility": 0.4643062362174546,
+          "quality": 0.5890680100755668,
+          "usd_per_1k": 0.16232319059613773,
+          "dataset_usd_per_1k": 0.16179989924433252,
+          "latency_p95_s": null,
+          "worst": -0.03722284051023058,
+          "p05": -0.010684016779385411,
+          "delta_vs_price": 0.008671126007527862,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 6.577439577777778,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 0.6444230666666667,
+              "net_utility": 0.4643062362174546
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 0.6444230666666667,
+              "net_utility": 0.4643062362174546
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 0.6444230666666667,
+              "net_utility": 0.4643062362174546
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 0.6444230666666667,
+              "net_utility": 0.4643062362174546
+            }
+          ]
+        },
+        "price_aware_fixed": {
+          "utility": 0.4556351102099267,
+          "quality": 0.6668765743073047,
+          "usd_per_1k": 1.819108978449482,
+          "dataset_usd_per_1k": 1.8115286649874056,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2894443968838306,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.221862644444444,
+              "net_utility": 0.4556351102099267
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.221862644444444,
+              "net_utility": 0.4556351102099267
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 7.221862644444444,
+              "net_utility": 0.4556351102099267
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 7.221862644444444,
+              "net_utility": 0.4556351102099267
+            }
+          ]
+        },
+        "frozen_lightgbm": {
+          "utility": 0.5010732921791436,
+          "quality": 0.7287909319899245,
+          "usd_per_1k": 1.9147367506297228,
+          "dataset_usd_per_1k": 1.9048481612090682,
+          "latency_p95_s": null,
+          "worst": -1.3714750449447985,
+          "p05": -0.29967468538652736,
+          "delta_vs_price": 0.04543818196921697,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": -0.37964225555555586,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.6015049,
+              "net_utility": 0.5010732921791436
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.6015049,
+              "net_utility": 0.5010732921791436
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 7.6015049,
+              "net_utility": 0.5010732921791436
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 7.6015049,
+              "net_utility": 0.5010732921791436
+            }
+          ]
+        },
+        "frozen_sga_offline": {
+          "utility": 0.5015685846245794,
+          "quality": 0.7372418136020151,
+          "usd_per_1k": 2.061109325496781,
+          "dataset_usd_per_1k": 2.0493493702770778,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04593347441465273,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": -0.9607413777777776,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.182604022222222,
+              "net_utility": 0.5015685846245794
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.182604022222222,
+              "net_utility": 0.5015685846245794
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.182604022222222,
+              "net_utility": 0.5015685846245794
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 8.182604022222222,
+              "net_utility": 0.5015685846245794
+            }
+          ]
+        },
+        "oracle_non_deployable": {
+          "utility": 0.6996830022886839,
+          "quality": 0.8860831234256927,
+          "usd_per_1k": 0.21454484410859223,
+          "dataset_usd_per_1k": 0.21340990931989923,
+          "latency_p95_s": null,
+          "worst": -0.006934337813543414,
+          "p05": -0.0012717233113603383,
+          "delta_vs_price": 0.24404789207875716,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 6.370119613333333,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 0.8517430311111112,
+              "net_utility": 0.6996830022886839
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 0.8517430311111112,
+              "net_utility": 0.6996830022886839
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 0.8517430311111112,
+              "net_utility": 0.6996830022886839
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 0.8517430311111112,
+              "net_utility": 0.6996830022886839
+            }
+          ]
+        }
+      },
+      "comparisons": [
+        {
+          "mode": "blocks",
+          "historical": {
+            "honest_best_fixed": 0.464306,
+            "price_aware_fixed": 0.455635,
+            "zero_router_pareto": 0.462011,
+            "frozen_sga_offline": 0.501569,
+            "discounted_tracker": 0.514092,
+            "discounted_linucb": 0.493646,
+            "orcarouter_adaptive": 0.537986,
+            "barp_linear": 0.534058,
+            "wiserouter_online": 0.489368,
+            "conservative_linucb": 0.539091,
+            "routeforge_sga_v02": 0.530989,
+            "routeforge_meta_v02": 0.532315
+          },
+          "reproduced_minus_historical": {
+            "honest_best_fixed": 2.3621745459667665e-07,
+            "price_aware_fixed": 1.1020992668475671e-07,
+            "frozen_sga_offline": -4.1537542061487187e-07
+          }
+        },
+        {
+          "mode": "interleaved",
+          "historical": {
+            "honest_best_fixed": 0.464306,
+            "price_aware_fixed": 0.455635,
+            "zero_router_pareto": 0.461942,
+            "frozen_sga_offline": 0.501569,
+            "discounted_tracker": 0.483883,
+            "discounted_linucb": 0.480557,
+            "orcarouter_adaptive": 0.543163,
+            "barp_linear": 0.541225,
+            "wiserouter_online": 0.498354,
+            "conservative_linucb": 0.538875,
+            "routeforge_sga_v02": 0.531881,
+            "routeforge_meta_v02": 0.528175
+          },
+          "reproduced_minus_historical": {
+            "honest_best_fixed": 2.3621745459667665e-07,
+            "price_aware_fixed": 1.1020992668475671e-07,
+            "frozen_sga_offline": -4.1537542061487187e-07
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "blocks",
+          "seed": 42,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4984365958646026,
+          "quality": 0.7320151133501259,
+          "usd_per_1k": 2.0365939098796533,
+          "dataset_usd_per_1k": 2.0252516876574305,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04280148565467588,
+          "labels": 297,
+          "probe_delta_sum": 10.190087416412188,
+          "cash_savings_vs_price": -0.8634151777777781,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.085277822222222,
+              "net_utility": 0.4984365958646026
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.144677822222222,
+              "net_utility": 0.497796144849078
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.382277822222223,
+              "net_utility": 0.4952343407869797
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.570277822222222,
+              "net_utility": 0.48242532047648806
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 42,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47930577975534044,
+          "quality": 0.7028463476070529,
+          "usd_per_1k": 1.9383754715924992,
+          "dataset_usd_per_1k": 1.9287070025188917,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.29045030391233845,
+          "delta_vs_price": 0.02367066954541368,
+          "labels": 899,
+          "probe_delta_sum": 93.97255809529231,
+          "cash_savings_vs_price": -0.4734879777777774,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.695350622222222,
+              "net_utility": 0.47930577975534044
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.875150622222222,
+              "net_utility": 0.4773671755029613
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.594350622222223,
+              "net_utility": 0.46961275849344486
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.190350622222223,
+              "net_utility": 0.4308406734458625
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 43,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.49885706166009774,
+          "quality": 0.7327707808564231,
+          "usd_per_1k": 2.040894111390988,
+          "dataset_usd_per_1k": 2.029441057934509,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04322195145017103,
+          "labels": 298,
+          "probe_delta_sum": 15.508630349380251,
+          "cash_savings_vs_price": -0.8804869777777782,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.102349622222222,
+              "net_utility": 0.49885706166009774
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.161949622222222,
+              "net_utility": 0.49821445424384747
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.400349622222222,
+              "net_utility": 0.4956440245788465
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.592349622222223,
+              "net_utility": 0.48279187625384146
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 43,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47984290683009445,
+          "quality": 0.7041057934508816,
+          "usd_per_1k": 1.9493656479149177,
+          "dataset_usd_per_1k": 1.939549571788413,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.29045030391233845,
+          "delta_vs_price": 0.024207796620167678,
+          "labels": 899,
+          "probe_delta_sum": 96.10495258206568,
+          "cash_savings_vs_price": -0.5171189777777787,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.738981622222223,
+              "net_utility": 0.47984290683009445
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.918781622222223,
+              "net_utility": 0.4779043025777153
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.637981622222224,
+              "net_utility": 0.47014988556819887
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.233981622222224,
+              "net_utility": 0.43137780052061653
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 44,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4982718595479655,
+          "quality": 0.7318891687657431,
+          "usd_per_1k": 2.038088625804646,
+          "dataset_usd_per_1k": 2.026693702770781,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04263674933803882,
+          "labels": 300,
+          "probe_delta_sum": 12.71036726307676,
+          "cash_savings_vs_price": -0.8693492000000003,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.091211844444445,
+              "net_utility": 0.4982718595479655
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.151211844444445,
+              "net_utility": 0.4976249393302639
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.391211844444445,
+              "net_utility": 0.4950372584594575
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.591211844444445,
+              "net_utility": 0.4820988541054256
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 44,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47626102363431905,
+          "quality": 0.6991309823677583,
+          "usd_per_1k": 1.9400683739154774,
+          "dataset_usd_per_1k": 1.9304358690176322,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.29045030391233845,
+          "delta_vs_price": 0.02062591342439235,
+          "labels": 899,
+          "probe_delta_sum": 81.88487629483762,
+          "cash_savings_vs_price": -0.48020880000000155,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.702071444444446,
+              "net_utility": 0.47626102363431905
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.881871444444446,
+              "net_utility": 0.4743224193819399
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.601071444444447,
+              "net_utility": 0.46656800237242346
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.197071444444447,
+              "net_utility": 0.4277959173248411
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 45,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4988257722855683,
+          "quality": 0.732896725440806,
+          "usd_per_1k": 2.0439789476630286,
+          "dataset_usd_per_1k": 2.0324893198992444,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04319066207564153,
+          "labels": 293,
+          "probe_delta_sum": 14.538720999914357,
+          "cash_savings_vs_price": -0.892733777777778,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.114596422222222,
+              "net_utility": 0.4988257722855683
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.173196422222222,
+              "net_utility": 0.4981939468729464
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.407596422222221,
+              "net_utility": 0.49566664522245885
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.579596422222222,
+              "net_utility": 0.48303013697002095
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 45,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.4758125485893982,
+          "quality": 0.6981234256926953,
+          "usd_per_1k": 1.9317148166806604,
+          "dataset_usd_per_1k": 1.922045340050378,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2894443968838306,
+          "delta_vs_price": 0.02017743837947153,
+          "labels": 899,
+          "probe_delta_sum": 80.10443036650196,
+          "cash_savings_vs_price": -0.4470451777777775,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.668907822222222,
+              "net_utility": 0.4758125485893982
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.848707822222222,
+              "net_utility": 0.47387394433701907
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.567907822222221,
+              "net_utility": 0.4661195273275026
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.163907822222221,
+              "net_utility": 0.4273474422799203
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 46,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.5001560966252491,
+          "quality": 0.7342821158690176,
+          "usd_per_1k": 2.03879230338651,
+          "dataset_usd_per_1k": 2.0274035264483623,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04452098641532228,
+          "labels": 265,
+          "probe_delta_sum": 16.25780327026793,
+          "cash_savings_vs_price": -0.8721428000000007,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.094005444444445,
+              "net_utility": 0.5001560966252491
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.147005444444446,
+              "net_utility": 0.499584650432946
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.359005444444445,
+              "net_utility": 0.49729886566373366
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.419005444444444,
+              "net_utility": 0.4858699418176721
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 46,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.4762629290300002,
+          "quality": 0.6981108312342569,
+          "usd_per_1k": 1.9209576434368878,
+          "dataset_usd_per_1k": 1.911447556675063,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2894443968838306,
+          "delta_vs_price": 0.02062781882007356,
+          "labels": 899,
+          "probe_delta_sum": 81.89244071569202,
+          "cash_savings_vs_price": -0.4043391999999999,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.626201844444444,
+              "net_utility": 0.4762629290300002
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.806001844444444,
+              "net_utility": 0.4743243247776211
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.525201844444444,
+              "net_utility": 0.46656990776810464
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.121201844444444,
+              "net_utility": 0.4277978227205223
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 42,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.49557327738383866,
+          "quality": 0.7286146095717884,
+          "usd_per_1k": 2.039932700811643,
+          "dataset_usd_per_1k": 2.028598136020151,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.03993816717391196,
+          "labels": 174,
+          "probe_delta_sum": 10.096412978340865,
+          "cash_savings_vs_price": -0.8766701777777772,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.098532822222221,
+              "net_utility": 0.49557327738383866
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.133332822222222,
+              "net_utility": 0.49519806365757174
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.272532822222221,
+              "net_utility": 0.49369720875250406
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 8.96853282222222,
+              "net_utility": 0.48619293422716553
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 42,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47411015647250926,
+          "quality": 0.6959823677581864,
+          "usd_per_1k": 1.9314705849426252,
+          "dataset_usd_per_1k": 1.9219275566750629,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.29045030391233845,
+          "delta_vs_price": 0.018475046262582534,
+          "labels": 899,
+          "probe_delta_sum": 73.34593366245267,
+          "cash_savings_vs_price": -0.44607557777777807,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.667938222222222,
+              "net_utility": 0.47411015647250926
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.8477382222222225,
+              "net_utility": 0.47217155222013013
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.566938222222223,
+              "net_utility": 0.4644171352106137
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.162938222222223,
+              "net_utility": 0.42564505016303134
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 43,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4963321363632099,
+          "quality": 0.72955919395466,
+          "usd_per_1k": 2.039858141617688,
+          "dataset_usd_per_1k": 2.028472493702771,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04069702615328317,
+          "labels": 184,
+          "probe_delta_sum": 26.656793082783974,
+          "cash_savings_vs_price": -0.8763741777777767,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.098236822222221,
+              "net_utility": 0.4963321363632099
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.13503682222222,
+              "net_utility": 0.49593535862968624
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.28223682222222,
+              "net_utility": 0.49434824769559166
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.018236822222221,
+              "net_utility": 0.48641269302511875
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 43,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.4811914570687086,
+          "quality": 0.7056801007556676,
+          "usd_per_1k": 1.9472839910439406,
+          "dataset_usd_per_1k": 1.9374220654911838,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2908783494563843,
+          "delta_vs_price": 0.025556346858781807,
+          "labels": 899,
+          "probe_delta_sum": 101.45869702936378,
+          "cash_savings_vs_price": -0.5088547999999999,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.730717444444444,
+              "net_utility": 0.4811914570687086
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.910517444444444,
+              "net_utility": 0.47925285281632946
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.629717444444445,
+              "net_utility": 0.471498435806813
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.225717444444445,
+              "net_utility": 0.43272635075923066
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 44,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.49722494209045687,
+          "quality": 0.73044080604534,
+          "usd_per_1k": 2.035477391547719,
+          "dataset_usd_per_1k": 2.024214156171285,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04158983188053016,
+          "labels": 200,
+          "probe_delta_sum": 22.456073966269983,
+          "cash_savings_vs_price": -0.8589825999999992,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.080845244444443,
+              "net_utility": 0.49722494209045687
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.120845244444443,
+              "net_utility": 0.4967936619453225
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.280845244444443,
+              "net_utility": 0.4950685413647849
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.080845244444443,
+              "net_utility": 0.4864429384620969
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 44,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.4812948607963059,
+          "quality": 0.705743073047859,
+          "usd_per_1k": 1.9460452001119508,
+          "dataset_usd_per_1k": 1.9363963727959699,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2908783494563843,
+          "delta_vs_price": 0.02565975058637923,
+          "labels": 899,
+          "probe_delta_sum": 101.86920982792553,
+          "cash_savings_vs_price": -0.5039368000000009,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.725799444444445,
+              "net_utility": 0.4812948607963059
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.905599444444445,
+              "net_utility": 0.4793562565439268
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.624799444444445,
+              "net_utility": 0.4716018395344103
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.220799444444445,
+              "net_utility": 0.432829754486828
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 45,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4990227724302627,
+          "quality": 0.7329596977329974,
+          "usd_per_1k": 2.0405535572348166,
+          "dataset_usd_per_1k": 2.029137078085642,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04338766222033603,
+          "labels": 186,
+          "probe_delta_sum": 18.430031675370216,
+          "cash_savings_vs_price": -0.8791349777777775,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.100997622222222,
+              "net_utility": 0.4990227724302627
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.138197622222222,
+              "net_utility": 0.4986216818952877
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.286997622222222,
+              "net_utility": 0.49701731975538777
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.030997622222221,
+              "net_utility": 0.48899550905588796
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 45,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47973492376991594,
+          "quality": 0.7039294710327456,
+          "usd_per_1k": 1.9485929527008115,
+          "dataset_usd_per_1k": 1.9389384886649874,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2908783494563843,
+          "delta_vs_price": 0.024099813559989216,
+          "labels": 899,
+          "probe_delta_sum": 95.6762598331572,
+          "cash_savings_vs_price": -0.5140513777777773,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.735914022222222,
+              "net_utility": 0.47973492376991594
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.915714022222222,
+              "net_utility": 0.4777963195175368
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.634914022222222,
+              "net_utility": 0.47004190250802036
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.230914022222223,
+              "net_utility": 0.431269817460438
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 46,
+          "horizon": 794,
+          "switched": true,
+          "utility": 0.4970551732137263,
+          "quality": 0.7305037783375314,
+          "usd_per_1k": 2.040620458998041,
+          "dataset_usd_per_1k": 2.0292495214105792,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.2922575121993035,
+          "delta_vs_price": 0.04142006300379953,
+          "labels": 184,
+          "probe_delta_sum": 18.342145364266727,
+          "cash_savings_vs_price": -0.879400577777778,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 8.101263222222222,
+              "net_utility": 0.4970551732137263
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 8.138063222222222,
+              "net_utility": 0.49665839548020263
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.285263222222222,
+              "net_utility": 0.49507128454610805
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 9.021263222222222,
+              "net_utility": 0.48713572987563514
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 46,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.47754998782472124,
+          "quality": 0.7001259445843828,
+          "usd_per_1k": 1.9285510383431292,
+          "dataset_usd_per_1k": 1.9189027204030222,
+          "latency_p95_s": null,
+          "worst": -1.49858744970466,
+          "p05": -0.29045030391233845,
+          "delta_vs_price": 0.02191487761479458,
+          "labels": 899,
+          "probe_delta_sum": 87.00206413073448,
+          "cash_savings_vs_price": -0.43448497777777817,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 7.656347622222222,
+              "net_utility": 0.47754998782472124
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 7.836147622222223,
+              "net_utility": 0.4756113835723421
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 8.555347622222222,
+              "net_utility": 0.46785696656282566
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 12.151347622222222,
+              "net_utility": 0.4290848815152433
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "setting": "a1.0_b0.0",
+      "static": {
+        "honest_best_fixed": {
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        "price_aware_fixed": {
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        "frozen_lightgbm": {
+          "utility": 0.7498110831234257,
+          "quality": 0.7498110831234257,
+          "usd_per_1k": 3.3471204757906516,
+          "dataset_usd_per_1k": 3.333050982367758,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": -0.009307304785894208,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 1.2059489333333335,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 13.288068288888887,
+              "net_utility": 0.7498110831234257
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 13.288068288888887,
+              "net_utility": 0.7498110831234257
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 13.288068288888887,
+              "net_utility": 0.7498110831234257
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 13.288068288888887,
+              "net_utility": 0.7498110831234257
+            }
+          ]
+        },
+        "frozen_sga_offline": {
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        "oracle_non_deployable": {
+          "utility": 0.8876196473551637,
+          "quality": 0.8876196473551637,
+          "usd_per_1k": 0.6332698384550798,
+          "dataset_usd_per_1k": 0.6301445571788413,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.1285012594458438,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 11.979935963555555,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 2.5140812586666668,
+              "net_utility": 0.8876196473551637
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 2.5140812586666668,
+              "net_utility": 0.8876196473551637
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 2.5140812586666668,
+              "net_utility": 0.8876196473551637
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 2.5140812586666668,
+              "net_utility": 0.8876196473551637
+            }
+          ]
+        }
+      },
+      "comparisons": [
+        {
+          "mode": "blocks",
+          "historical": {
+            "honest_best_fixed": 0.759118,
+            "price_aware_fixed": 0.759118,
+            "zero_router_pareto": 0.732438,
+            "frozen_sga_offline": 0.759118,
+            "discounted_tracker": 0.746214,
+            "discounted_linucb": 0.679602,
+            "orcarouter_adaptive": 0.752078,
+            "barp_linear": 0.746247,
+            "wiserouter_online": 0.743552,
+            "conservative_linucb": 0.755113,
+            "routeforge_sga_v02": 0.752703,
+            "routeforge_meta_v02": 0.758388
+          },
+          "reproduced_minus_historical": {
+            "honest_best_fixed": 3.87909319887747e-07,
+            "price_aware_fixed": 3.87909319887747e-07,
+            "frozen_sga_offline": 3.87909319887747e-07
+          }
+        },
+        {
+          "mode": "interleaved",
+          "historical": {
+            "honest_best_fixed": 0.759118,
+            "price_aware_fixed": 0.759118,
+            "zero_router_pareto": 0.733542,
+            "frozen_sga_offline": 0.759118,
+            "discounted_tracker": 0.752877,
+            "discounted_linucb": 0.657093,
+            "orcarouter_adaptive": 0.751725,
+            "barp_linear": 0.746169,
+            "wiserouter_online": 0.742534,
+            "conservative_linucb": 0.753161,
+            "routeforge_sga_v02": 0.752499,
+            "routeforge_meta_v02": 0.758577
+          },
+          "reproduced_minus_historical": {
+            "honest_best_fixed": 3.87909319887747e-07,
+            "price_aware_fixed": 3.87909319887747e-07,
+            "frozen_sga_offline": 3.87909319887747e-07
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "blocks",
+          "seed": 42,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 42,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 43,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 43,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 44,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 44,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 45,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 45,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 46,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "blocks",
+          "seed": 46,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 42,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 42,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 43,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 43,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 44,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 44,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 45,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 45,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 46,
+          "horizon": 794,
+          "switched": false,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        },
+        {
+          "mode": "interleaved",
+          "seed": 46,
+          "horizon": 3970,
+          "switched": null,
+          "utility": 0.7591183879093198,
+          "quality": 0.7591183879093198,
+          "usd_per_1k": 3.6508859501819195,
+          "dataset_usd_per_1k": 3.6353224181360204,
+          "latency_p95_s": null,
+          "worst": 0.0,
+          "p05": 0.0,
+          "delta_vs_price": 0.0,
+          "labels": 0,
+          "probe_delta_sum": 0.0,
+          "cash_savings_vs_price": 0.0,
+          "fees": [
+            {
+              "per_label": 0.0,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.0002,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.001,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            },
+            {
+              "per_label": 0.005,
+              "total_usd": 14.49401722222222,
+              "net_utility": 0.7591183879093198
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
