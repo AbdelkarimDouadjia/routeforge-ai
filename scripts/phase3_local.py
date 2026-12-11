@@ -136,6 +136,10 @@ def summarize(folder):
         first = [r["ttft_ms"] for r in batch if r.get("ttft_ms") is not None]
         result["live"][model] = dict(
             n=len(batch), correct=sum(r["correct"] for r in batch),
+            correct_per_group={
+                group: sum(r["correct"] for r in batch if cases[r["id"]]["group"] == group)
+                for group in sorted({c["group"] for c in cases})
+            },
             errors=sum("error" in r for r in batch),
             length_stops=sum(r.get("reason") == "length" for r in batch),
             median_latency_ms=statistics.median(r["latency_ms"] for r in batch),
@@ -174,6 +178,18 @@ def summarize(folder):
                                         for d in decisions), 2),
             decisions=decisions,
         )
+    # Upper bound under these observed outputs, never a deployable policy.
+    ids = [d["id"] for d in result["replay"]["online"]["decisions"]]
+    result["suffix_oracle_correct"] = sum(
+        any(matrix[i, m]["correct"] for m in MODELS) for i in ids
+    )
+    online = result["replay"]["online"]["decisions"]
+    frozen = result["replay"]["frozen"]["decisions"]
+    result["paired_online_vs_frozen"] = dict(
+        differing_choices=sum(a["model"] != b["model"] for a, b in zip(online, frozen, strict=True)),
+        wins=sum(a["correct"] > b["correct"] for a, b in zip(online, frozen, strict=True)),
+        losses=sum(a["correct"] < b["correct"] for a, b in zip(online, frozen, strict=True)),
+    )
     return result
 
 
