@@ -5,6 +5,27 @@ known task interfaces. It separates the **live** answer matrix from the
 **offline** router comparison. No generated code is executed. No remote model
 service, API keys, new weights or third-party evaluation services are required.
 
+## Pilot result
+
+The [live trace](../results/v0.3/local/pilot/answers.jsonl) contains 120
+completed responses with no transport failures. The [report](../results/v0.3/local/pilot/report.json)
+uses the task and model definitions in the [manifest](../results/v0.3/local/pilot/manifest.json).
+
+| Qwen2.5 | Exact passes | Length stops | Median first content | Median end-to-end | Decode tokens/s |
+|---|---:|---:|---:|---:|---:|
+| 0.5B | 7/60 | 34 | 3.28 s | 4.63 s | 13.51 |
+| 1.5B | 12/60 | 19 | 2.86 s | 4.17 s | 8.46 |
+
+Eighteen of nineteen passes came from French time arithmetic. The remaining
+pass came from Arabic ID selection. The short output cap and strict format
+requirements left little room for routing gains. On the 40 evaluation prompts,
+even selecting a correct answer whenever either model passed would yield 8/40.
+The fixed 0.5B scored 5/40. Fixed 1.5B, frozen and online each scored 7/40.
+Online feedback changed 14 selections relative to frozen, with zero changes in
+per-prompt correctness. This pilot provides no evidence of improved accuracy
+from continued learning. A future benchmark should predefine separate
+format and content scores and allow sufficient completion space before collection.
+
 ## Reproduce
 
 Use Python 3.12 from the repository root. Start a local Ollama daemon with

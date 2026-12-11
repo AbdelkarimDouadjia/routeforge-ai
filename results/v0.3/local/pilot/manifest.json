@@ -1,0 +1,452 @@
+{
+  "utc": "2026-12-11T23:10:25.618268+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.1",
+  "ollama": {
+    "version": "0.17.7"
+  },
+  "options": {
+    "num_thread": 2,
+    "num_gpu": 0,
+    "num_ctx": 1024,
+    "num_predict": 24,
+    "temperature": 0,
+    "seed": 41
+  },
+  "revision": "9ad4bbb36d3104c7252870b1b98bff110b996a75",
+  "script_sha256": "9280f1cf13a2e1abcdff83522d1d917f730676ae4c7a35d71533bc96ecec1640",
+  "models": [
+    {
+      "name": "qwen2.5:0.5b",
+      "model": "qwen2.5:0.5b",
+      "modified_at": "2026-02-06T17:52:57.896218+01:00",
+      "size": 397821319,
+      "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "494.03M",
+        "quantization_level": "Q4_K_M"
+      }
+    },
+    {
+      "name": "qwen2.5:1.5b",
+      "model": "qwen2.5:1.5b",
+      "modified_at": "2026-02-06T17:51:13.4780117+01:00",
+      "size": 986061892,
+      "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "1.5B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": 0,
+      "group": "ar",
+      "prompt": "رقم الطلب 160 ورقم الشحنة 800. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "800"
+    },
+    {
+      "id": 1,
+      "group": "json",
+      "prompt": "Invoice 710 lists 18 units at USD 5 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 710,
+        "qty": 18
+      }
+    },
+    {
+      "id": 2,
+      "group": "json",
+      "prompt": "Invoice 711 lists 19 units at USD 6 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 711,
+        "qty": 19
+      }
+    },
+    {
+      "id": 3,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(10, 22, 5)))",
+      "expected": "45"
+    },
+    {
+      "id": 4,
+      "group": "ar",
+      "prompt": "رقم الطلب 166 ورقم الشحنة 794. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "794"
+    },
+    {
+      "id": 5,
+      "group": "json",
+      "prompt": "Invoice 715 lists 23 units at USD 6 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 715,
+        "qty": 23
+      }
+    },
+    {
+      "id": 6,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(5, 17, 4)))",
+      "expected": "27"
+    },
+    {
+      "id": 7,
+      "group": "json",
+      "prompt": "Invoice 706 lists 14 units at USD 5 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 706,
+        "qty": 14
+      }
+    },
+    {
+      "id": 8,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(1, 13, 4)))",
+      "expected": "15"
+    },
+    {
+      "id": 9,
+      "group": "inventory",
+      "prompt": "A shop receives 18 boxes of 5 bulbs and sells 11 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "79"
+    },
+    {
+      "id": 10,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 22h00, retard de 25 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "22:25"
+    },
+    {
+      "id": 11,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(6, 18, 5)))",
+      "expected": "33"
+    },
+    {
+      "id": 12,
+      "group": "json",
+      "prompt": "Invoice 708 lists 16 units at USD 3 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 708,
+        "qty": 16
+      }
+    },
+    {
+      "id": 13,
+      "group": "inventory",
+      "prompt": "A shop receives 20 boxes of 3 bulbs and sells 13 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "47"
+    },
+    {
+      "id": 14,
+      "group": "ar",
+      "prompt": "رقم الطلب 164 ورقم الشحنة 796. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "796"
+    },
+    {
+      "id": 15,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 19h00, retard de 30 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "19:30"
+    },
+    {
+      "id": 16,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 13h00, retard de 20 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "13:20"
+    },
+    {
+      "id": 17,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 20h00, retard de 15 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "20:15"
+    },
+    {
+      "id": 18,
+      "group": "inventory",
+      "prompt": "A shop receives 13 boxes of 4 bulbs and sells 6 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "46"
+    },
+    {
+      "id": 19,
+      "group": "inventory",
+      "prompt": "A shop receives 17 boxes of 4 bulbs and sells 10 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "58"
+    },
+    {
+      "id": 20,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 18h00, retard de 25 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "18:25"
+    },
+    {
+      "id": 21,
+      "group": "json",
+      "prompt": "Invoice 713 lists 21 units at USD 4 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 713,
+        "qty": 21
+      }
+    },
+    {
+      "id": 22,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 21h00, retard de 20 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "21:20"
+    },
+    {
+      "id": 23,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 23h00, retard de 30 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "23:30"
+    },
+    {
+      "id": 24,
+      "group": "inventory",
+      "prompt": "A shop receives 22 boxes of 5 bulbs and sells 15 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "95"
+    },
+    {
+      "id": 25,
+      "group": "ar",
+      "prompt": "رقم الطلب 157 ورقم الشحنة 803. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "157"
+    },
+    {
+      "id": 26,
+      "group": "inventory",
+      "prompt": "A shop receives 21 boxes of 4 bulbs and sells 14 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "70"
+    },
+    {
+      "id": 27,
+      "group": "ar",
+      "prompt": "رقم الطلب 162 ورقم الشحنة 798. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "798"
+    },
+    {
+      "id": 28,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(2, 14, 5)))",
+      "expected": "21"
+    },
+    {
+      "id": 29,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 16h00, retard de 15 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "16:15"
+    },
+    {
+      "id": 30,
+      "group": "ar",
+      "prompt": "رقم الطلب 163 ورقم الشحنة 797. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "163"
+    },
+    {
+      "id": 31,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 14h00, retard de 25 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "14:25"
+    },
+    {
+      "id": 32,
+      "group": "json",
+      "prompt": "Invoice 714 lists 22 units at USD 5 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 714,
+        "qty": 22
+      }
+    },
+    {
+      "id": 33,
+      "group": "json",
+      "prompt": "Invoice 709 lists 17 units at USD 4 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 709,
+        "qty": 17
+      }
+    },
+    {
+      "id": 34,
+      "group": "json",
+      "prompt": "Invoice 704 lists 12 units at USD 3 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 704,
+        "qty": 12
+      }
+    },
+    {
+      "id": 35,
+      "group": "json",
+      "prompt": "Invoice 705 lists 13 units at USD 4 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 705,
+        "qty": 13
+      }
+    },
+    {
+      "id": 36,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 12h00, retard de 15 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "12:15"
+    },
+    {
+      "id": 37,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(3, 15, 6)))",
+      "expected": "12"
+    },
+    {
+      "id": 38,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(11, 23, 6)))",
+      "expected": "28"
+    },
+    {
+      "id": 39,
+      "group": "inventory",
+      "prompt": "A shop receives 16 boxes of 3 bulbs and sells 9 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "39"
+    },
+    {
+      "id": 40,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(8, 20, 3)))",
+      "expected": "50"
+    },
+    {
+      "id": 41,
+      "group": "ar",
+      "prompt": "رقم الطلب 158 ورقم الشحنة 802. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "802"
+    },
+    {
+      "id": 42,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 17h00, retard de 20 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "17:20"
+    },
+    {
+      "id": 43,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(0, 12, 3)))",
+      "expected": "18"
+    },
+    {
+      "id": 44,
+      "group": "json",
+      "prompt": "Invoice 712 lists 20 units at USD 3 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 712,
+        "qty": 20
+      }
+    },
+    {
+      "id": 45,
+      "group": "inventory",
+      "prompt": "A shop receives 15 boxes of 6 bulbs and sells 8 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "82"
+    },
+    {
+      "id": 46,
+      "group": "inventory",
+      "prompt": "A shop receives 12 boxes of 3 bulbs and sells 5 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "31"
+    },
+    {
+      "id": 47,
+      "group": "ar",
+      "prompt": "رقم الطلب 167 ورقم الشحنة 793. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "167"
+    },
+    {
+      "id": 48,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(9, 21, 4)))",
+      "expected": "39"
+    },
+    {
+      "id": 49,
+      "group": "inventory",
+      "prompt": "A shop receives 23 boxes of 6 bulbs and sells 16 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "122"
+    },
+    {
+      "id": 50,
+      "group": "json",
+      "prompt": "Invoice 707 lists 15 units at USD 6 each. Extract invoice number and quantity as integer fields id and qty. Return only a JSON object.",
+      "expected": {
+        "id": 707,
+        "qty": 15
+      }
+    },
+    {
+      "id": 51,
+      "group": "inventory",
+      "prompt": "A shop receives 19 boxes of 6 bulbs and sells 12 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "102"
+    },
+    {
+      "id": 52,
+      "group": "fr",
+      "prompt": "Train 42, départ prévu à 15h00, retard de 30 minutes. Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+      "expected": "15:30"
+    },
+    {
+      "id": 53,
+      "group": "ar",
+      "prompt": "رقم الطلب 165 ورقم الشحنة 795. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "165"
+    },
+    {
+      "id": 54,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(7, 19, 6)))",
+      "expected": "20"
+    },
+    {
+      "id": 55,
+      "group": "ar",
+      "prompt": "رقم الطلب 168 ورقم الشحنة 792. ما رقم الشحنة؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "792"
+    },
+    {
+      "id": 56,
+      "group": "inventory",
+      "prompt": "A shop receives 14 boxes of 5 bulbs and sells 7 bulbs. How many bulbs remain? Reply with only the integer.",
+      "expected": "63"
+    },
+    {
+      "id": 57,
+      "group": "ar",
+      "prompt": "رقم الطلب 159 ورقم الشحنة 801. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "159"
+    },
+    {
+      "id": 58,
+      "group": "python",
+      "prompt": "What does Python print? Output only the integer.\nprint(sum(range(4, 16, 3)))",
+      "expected": "34"
+    },
+    {
+      "id": 59,
+      "group": "ar",
+      "prompt": "رقم الطلب 161 ورقم الشحنة 799. ما رقم الطلب؟ أجب بالأرقام 0-9 فقط.",
+      "expected": "161"
+    }
+  ]
+}
