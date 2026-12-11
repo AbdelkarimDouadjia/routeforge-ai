@@ -5,6 +5,7 @@ import hashlib
 import json
 import platform
 import random
+import statistics
 import subprocess
 import time
 import urllib.request
@@ -112,7 +113,74 @@ def collect(folder):
                     print(model, case["id"], row.get("error", row["latency_ms"]), flush=True)
 
 
+def summarize(folder):
+    """Regrade live traces, then compare policies on a shared post-calibration suffix."""
+    manifest = json.loads((folder / "manifest.json").read_text("utf8"))
+    cases = manifest["tasks"]
+    raw = (folder / "answers.jsonl").read_bytes()
+    rows = [json.loads(line) for line in raw.splitlines()]
+    matrix = {(r["id"], r["model"]): r for r in rows}
+    if (cases != tasks() or len(matrix) != len(rows)
+            or set(matrix) != {(c["id"], m) for c in cases for m in MODELS}):
+        raise ValueError("Need one answer per model per canonical case")
+    for (i, _), row in matrix.items():
+        if row["correct"] != ("error" not in row and grade(row["answer"], cases[i]["expected"])):
+            raise ValueError("Stored grade does not match verifier")
+    result = {"answers_sha256": hashlib.sha256(raw).hexdigest(), "live": {}, "replay": {}}
+    for model in MODELS:
+        batch = [r for r in rows if r["model"] == model]
+        measured = [r for r in batch if r.get("eval_ns") and r.get("output_tokens")]
+        first = [r["ttft_ms"] for r in batch if r.get("ttft_ms") is not None]
+        result["live"][model] = dict(
+            n=len(batch), correct=sum(r["correct"] for r in batch),
+            errors=sum("error" in r for r in batch),
+            length_stops=sum(r.get("reason") == "length" for r in batch),
+            median_latency_ms=statistics.median(r["latency_ms"] for r in batch),
+            median_ttft_ms=statistics.median(first) if first else None,
+            decode_tokens_s=(round(1e9 * sum(r["output_tokens"] for r in measured)
+                                   / sum(r["eval_ns"] for r in measured), 2) if measured else None),
+        )
+    for name in (*MODELS, "frozen", "online"):
+        counts = {}
+        decisions = []
+        overhead = []
+        for case in cases:
+            i = case["id"]
+            start = time.perf_counter_ns()
+            # Group denotes the known task interface, never the expected answer.
+            stats = counts.setdefault(case["group"], [[0, 0], [0, 0]])
+            seen = sum(n for _, n in stats)
+            if seen < 4:
+                arm = seen % 2
+            elif name in MODELS:
+                arm = MODELS.index(name)
+            else:
+                arm = max(range(2), key=lambda k: (stats[k][0]+1)/(stats[k][1]+2))
+            elapsed = time.perf_counter_ns() - start
+            row = matrix[i, MODELS[arm]]
+            if seen < 4 or name == "online":
+                stats[arm][0] += int(row["correct"])
+                stats[arm][1] += 1
+            if seen >= 4:
+                overhead.append(elapsed)
+                decisions.append(dict(id=i, model=MODELS[arm], correct=row["correct"]))
+        result["replay"][name] = dict(
+            n=len(decisions), correct=sum(d["correct"] for d in decisions),
+            median_decision_ns=statistics.median(overhead),
+            total_observed_ms=round(sum(matrix[d["id"], d["model"]]["latency_ms"]
+                                        for d in decisions), 2),
+            decisions=decisions,
+        )
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    collect(parser.parse_args().folder)
+    parser.add_argument("--replay", action="store_true", help="Only analyze existing live answers")
+    args = parser.parse_args()
+    if not args.replay:
+        collect(args.folder)
+    report = summarize(args.folder)
+    with (args.folder / "report.json").open("x", encoding="utf8") as output:
+        json.dump(report, output, indent=2)
