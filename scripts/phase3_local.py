@@ -1,0 +1,118 @@
+"""Collect matched live answers from installed Ollama models. No pulls or cloud calls."""
+
+import argparse
+import hashlib
+import json
+import platform
+import random
+import subprocess
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+MODELS = ("qwen2.5:0.5b", "qwen2.5:1.5b")
+OPTIONS = dict(num_thread=2, num_gpu=0, num_ctx=1024, num_predict=24, temperature=0, seed=41)
+URL = "http://127.0.0.1:11434/api/"
+
+
+def tasks():
+    cases = []
+    for i in range(12):
+        x, y = 12 + i, 3 + i % 4
+        cases.extend([
+            ("inventory", f"A shop receives {x} boxes of {y} bulbs and sells {i+5} bulbs. "
+             "How many bulbs remain? Reply with only the integer.", str(x*y - i - 5)),
+            ("python", f"What does Python print? Output only the integer.\n"
+             f"print(sum(range({i}, {x}, {y})))", str(sum(range(i, x, y)))),
+            ("json", f"Invoice {704+i} lists {x} units at USD {y} each. Extract invoice "
+             "number and quantity as integer fields id and qty. Return only a JSON object.",
+             {"id": 704+i, "qty": x}),
+            ("fr", f"Train 42, départ prévu à {x}h00, retard de {y*5} minutes. "
+             "Répondez uniquement avec la nouvelle heure de départ au format HH:MM.",
+             f"{x}:{y*5:02}"),
+            ("ar", f"رقم الطلب {157+i} ورقم الشحنة {803-i}. ما رقم "
+             + ("الشحنة" if i % 2 else "الطلب") + "؟ أجب بالأرقام 0-9 فقط.",
+             str(803-i if i % 2 else 157+i)),
+        ])
+    random.Random(41).shuffle(cases)
+    return [dict(id=i, group=g, prompt=p, expected=e) for i, (g, p, e) in enumerate(cases)]
+
+
+def grade(answer, expected):
+    if isinstance(expected, str):
+        return answer.strip() == expected
+    try:
+        pairs = json.loads(answer, object_pairs_hook=list)
+    except ValueError:
+        return False
+    return (isinstance(pairs, list) and len(pairs) == len(expected)
+            and all(isinstance(pair, tuple) and type(pair[1]) is int for pair in pairs)
+            and dict(pairs) == expected)
+
+
+def request(endpoint, payload=None):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(URL + endpoint, data, {"Content-Type": "application/json"})
+    return urllib.request.urlopen(req, timeout=60)
+
+
+def get(endpoint):
+    with request(endpoint) as response:
+        return json.load(response)
+
+
+def generate(model, prompt):
+    start = time.perf_counter()
+    answer, first = "", None
+    with request("chat", dict(model=model, messages=[dict(role="user", content=prompt)],
+                              options=OPTIONS, stream=True, keep_alive="2m")) as stream:
+        for line in stream:
+            event = json.loads(line)
+            if "error" in event:
+                raise RuntimeError(event["error"])
+            answer += event["message"]["content"]
+            if answer and first is None:
+                first = round(1000 * (time.perf_counter() - start), 2)
+            if event["done"]:
+                return dict(answer=answer, ttft_ms=first, reason=event.get("done_reason"),
+                            latency_ms=round(1000 * (time.perf_counter() - start), 2),
+                            input_tokens=event.get("prompt_eval_count"),
+                            output_tokens=event.get("eval_count"), eval_ns=event.get("eval_duration"),
+                            load_ns=event.get("load_duration"))
+    raise RuntimeError("Incomplete Ollama response")
+
+
+def collect(folder):
+    installed = {m["name"]: m for m in get("tags")["models"]}
+    cases = tasks()
+    info = dict(utc=datetime.now(timezone.utc).isoformat(), platform=platform.platform(),
+                python=platform.python_version(), ollama=get("version"), options=OPTIONS,
+                revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                models=[installed[m] for m in MODELS], tasks=cases)
+    folder.mkdir(parents=True, exist_ok=False)
+    (folder / "manifest.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), "utf8")
+    with (folder / "answers.jsonl").open("x", encoding="utf8") as out:
+        for model in MODELS:
+            for case in cases:
+                start = time.perf_counter()
+                try:
+                    row = generate(model, case["prompt"])
+                    row["correct"] = grade(row["answer"], case["expected"])
+                except (OSError, RuntimeError, ValueError) as exc:
+                    row = dict(error=type(exc).__name__, correct=False,
+                               latency_ms=round(1000 * (time.perf_counter() - start), 2))
+                row.update(model=model, id=case["id"])
+                if case["id"] == 0:
+                    row["resident"] = [dict(size=m["size"], vram=m["size_vram"])
+                                       for m in get("ps")["models"] if m["name"] == model]
+                print(json.dumps(row, ensure_ascii=False), file=out, flush=True)
+                if case["id"] % 10 == 0:
+                    print(model, case["id"], row.get("error", row["latency_ms"]), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    collect(parser.parse_args().folder)
