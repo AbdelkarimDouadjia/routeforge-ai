@@ -73,8 +73,20 @@ def sensitivity(pick):
         pd.testing.assert_frame_equal(pick(d), old)
         back = pick(d.iloc[::-1])
         pd.testing.assert_series_equal(old["query"], back["query"])
+        # These files have no tariff. Exercise the opt-in rule with deliberate
+        # cost ties. Compare labels, not row identity or measured expenditure.
+        priced = d.assign(cost=pd.factorize(d.model_name, sort=True)[0] % 3)
+        chosen = pick(priced, "cheapest")
+        reverse = pick(priced.iloc[::-1], "cheapest")
+        pd.testing.assert_frame_equal(chosen[["query", "model_name", "performance"]],
+                                     reverse[["query", "model_name", "performance"]])
+        pd.testing.assert_series_equal(chosen.performance, old.performance)
+        reference = (priced.loc[top].sort_values(["query", "cost", "model_name"])
+                     .drop_duplicates("query").reset_index(drop=True))
+        pd.testing.assert_series_equal(chosen.model_name, reference.model_name)
         report[split] = dict(groups=len(old), ties=int(top.groupby(d["query"]).sum().gt(1).sum()),
                              changed_on_reverse=int(old.model_name.ne(back.model_name).sum()),
+                             synthetic_price_label_changes=int(chosen.model_name.ne(reverse.model_name).sum()),
                              multiple_embedding_ids=int(d.groupby("query").embedding_id.nunique().gt(1).sum()))
     return report
 
