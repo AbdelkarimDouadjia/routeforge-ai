@@ -3,8 +3,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 
 from m3_local_score import analyze
@@ -24,6 +22,35 @@ def read(path):
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def recompute_archived():
+    """Compare evaluation functions without issuing a new Git-bound study receipt."""
+    from m3_screen import screen
+    from m3_external import evaluate
+    from m3_sensitivity import run
+    from m3_stats import CONFIG, inversion_check, simulate
+    import stress_monitor
+
+    def statistics():
+        return dict(historical_stress=stress_monitor.run(),
+                    dev_inversion_crossings=inversion_check(), comparative=simulate(CONFIG))
+
+    cases = [
+        ("screen", screen, "m3-arb/screen.json"),
+        ("external", evaluate, "m3-arb/first/result.json"),
+        ("sensitivity", run, "m3-arb/sensitivity/result.json"),
+        ("stats", statistics, "m3-stats-01/result.json"),
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, compute, expected in cases:
+            out = Path(tmp) / (name + ".json")
+            out.write_text(json.dumps(compute(), allow_nan=False), encoding="utf8")
+            saved = read(ROOT/expected)
+            if name == "sensitivity":
+                saved = saved["result"]
+            require(read(out) == saved, f"Reproduction differs for {name}")
+            print(name, "reproduced", flush=True)
 
 
 def verify(recompute=False):
@@ -59,18 +86,7 @@ def verify(recompute=False):
         require(max(paired, key=lambda x: sum(paired[x])) == result["hindsight_winner"], "Winner differs")
     print("Release receipts, negative screen, local regrade and paired comparisons verified.")
     if recompute:
-        with tempfile.TemporaryDirectory() as tmp:
-            for script, expected in [("screen", "m3-arb/screen.json"), ("external", "m3-arb/first/result.json"),
-                                     ("sensitivity", "m3-arb/sensitivity/result.json"),
-                                     ("stats", "m3-stats-01/result.json")]:
-                out = Path(tmp)/script
-                subprocess.run([sys.executable, f"scripts/m3_{script}.py", str(out)], check=True)
-                actual = read(out if script == "screen" else out/"result.json")
-                saved = read(ROOT/expected)
-                if script == "sensitivity":
-                    actual, saved = actual["result"], saved["result"]
-                require(actual == saved, f"Reproduction differs for {script}")
-                print(script, "reproduced")
+        recompute_archived()
 
 
 if __name__ == "__main__":

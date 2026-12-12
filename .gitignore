@@ -18,6 +18,14 @@ data/xroutebench/README.md
 
 # Local runtime state / secrets
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*.sqlite
+*.sqlite-*
+*.db-*
+*.safetensors
 *.db
 *.sqlite3
 *.log

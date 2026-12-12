@@ -11,6 +11,7 @@ import uvicorn
 from routeforge.api.app import create_app
 from routeforge.inference.providers import OllamaBackend, RoutedInferenceExecutor
 from routeforge.registry.models import ModelRegistry, ModelSpec, PricingSnapshot
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 MODELS = ("qwen2.5:0.5b", "qwen2.5:1.5b")
 
@@ -26,6 +27,7 @@ def build(db, outage=False, *, frozen=True):
     overrides = {MODELS[0]: OllamaBackend(model_map={MODELS[0]: "routeforge-deliberately-missing:0"})} if outage else {}
     app = create_app(custom_registry=registry, db_path=db, frozen=frozen,
                      inference_executor=RoutedInferenceExecutor(overrides, default_backend=backend))
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.mount("/studio", StaticFiles(directory="dashboard", html=True), name="studio")
     return app
 
@@ -37,9 +39,11 @@ def smoke():
         db = Path(tmp) / "smoke.sqlite3"
         app = build(db, outage=True, frozen=False)
         cleanup.callback(app.state.rf.store.close)
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://127.0.0.1")
         assert client.get("/ready").json()["ready"]
         assert "RouteForge Studio" in client.get("/studio/").text
+        assert client.get("/studio/studio.css").status_code == 200
+        assert client.get("/ready", headers={"Host": "invalid.example"}).status_code == 400
         res = client.post("/v1/chat/completions", headers=headers, json={
             "messages": [{"role": "user", "content": "What is 2 + 2? Return only the integer."}],
             "timeout_s": 120, "policy_override": "cheapest", "temperature": 0, "max_tokens": 16, "local_only": True,
@@ -53,15 +57,18 @@ def smoke():
         app.state.rf.store.close()
         restarted = build(db, frozen=False)
         cleanup.callback(restarted.state.rf.store.close)
-        client = TestClient(restarted)
+        client = TestClient(restarted, base_url="http://127.0.0.1")
         feedback = client.post("/v1/feedback", headers=headers, json={
             "decision_id": trace["decision_id"], "model_name": trace["executed_model"],
             "decision_token": trace["decision_token"], "idempotency_key": "live-retry",
             "observed_quality": quality})
         feedback.raise_for_status()
         assert feedback.json()["total_updates"] == 1
-        print(json.dumps(dict(attempts=trace["attempts"], usage=body["usage"],
-                              exact_score=quality, feedback=feedback.json()), indent=2))
+        assert feedback.json()["evaluated_model"] == trace["executed_model"]
+        print(json.dumps(dict(installed=list(MODELS), intended=trace["attempts"][0]["model"],
+                              attempts=trace["attempts"], executed=trace["executed_model"],
+                              answer=body["choices"][0]["message"]["content"], usage=body["usage"],
+                              exact_score=quality, feedback_after_restart=feedback.json()), indent=2))
 
 
 

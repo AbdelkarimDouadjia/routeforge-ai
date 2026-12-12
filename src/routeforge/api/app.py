@@ -78,9 +78,9 @@ class ChatMessage(BaseModel):
 
 class ChatCompletionRequest(BaseModel):
     model: str = "routeforge-auto"
-    messages: List[ChatMessage] = Field(min_length=1)
-    max_tokens: Optional[int] = Field(default=256, gt=0)
-    temperature: Optional[float] = 0.2
+    messages: List[ChatMessage] = Field(min_length=1, max_length=256)
+    max_tokens: Optional[int] = Field(default=256, gt=0, le=65536)
+    temperature: Optional[float] = Field(default=0.2, ge=0, allow_inf_nan=False)
     quality_weight: float = Field(default=0.8, ge=0, le=1)
     cost_weight: float = Field(default=0.2, ge=0, le=1)
     local_only: bool = False
@@ -376,7 +376,7 @@ def create_app(
             "n_models": len(state.registry),
             "active_policy": (state.price_fixed_policy if frozen else state.sga_policy).policy_version,
             "active_mode": "PRICE_AWARE_FIXED" if frozen else state.sga_policy.active_mode,
-            "persistence": state.store.db_path,
+            "persistence": "memory" if str(state.store.db_path) == ":memory:" else "sqlite",
             "automatic_strategy_switching": False,
             "routing_mode": "frozen_price_aware" if frozen else "research_no_strategy_switch",
         }
