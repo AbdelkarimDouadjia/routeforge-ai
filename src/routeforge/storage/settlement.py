@@ -35,6 +35,26 @@ class Ledger:
                 )
             """)
             self.db.execute("CREATE INDEX IF NOT EXISTS unresolved ON charges(status, deadline)")
+            # Repair open pre-budget charges from earlier single-writer releases.
+            for row in self.db.execute("SELECT tenant_id FROM tenant_budgets").fetchall():
+                self.adopt_outstanding(store, row[0])
+
+    @staticmethod
+    def adopt_outstanding(store, tenant):
+        """Attach unaccounted open obligations inside the budget transaction."""
+        db = store._conn
+        rows = db.execute("""
+            SELECT decision_id, attempt,
+                   CASE WHEN status='metered' THEN registry_usd ELSE authorized_usd END AS exposure
+            FROM charges
+            WHERE tenant=? AND accounted_usd=0 AND
+                  status IN ('reserved','external','dispatched','unreconciled','metered')
+        """, (tenant,)).fetchall()
+        for row in rows:
+            if row["exposure"] > 0:
+                store.reconcile_budget_delta(tenant, 0., row["exposure"])
+                db.execute("UPDATE charges SET accounted_usd=? WHERE decision_id=? AND attempt=?",
+                           (row["exposure"], row["decision_id"], row["attempt"]))
 
     def lookup(self, tenant, key):
         with self.store.transaction():

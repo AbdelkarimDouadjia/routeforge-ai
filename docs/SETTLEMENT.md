@@ -1,4 +1,18 @@
-# Milestone 2 · Single-writer settlement and fallback
+# Single-writer settlement and fallback
+
+## Milestone 3 release boundary
+
+Use one trusted local process, a private database directory, loopback and local models. The persistent Ollama demo in `scripts/serve_local.py` now starts frozen. Its `--smoke` check explicitly uses temporary research mode to exercise fallback and one learner update. The generic Python factory keeps research mode for existing experiments. Select `frozen=True` explicitly when embedding it. The frozen policy can respond to prices and availability. It never trains from submitted labels. A change to research mode requires a deliberate restart. Keep a separate research database and revert to the untouched frozen database to roll back that experiment. Do not fork financial history across databases for real billable work.
+
+The local demo credentials are public. The database includes executable pickle state and signing material. Do not expose the demo, load an untrusted database, use multiple workers, or configure a paid provider for this release. A loopback-only process still requires a trusted local machine. Provider acknowledgments, genuine invoices, vendor retries and independent authentication of administrator claims were not tested. No hard financial guarantee follows.
+
+### Counterexamples found during review
+
+The original d09f9cb service counted zero dollars against a newly activated tenant budget even with an outstanding $0.0064512 estimated-usage authorization in the test fixture. It also replaced a standalone route's hold with a synthetic charge when feedback omitted either or both usage counts. All four new regression cases failed before the corrections.
+
+* Budget activation now adopts previously unaccounted open charges in the same transaction. Metered rows use their recorded registry cost. Other open rows use the original authorization. Startup repairs these open rows for already-budgeted tenants as well. Repeating activation or reopening does not debit twice. Closed historical invoices are excluded. Existing obligations may exceed a new cap, blocking further paid attempts. Configure budgets before traffic when possible.
+* A standalone route needs **both** explicit token counts to meter from feedback. Missing counts keep the hold unresolved. An administrator may reconcile a verified invoice without waiting for labels. For compatibility the exploratory learner still imputes 250 input and 120 output tokens for missing fields. Feedback responses flag estimated usage. Legacy observed-cost fields, learner utility and replay may include imputation and must never be treated as invoices. Existing pre-ledger decisions cannot be repaired automatically. Start with a new database for release use.
+* Cancellation before dispatch must prevent I/O and reject a second dispatch under the same key. An invoice above the original ceiling still debits the confirmed amount, and a receipt cannot be reapplied to another decision of that tenant. The regression tests exercise both cases. The learner process-exit fixture now explicitly supplies usage counts to exercise the reconciliation boundary.
 
 The service uses the same trusted SQLite database and generation-checked learner transactions as the [Phase 3 contract](PHASE3_SAFETY.md). Provider calls run outside transactions. No remote or paid backend is configured by default. Existing clients can keep using the routing API. For a fixed policy set `create_app(..., frozen=True)`. This forces PriceAwareFixed, disables exploration, rejects other policy overrides, and records feedback without updating learners. A frozen decision remains excluded from training after reopening in research mode. The normal research configuration updates model estimates but locks automatic arbiter switching off. Neither mode accepts promotion commands from experimental monitors.
 

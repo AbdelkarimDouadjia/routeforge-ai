@@ -127,3 +127,83 @@ def test_dry_run_and_frozen_mode():
                    decision_token=trace["decision_token"], idempotency_key="frozen", observed_quality=.5)
     assert not client.post("/v1/feedback", json=payload).json()["learning"]
     assert state.sga_policy.n_updates == state.tracker_policy.t == state.meta_policy.step == 0
+
+
+def test_activation_adopts_pending_holds_and_blocks_new_calls(tmp_path):
+    provider = Fake(estimated=True)
+    db = tmp_path / "late-budget.sqlite3"
+    executor = RoutedInferenceExecutor(default_backend=provider)
+    app = create_app(warm_start=False, inference_executor=executor, db_path=db)
+    client = TestClient(app, headers=HEADERS)
+    row, = client.post(CHAT, json=BODY).json()["routeforge"]["settlement"]
+    assert row["accounted_usd"] == 0 < row["authorized_usd"]
+    cap = row["authorized_usd"]
+    for _ in range(2):
+        response = client.post("/v1/admin/tenants/budget", json={"tenant_id": "default", "max_spend_usd": cap})
+        assert response.json()["budget"]["spent_usd"] == pytest.approx(cap)
+    app.state.rf.store.close()
+    app = create_app(warm_start=False, inference_executor=executor, db_path=db)
+    client = TestClient(app, headers=HEADERS)
+    assert spent(app.state.rf) == pytest.approx(cap)
+    assert client.post(CHAT, json=BODY).status_code == 402
+    assert len(provider.calls) == 1
+    receipt = dict(decision_id=row["decision_id"], attempt=0, amount_usd=0, receipt="zero")
+    assert client.post(SETTLE, json=receipt).json()["applied"]
+    assert spent(app.state.rf) == pytest.approx(0)
+    app.state.rf.store.close()
+
+
+@pytest.mark.parametrize("usage", [{}, {"observed_input_tokens": 0}, {"observed_output_tokens": 0}])
+def test_incomplete_external_usage_preserves_hold(usage):
+    client, state = service(Fake())
+    d = client.post("/v1/route", json={"prompt": "usage unknown"}).json()
+    assert d["reserved_usd"] > 0
+    payload = dict(decision_id=d["decision_id"], model_name=d["selected_model"],
+                   decision_token=d["decision_token"], idempotency_key="quality",
+                   observed_quality=.8, **usage)
+    response = client.post("/v1/feedback", json=payload)
+    assert response.status_code == 200
+    row, = state.ledger.report()
+    assert row["status"] == "unreconciled"
+    assert response.json()["usage_estimated"]
+    assert row["accounted_usd"] == d["reserved_usd"] == spent(state)
+    receipt = dict(decision_id=d["decision_id"], attempt=0, amount_usd=.001, receipt="verified")
+    assert client.post(SETTLE, json=receipt).json()["applied"]
+    assert spent(state) == pytest.approx(.001)
+    state.store.close()
+
+
+def test_cancel_before_dispatch_cannot_be_resent(monkeypatch):
+    provider = Fake()
+    client, state = service(provider)
+    dispatch = state.ledger.dispatch
+
+    def cancel_first(did, *args):
+        state.ledger.cancel(did)
+        dispatch(did, *args)
+
+    monkeypatch.setattr(state.ledger, "dispatch", cancel_first)
+    headers = {"Idempotency-Key": "cancel-first"}
+    denied = client.post(CHAT, json=BODY, headers=headers)
+    assert denied.status_code == 402
+    did = denied.json()["detail"]["decision_id"]
+    assert state.ledger.report(did)[0]["status"] == "canceled"
+    assert client.post(CHAT, json=BODY, headers=headers).status_code == 409
+    assert client.post(SETTLE, json=dict(decision_id=did, attempt=0, amount_usd=1,
+                                         receipt="invalid")).status_code == 409
+    assert not provider.calls and spent(state) == 0
+    state.store.close()
+
+
+def test_excess_invoice_debits_once_and_blocks_subsequent_dispatch():
+    provider = Fake()
+    client, state = service(provider)
+    ids = [client.post(CHAT, json=BODY).json()["routeforge"]["decision_id"] for _ in range(2)]
+    remaining = state.ledger.report(ids[1])[0]["accounted_usd"]
+    invoice = dict(decision_id=ids[0], attempt=0, amount_usd=1.1, receipt="unique")
+    assert client.post(SETTLE, json=invoice).json()["applied"]
+    assert client.post(SETTLE, json=dict(invoice, decision_id=ids[1])).status_code == 409
+    assert spent(state) == pytest.approx(1.1 + remaining)
+    assert client.post(CHAT, json=BODY).status_code == 402
+    assert len(provider.calls) == 2
+    state.store.close()

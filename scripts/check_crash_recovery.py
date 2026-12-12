@@ -44,7 +44,8 @@ def worker(path, stage, did, token, model):
 
 def payload(did, token, model):
     return dict(decision_id=did, decision_token=token, model_name=model,
-                idempotency_key="crash-check", observed_quality=0.8)
+                idempotency_key="crash-check", observed_quality=0.8,
+                observed_input_tokens=250, observed_output_tokens=120)
 
 
 def checkpoint_rows(store):

@@ -731,6 +731,9 @@ def create_app(
         model = execution["model"] if execution else dec_event.selected_model_name
         if model != req.model_name or dec_event.tenant_id != principal.tenant_id:
             raise HTTPException(status_code=403, detail="execution_binding_mismatch")
+        # Legacy defaults may support an exploratory learner update, never a bill.
+        usage_estimated = (execution.get("usage_estimated", True) if execution else
+                           not {"observed_input_tokens", "observed_output_tokens"} <= req.model_fields_set)
         if execution:
             # Provider usage takes precedence over untrusted feedback token counts.
             req = req.model_copy(update={"observed_input_tokens": execution["input_tokens"],
@@ -757,12 +760,13 @@ def create_app(
 
         if not execution:
             if "authorization_ceiling_usd" in dec_rec:
-                state.ledger.meter(req.decision_id, 0, obs_cost)
+                state.ledger.meter(req.decision_id, 0, obs_cost, estimated=usage_estimated)
             else:
                 # A pre-ledger standalone route may still receive valid delayed feedback.
                 state.store.reconcile_budget_delta(principal.tenant_id, dec_rec["reserved_usd"], obs_cost)
         if frozen or dec_rec.get("operating_mode") == "frozen_price_aware":
             return {"accepted": True, "decision_id": req.decision_id, "learning": False,
+                    "usage_estimated": usage_estimated,
                     "evaluated_model": model, "observed_cost_usd": obs_cost, "reason": "frozen_policy"}
 
         # These are direct outcome regressions, never importance weighted. Only
@@ -806,6 +810,7 @@ def create_app(
             "fallback": fallback,
             "quarantined_by_poison_guard": quarantined,
             "observed_cost_usd": round(obs_cost, 7),
+            "usage_estimated": usage_estimated,
             "cost_basis": "decision_pricing_snapshot",
             "active_policy_mode": state.sga_policy.active_mode,
             "policy_version": state.sga_policy.policy_version,

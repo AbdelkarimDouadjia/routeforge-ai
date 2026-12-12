@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from routeforge.policies.base import DecisionEvent
+from routeforge.storage.settlement import Ledger
 
 
 class SQLiteRouteForgeStore:
@@ -158,6 +159,9 @@ class SQLiteRouteForgeStore:
                 """,
                 (tenant_id, float(max_spend_usd), time.time()),
             )
+            # Standalone stores used for historical replays may have no ledger.
+            if self._conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='charges'").fetchone():
+                Ledger.adopt_outstanding(self, tenant_id)
 
     def get_tenant_budget(self, tenant_id: str) -> Optional[Dict[str, float]]:
         with self._lock:

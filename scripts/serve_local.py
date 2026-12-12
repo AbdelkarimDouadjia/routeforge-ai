@@ -15,7 +15,7 @@ from routeforge.registry.models import ModelRegistry, ModelSpec, PricingSnapshot
 MODELS = ("qwen2.5:0.5b", "qwen2.5:1.5b")
 
 
-def build(db, outage=False):
+def build(db, outage=False, *, frozen=True):
     backend = OllamaBackend(base_url="http://127.0.0.1:11434",
                             options=dict(num_gpu=0, num_thread=2, num_ctx=1024, seed=41))
     if not set(MODELS).issubset(backend.list_installed_models()):
@@ -24,7 +24,7 @@ def build(db, outage=False):
                               PricingSnapshot(0, 0), context_window=1024, supports_tools=False, is_local=True, data_residency="local")
                               for name in MODELS])
     overrides = {MODELS[0]: OllamaBackend(model_map={MODELS[0]: "routeforge-deliberately-missing:0"})} if outage else {}
-    app = create_app(custom_registry=registry, db_path=db,
+    app = create_app(custom_registry=registry, db_path=db, frozen=frozen,
                      inference_executor=RoutedInferenceExecutor(overrides, default_backend=backend))
     app.mount("/studio", StaticFiles(directory="dashboard", html=True), name="studio")
     return app
@@ -35,7 +35,7 @@ def smoke():
     headers = {"X-API-Key": "rf-demo-admin-key"}
     with TemporaryDirectory() as tmp, ExitStack() as cleanup:
         db = Path(tmp) / "smoke.sqlite3"
-        app = build(db, outage=True)
+        app = build(db, outage=True, frozen=False)
         cleanup.callback(app.state.rf.store.close)
         client = TestClient(app)
         assert client.get("/ready").json()["ready"]
@@ -51,7 +51,7 @@ def smoke():
         assert trace["execution_mode"] == "live_local_ollama"
         quality = float(body["choices"][0]["message"]["content"].strip() == "4")
         app.state.rf.store.close()
-        restarted = build(db)
+        restarted = build(db, frozen=False)
         cleanup.callback(restarted.state.rf.store.close)
         client = TestClient(restarted)
         feedback = client.post("/v1/feedback", headers=headers, json={
