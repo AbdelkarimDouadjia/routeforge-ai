@@ -131,3 +131,115 @@ def collect(folder):
                 print(json.dumps(row, ensure_ascii=False), file=out, flush=True)
                 if case["id"] % 8 == 0:
                     print(batch, case["id"], row, flush=True)
+
+
+def decode(answer):
+    try:
+        label = json.loads(answer)
+    except ValueError:
+        return None
+    return label if label in ("A", "B") else None
+
+
+class Router:
+    """Only receives interface IDs and selected-arm grades."""
+    def __init__(self, mode):
+        self.mode = mode
+        self.counts = {}
+
+    def choose(self, group):
+        stats = self.counts.setdefault(group, [[0, 0], [0, 0]])
+        seen = sum(n for _, n in stats)
+        if seen < 2:
+            return seen, True
+        if self.mode in MODELS:
+            return MODELS.index(self.mode), False
+        return max(range(2), key=lambda k: (stats[k][0]+1)/(stats[k][1]+2)), False
+
+    def observe(self, group, arm, correct):
+        values = self.counts[group][arm]
+        values[0] += int(correct)
+        values[1] += 1
+
+
+def replay(mode, groups, outcome):
+    router = Router(mode)
+    trace = []
+    for i, group in enumerate(groups):
+        arm, calibration = router.choose(group)
+        model = MODELS[arm]
+        correct = outcome(i, model)
+        if calibration or mode == "online":
+            router.observe(group, arm, correct)
+        if not calibration:
+            trace.append(dict(id=i, model=model, correct=correct))
+    return trace
+
+
+def analyze(folder):
+    manifest = json.loads((folder / "manifest.json").read_text("utf8"))
+    canonical = cases()
+    expected = dict(options=OPTIONS, schema=SCHEMA, tasks=canonical, shuffle=413)
+    if (manifest["config"] != expected or manifest["config_sha256"] != digest(expected)
+            or [m["name"] for m in manifest["models"]] != list(MODELS)):
+        raise ValueError("Incompatible tasks, settings or model order")
+    raw = (folder / "answers.jsonl").read_text("utf8")
+    rows = [json.loads(line) for line in raw.splitlines()]
+    matrix = {(r["id"], r["model"]): r for r in rows}
+    keys = {(c["id"], m) for c in canonical for m in MODELS}
+    if set(matrix) != keys or len(rows) != len(keys):
+        raise ValueError("Need one answer per question and model")
+    groups = [c["group"] for c in canonical]
+    for (i, model), row in matrix.items():
+        if row["batch"] != (MODELS.index(model) if i < 16 else 3-MODELS.index(model)):
+            raise ValueError("Unexpected batch")
+        row["label"] = decode(row.get("answer", "")) if "error" not in row else None
+        row["correct"] = row["label"] == canonical[i]["expected"]
+    report = dict(answers_sha256=hashlib.sha256(raw.encode()).hexdigest(),
+                  manifest_sha256=digest(manifest),
+                  evaluator_sha256=hashlib.sha256(Path(__file__).read_text("utf8").encode()).hexdigest(),
+                  live={}, replay={})
+    for model in MODELS:
+        batch = [r for r in rows if r["model"] == model]
+        measured = [r for r in batch if r.get("eval_ns") and r.get("output_tokens")]
+        first = [r["ttft_ms"] for r in batch if r.get("ttft_ms") is not None]
+        report["live"][model] = dict(
+            correct=sum(r["correct"] for r in batch),
+            choices={k: sum(r["label"] == k for r in batch) for k in ("A", "B")},
+            correct_by_group={g: sum(r["correct"] for r in batch if groups[r["id"]] == g)
+                              for g in sorted(set(groups))},
+            errors=sum("error" in r for r in batch),
+            invalid=sum(r["label"] is None for r in batch),
+            length_stops=sum(r.get("reason") == "length" for r in batch),
+            median_ttft_ms=statistics.median(first) if first else None,
+            median_latency_ms=statistics.median(r["latency_ms"] for r in batch),
+            total_ms=sum(r["latency_ms"] for r in batch),
+            decode_tokens_s=(1e9 * sum(r["output_tokens"] for r in measured)
+                             / sum(r["eval_ns"] for r in measured)) if measured else None,
+            resident_samples=[r["resident"] for r in batch if "resident" in r])
+    for name in (*MODELS, "frozen", "online"):
+        trace = replay(name, groups, lambda i, model: matrix[i, model]["correct"])
+        report["replay"][name] = dict(n=len(trace), correct=sum(row["correct"] for row in trace),
+            decisions=trace, observed_ms=sum(matrix[r["id"], r["model"]]["latency_ms"] for r in trace))
+    online = report["replay"]["online"]["decisions"]
+    frozen = report["replay"]["frozen"]["decisions"]
+    report["paired"] = dict(
+        switches=sum(a["model"] != b["model"] for a, b in zip(online, frozen, strict=True)),
+        wins=sum(a["correct"] > b["correct"] for a, b in zip(online, frozen, strict=True)),
+        losses=sum(a["correct"] < b["correct"] for a, b in zip(online, frozen, strict=True)),
+        oracle=sum(any(matrix[row["id"], m]["correct"] for m in MODELS) for row in online),
+        disagreement=sum(matrix[r["id"], MODELS[0]]["correct"] != matrix[r["id"], MODELS[1]]["correct"]
+                         for r in online))
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--replay", action="store_true")
+    args = parser.parse_args()
+    if not args.replay:
+        collect(args.folder)
+    report = analyze(args.folder)
+    with (args.folder / "report.json").open("x", encoding="utf8") as out:
+        json.dump(report, out, indent=2)
