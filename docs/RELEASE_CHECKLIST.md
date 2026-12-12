@@ -26,13 +26,21 @@ Test subsets are not counted separately. The 84 tests include all targeted regre
 
 ## Remote CI
 
-Pending authorized push. To be filled with the run URL, commit, test count, failures, skips, warnings and dataset status. Lightweight jobs run on push for Ubuntu and Windows. Crash harnesses and full recomputation run only on manual dispatch.
+[Run 49007489022](https://github.com/AbdelkarimDouadjia/routeforge-ai/actions/runs/49007489022), push event, commit 9e8f332e8f08841ad0d55d61738b98aa18eb3e5d (the release-documentation commit), conclusion **success**.
+
+| Job | Datasets | Tests | Evidence verifiers |
+|---|---|---|---|
+| test (ubuntu-24.04) | 14 xRouteBench files strict, RouterBench verified | 84 passed, 0 failed, 0 skipped, 1 warning | verify_m2 and verify_m3 passed |
+| test (windows-latest) | 14 xRouteBench files strict, RouterBench verified | 84 passed, 0 failed, 0 skipped, 1 warning | verify_m2 and verify_m3 passed |
+
+Both jobs used fresh runners with a clean dependency install and fresh dataset downloads. The warning is the Starlette test-client deprecation. The crash harnesses and full recomputation run only on manual dispatch and were not run remotely. They passed locally (above). Later commits that only edit this checklist are not covered by this run.
 
 ## Security and privacy audit
 
 * Full history scanned for common key, token and private-key patterns: none found. No `.env`, database, pickle, parquet or model weight is tracked. Raw datasets are ignored and downloaded with SHA-256 checks.
 * Pinned dependencies: `pip-audit` found no known vulnerabilities.
 * Signing secret is random per process. API keys are fixed public demo keys, including an admin key. The launcher and `routeforge serve` bind loopback, the Ollama launcher adds a trusted-host check, and compose publishes on 127.0.0.1. The Dockerfile now warns against publishing on all interfaces.
+* Route-only (`external`) decisions accept caller-attested token counts from feedback and may meter, releasing most of the hold ([settlement contract](SETTLEMENT.md)). This is intended for a trusted caller that pays its provider directly. In any multi-tenant use a feedback writer could understate usage to free budget. Such counts would then need admin-verified settlement. Raised by an automated push review and accepted as a documented trust assumption, not changed in this release.
 * SQLite stores pickled learner state. Open only trusted local databases.
 * Disclosed, not rewritten: Git author metadata includes the owner's email. `docs/PROGRESS.md` names a historical cloud path, and two archived baseline results under `results/v0.3/baselines/` record a local interpreter path. They are preserved as historical artifacts.
 
@@ -62,7 +70,7 @@ MIT for RouteForge (owner's choice since v0.1). Dependencies permissive or MPL-2
 
 ## Remaining issues
 
-**Release blockers.** None known locally. Remote CI evidence pending.
+**Release blockers.** None known. Local and remote checks passed.
 
 **Nonblocking limitations.**
 * Download scripts resolve from upstream `main`. An upstream rewrite would fail strict verification rather than change data silently. Pinning revisions would need a separately recorded change.
