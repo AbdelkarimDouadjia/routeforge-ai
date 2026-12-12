@@ -1,5 +1,18 @@
 # RouteForge AI — Complete Experiment Registry (E01–E16)
 
+## Phase 3 milestone 2
+
+All paths below are under results/phase3. See manifests and [verification](research/NEGATIVE_FINDINGS.md) for fingerprints, commands and scope.
+
+| ID | Evidence | Interpretation |
+|---|---|---|
+| M2-01 | reproduction/original.json | b068390 exact six-scenario rerun |
+| M2-02 | selective-dev-02 | Development stresses including undetected corruption |
+| M2-03 | registered-01 | Closed synthetic study under 1579923 lock, four screens passed |
+| M2-04 | value-02 | 600 exploratory acquisition and delay cells |
+| M2-05 | information-01 | 420 follow-up cells with identical prefix executions |
+| M2-06 | local/choices-01 | 32 paired local prompts, 64 actual generations |
+
 > Phase 3 adds [P3-01 static controls and pilot](PHASE3_EXPERIMENT.md), [P3-02 adaptation and replay](PROJECT_HANDOVER.md), [P3-03 monitoring stress](PHASE3_SAFETY.md) and [P3-04 local inference](LOCAL_BENCHMARK.md). All are exploratory.
 
 **Protocol**: `v1.0-frozen` | **Dataset**: `ulab-ai/xRouteBench` | **Evidence File**: `results/experiment_results.json` | **Independent Audit**: `results/independent_audit_report.json` (`audit_passed: true`)

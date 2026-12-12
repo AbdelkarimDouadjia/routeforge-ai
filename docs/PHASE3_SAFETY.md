@@ -1,5 +1,13 @@
 # Phase 3 correctness and statistical audit
 
+**Milestone 2 supersedes the earlier managed-call budget lifecycle.** See [attempt authorization and settlement](SETTLEMENT.md). Billing can proceed without quality feedback. A timeout is an outstanding liability until resolved. Separate coverage comes from scripts/check_attempt_crashes.py. The learner harness checks selected state, not equality of every possible registry, random generator or pending event. [Selective-feedback diagnostics](research/SELECTIVE_FEEDBACK.md) are offline only. Automatic switching remains disabled.
+
+## Milestone 2 verification scope
+
+The enhanced learner harness compares the entire durable runtime payload and its generation, plus all checkpoint rows including blobs, to the pre-feedback state after each of eight forced exits. The payload includes the registry, featurizer, both arbiters, pending assignments and learner random state. After committed acknowledgment it requires one generation advance, verifies that duplicate submission changes neither snapshot nor checkpoints, and compares learner arrays, SGA random state and budget with an uninterrupted control. Byte equality checks persistence on the tested path. They do not prove that every possible in-memory object is serialized. The pending-pair test separately delivers the second outcome first across a restart.
+
+The Windows Python 3.12.1 suite passed 64 tests with one Starlette TestClient deprecation warning. The four attempt exits used fake providers. A separate local smoke run with python scripts/serve_local.py --smoke used an intentionally absent Ollama backend, received 4 from a real second model and accepted feedback after reopening the database. No provider invoice or network billing behavior was validated.
+
 ## Routing and feedback
 
 The previous HTTP test stopped at the backup response. Extending it on Phase 2 produced an increment of **1.0 instead of 0.0** for the failed arm after discounting. The token identified the backup, while all three updates still used the intended index. Looking up the original cached decision could also substitute the failed arm's forecast and price.

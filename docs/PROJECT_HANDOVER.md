@@ -1,5 +1,11 @@
 # RouteForge AI — Phase 3 handover and research report
 
+## Milestone 2 update · December 12, 2026
+
+The prior [200/200 reversal](research/SELECTIVE_FEEDBACK.md) reproduced exactly. Random assignment left the selected outcomes biased. A one-look follow-up audit passed [four registered simulation screens](research/NEGATIVE_FINDINGS.md), but hidden label inversion defeated it and unanswered audits could leave the sign unknown. No production authorization follows.
+
+[Matched acquisition](research/ADAPTATION_VALUE.md) separated the impact of running different models from buying different labels. Neither pilot beat the strongest static control on its own matrix. The [new local pilot](LOCAL_BENCHMARK.md) showed heavy option bias. [Settlement](SETTLEMENT.md) supersedes prior budget guidance. Read [next steps](HANDOFF.md) before following any earlier plans. The original 24 static matches remain a subset of historical experiments.
+
 December 12, 2026 · Local branch v0.3-local-research · Development evidence
 
 ## Recovery

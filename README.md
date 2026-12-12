@@ -14,6 +14,8 @@
 
 ## Phase 3 local research
 
+**Milestone 2.** A harmful challenger looked better in all 200 selective-feedback simulations. Read the [mechanism](docs/research/SELECTIVE_FEEDBACK.md), [registered synthetic follow-up and failure cases](docs/research/NEGATIVE_FINDINGS.md), and [matched label economics](docs/research/ADAPTATION_VALUE.md). Automatic switching remains disabled. [Operating modes and settlement limits](docs/SETTLEMENT.md)
+
 **When is it worth buying feedback?** On the historical cost-aware streams, PriceAwareFixed led the frozen controls on xRouteBench and frozen SGA led on RouterBench. An early disagreement pilot never beat the best frozen mean. [Reproduced controls and pilot](docs/PHASE3_EXPERIMENT.md) · [Local setup](docs/LOCAL_SETUP.md) · [Current handover](docs/PROJECT_HANDOVER.md)
 
 The API now separates routing from execution, recovers committed learner state and keeps automatic strategy switching off. [Failure tests](docs/PHASE3_SAFETY.md) show why selective feedback breaks the former safety interpretation. [Matched local inference](docs/LOCAL_BENCHMARK.md) found no accuracy gain from online updates. These are exploratory findings.

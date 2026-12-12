@@ -1,5 +1,14 @@
 # Next session
 
+## Resume after Milestone 2
+
+Stay on v0.3-local-research. The verified pre-M2 commit b068390af5b8e6bd940f5fb23b5a493bfdbb38e5 is backed up in F:/routeforge-b068390.bundle. No push or publication. Earlier checklists below are historical where superseded.
+
+1. Read [findings](research/NEGATIVE_FINDINGS.md), [identification](research/SELECTIVE_FEEDBACK.md), [economics](research/ADAPTATION_VALUE.md) and [settlement](SETTLEMENT.md). The registered study is closed. Run python scripts/verify_m2.py after strict dataset checks. Do not regenerate in place.
+2. Keep automatic strategy switching disabled. For fixed service use create_app(frozen=True). Research mode can still update arm estimates. Keep unknown invoices reserved until reconciled. Run both process harnesses after persistence edits.
+3. Next priority is [external eligibility and custody](research/M2_CORPORA.md). Resolve rights, completeness, family independence and blinded overlap before obtaining results. Freeze a new evaluation. Both public replays and both local sets are development evidence. No real-world economic claim is confirmed.
+4. [Upstream status](contribution/PHASE3_STATUS.md) describes local-only patches. Neither is an accepted contribution.
+
 Start on v0.3-local-research. [Project history, P3-02 and conclusions](PROJECT_HANDOVER.md) · [Setup](LOCAL_SETUP.md) · [Engineering and statistical audit](PHASE3_SAFETY.md).
 
 ## Verified locally on Windows, December 12, 2026

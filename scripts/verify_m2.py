@@ -5,6 +5,8 @@ from pathlib import Path
 import math
 from statistics import mean
 
+from scipy.stats import binom
+
 ROOT = Path("results/phase3")
 
 
@@ -21,13 +23,21 @@ def verify():
     require(read(ROOT/"reproduction/original.json")["report"] == read("results/v0.3/monitor.json"),
             "Historical stress simulation mismatch")
     lock = read("docs/research/m2_lock.json")
-    for run in ("registered-01", "selective-dev-02", "value-02"):
+    for run in ("registered-01", "selective-dev-02", "value-02", "information-01"):
         meta = read(ROOT/run/"manifest.json")
         cfg = json.dumps(meta["config"], sort_keys=True).encode()
         require(hashlib.sha256(cfg).hexdigest()==meta["config_sha256"], "Config mismatch")
-        for path, digest in {**meta["hashes"], **lock}.items():
-            data = Path(path).read_bytes().replace(b"\r\n", b"\n")
-            require(digest in {hashlib.sha256(b).hexdigest() for b in (data,data.replace(b"\n",b"\r\n"))},
+        inputs = list(meta["hashes"].items()) + list(lock.items())
+        if run == "information-01":
+            inputs.append(("scripts/m2_value.py", meta["config"]["pilot_source"]))
+        for path, digest in inputs:
+            raw = Path(path).read_bytes()
+            data = raw.replace(b"\r\n", b"\n")
+            variants = [raw, data, data.replace(b"\n", b"\r\n")]
+            # PowerShell here-string with LF body and a final Windows newline.
+            if data.endswith(b"\n"):
+                variants.append(data[:-1] + b"\r\n")
+            require(digest in {hashlib.sha256(b).hexdigest() for b in variants},
                     f"{run} changed input {path}")
     sim = read(ROOT/"registered-01/result.json")
     require(set(sim)=={"selective_harm","random_gain","policy_null","bad_audit"}, "Missing stress cases")
@@ -36,11 +46,37 @@ def verify():
         counts = cell["decisions"]
         require(sum(counts.values())==500 and cell["mean_requests"]==500, "Incomplete replication")
         lo, hi = cell["simultaneous_one_sided"]
+        k = counts.get("favor_challenger", 0)
+        require(all(isinstance(x, int) and x >= 0 for x in counts.values()), "Invalid counts")
+        require(math.isclose(binom.sf(k-1, 500, lo), .05/4) if k else lo == 0,
+                "Incorrect lower binomial limit")
+        require(math.isclose(binom.cdf(k, 500, hi), .05/4) if k < 500 else hi == 1,
+                "Incorrect upper binomial limit")
+        require(math.isclose(cell["mean_cost"], .0002*cell["mean_requests"]),
+                "Missing audit fees")
         passed = lo > .5 if case=="random_gain" else hi < .05
         print(case, counts, "screen", passed, "covered",cell["covered"])
+        require(passed, f"Failed registered screen for {case}")
     values = read(ROOT/"value-02/result.json")
+    control = read(ROOT/"information-01/result.json")
+    require(control.keys() == values.keys(), "Missing matched control")
     require(set(values)=={"xroutebench","routerbench"}, "Missing dataset")
     for name, run in values.items():
+        matched = {}
+        keys = set()
+        for r in control[name]:
+            key = r["mode"], r["seed"], r["rate"], r["method"]
+            require(key not in keys, "Duplicate matched trial")
+            keys.add(key)
+            group = r["mode"], r["seed"], r["switched"]
+            execution = r["quality"], r["usd"], r["utility"]
+            require(matched.setdefault(group, execution) == execution, "Unmatched execution")
+            require(0 <= r["informative"] <= r["delivered"] == r["requested"], "Invalid control labels")
+            for fee, net in zip((0, .0002, .001, .005), r["net"], strict=True):
+                expected = r["utility"] - .2*fee*r["requested"]/run["n"]/run["scale"]
+                require(math.isclose(net, expected, abs_tol=1e-12), "Control fee mismatch")
+        require(keys == {(r["mode"], r["seed"], r["rate"], r["strategy"])
+                         for r in run["trials"]} and len(keys) == 210, "Missing control")
         rows = run["trials"]
         require(len({(r["strategy"],r["seed"],r["mode"],r["rate"],r["delay"],r["response"])
                      for r in rows})==len(rows)==300, "Missing or duplicate comparison")

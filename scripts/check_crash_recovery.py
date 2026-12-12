@@ -47,6 +47,13 @@ def payload(did, token, model):
                 idempotency_key="crash-check", observed_quality=0.8)
 
 
+def checkpoint_rows(store):
+    # Read raw blobs so even changes outside the public checkpoint metadata count.
+    return [tuple(row) for row in store._conn.execute(
+        "SELECT * FROM checkpoints ORDER BY version_id"
+    )]
+
+
 def check(directory):
     path = directory / "test.sqlite3"
     app = create_app(warm_start=False, db_path=path)
@@ -55,6 +62,9 @@ def check(directory):
     decision = post(TestClient(app), "route", {"prompt": "test retry"})
     args = [decision[k] for k in ("decision_id", "decision_token", "selected_model")]
     reserved = state.store.get_tenant_budget("default")
+    before = state.store.load_runtime()
+    versions = checkpoint_rows(state.store)
+    assert before[1] and versions
     state.store.close()
     for stage in STAGES:
         run = subprocess.run([sys.executable, __file__, str(path), stage, *args], timeout=240)
@@ -65,9 +75,17 @@ def check(directory):
         assert state.store.get_decision(args[0])[0]["feedback_received"] == committed
         assert state.sga_policy.n_updates == state.meta_policy.step == state.tracker_policy.t == int(committed)
         if not committed:
+            # Includes both arbiters, pending assignments, registry, and policy RNGs.
+            assert state.store.load_runtime() == before, stage
+            assert checkpoint_rows(state.store) == versions, stage
             assert state.store.get_tenant_budget("default") == reserved
         else:
+            assert state.generation == before[0] + 1
+            after = state.store.load_runtime()
+            saved_versions = checkpoint_rows(state.store)
             assert TestClient(app).post("/v1/feedback", headers=HEADERS, json=payload(*args)).status_code == 409
+            assert state.store.load_runtime() == after
+            assert checkpoint_rows(state.store) == saved_versions
             reference = create_app(warm_start=False)
             expected = reference.state.rf
             expected.store.set_tenant_budget("default", 1.0)

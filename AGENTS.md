@@ -17,3 +17,7 @@ RouteForge compares fixed, offline and adaptive policies on the same eligible mo
 * scripts contains acquisition, experiments, audits and the local Ollama launcher. dashboard contains Studio. tests contains the behavioral and data regressions.
 * Follow docs/LOCAL_SETUP.md for uv and activation. Run both download scripts with --strict-manifest, then python -m pytest --strict-markers -ra and python scripts/check_crash_recovery.py.
 * Read docs/HANDOFF.md for current evidence and blockers. Update it, the experiment registry and claims registry when findings change. Never mix stage artifacts across source or config identities.
+
+## Milestone 2
+
+Read docs/HANDOFF.md for current scope. Keep results/phase3/registered-01 and docs/research/m2_lock.json closed. Use python scripts/verify_m2.py to check archived evidence against the recorded source. Keep future changes in separately identified runs. Both local pilots are development data. Follow docs/research/M2_CORPORA.md before handling external outcomes. Keep research decisions offline, automatic switching disabled and disputed charges reserved. Also run python scripts/check_attempt_crashes.py after persistence changes.
