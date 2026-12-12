@@ -1,0 +1,47 @@
+# Which answers should be rechecked?
+
+**A follow-up sampled only from missing reports has no chance of catching errors in fully reported answers.** The policy-value sign is unidentified if every available judge can share an unknown error. A random check across the whole workload can be useful when the recheck has an independently justified truth source.
+
+## Independent review of earlier evidence
+
+* The original generator in [stress_monitor.py](../../scripts/stress_monitor.py) ran again. All six dictionaries matched the inherited artifact exactly, including 200/200 positive crossings under selective harm. The challenger succeeds with probability .35. Reporting successes and 10% of failures yields .35/(.35+.065) = .843373 among reports. If baseline accuracy is known at .50 and the response law is unknown, the missing .585 mass gives a population difference in [−.150, +.435]. These bounds are not confidence limits. If baseline scores are also missing their bounds must enter separately.
+* After both strict manifest checks, python scripts/verify_m2.py checked archived source and design fingerprints and exact binomial tails. The [M2 protocol](PROTECTED_EVALUATION_PROTOCOL.md) allocated .05/4 per contrast, split across finite-population sampling of incomplete pairs and independent-pair uncertainty. Each condition used 500 trials, 2,000 pairs each, at most 500 requests, and one decision. The seed used entropy [1750219, global case index, trial], with indices 5, 2, 4 and 9 respectively, and suffix 71 for follow-up. Development used 9173. Separate seeds and committed locks provide procedural separation. They cannot establish independence from the team's generator choices. The closed run was never regenerated.
+* Selective harm produced 0 favorable, 487 retain and 13 unresolved. Random gain produced 407 favorable, 0 retain and 93 unresolved. Policy-dependent null and failed follow-up each produced 500 abstentions. Each no-gain case had simultaneous one-sided Monte Carlo upper limit .00873 versus the .05 screen. Gain had lower limit .7717 versus .5. The stored coverage counts were 500/500 throughout. Archived counts alone cannot independently reconstruct every interval. These are synthetic screens, with no anytime or live deployment guarantee.
+* Reviewing [the interval code](../../src/routeforge/evaluation/selective.py), each missing binary or bounded score adds one to the possible width. A simple random sample of incomplete pairs bounds the mean residual above the known lower endpoints. Using the maximum possible residual width and sampling without replacement is conservative. Failed responses keep both possible endpoints. The population radius then covers independent differences in [−1,1]. This relies on correct observed labels, original outcomes, known sampling design, independent pairs and a meaningful fixed target. Repeated looks, correlated templates or unannounced drift lack coverage justification. The caller supplies trust and stability flags. They are assumptions.
+* In [the development generator](../../scripts/m2_selective.py), hidden corruption replaces every challenger score C by 1−C, including failures, with no missingness. The code only calls adjudication for incomplete pairs. The independent computation in [inversion_check](../../scripts/m3_stats.py) uses the raw seed sequence and counts when n − sum(C) − sum(B) exceeds sqrt(2n log(4/.05)). It reproduced **141/200** at n=500 without calling the audit. Any budget gives the same answer because zero requests can be issued.
+
+## New paired counterexample
+
+[Source](../../scripts/m3_stats.py) · [Manifest](../../results/phase3/m3-stats-01/manifest.json) · [Output](../../results/phase3/m3-stats-01/result.json)
+
+Each exploratory world used 400 replications with 2,000 independent pairs. Baseline B is Bernoulli(.50), always observed and trusted. Challenger scores are independent of baseline. The first three worlds share the same baseline, reports R drawn from Bernoulli(.65), and sampled indices in every trial.
+
+1. With genuine gain, truth and both judges equal R.
+2. With concealed harm, truth and the independent check equal 1−R. The ordinary judge reports R.
+3. With shared error, truth equals 1−R but both judges report R.
+
+The first and third worlds have **identical observable records**, even after every possible recheck. Their true effects differ by .30. No algorithm using only these records can distinguish the worlds. A preference shift could also change the intended truth. A stable rubric, calibrated external validator or independently trusted human source must be justified before interpreting a disagreement as corruption. Majority voting among copies of one faulty evaluator cannot help.
+
+Other worlds report successes and 10% of failures for a −.15 effect, or report 25% independently for gains of .15, .03 and zero. The refusal world never reveals failures on recheck either. A request costs a hypothetical $0.0002 whether answered or not. Ordinary reports are free in the model. The two audit options each have a 500-request cap and score only the original responses.
+
+| World | Complete cases | Missing-only M2 | Whole-workload check | Whole-workload coverage |
+|---|---:|---:|---:|---:|
+| Genuine gain | 400/0/0 | 400/0/0 | 399/0/1 | 399 |
+| Concealed harm | 400/0/0 | 400/0/0 | 0/400/0 | 400 |
+| Shared error | 400/0/0 | 400/0/0 | 399/0/1 | 0 |
+| Selective harm | 400/0/0 | 0/399/1 | 0/400/0 | 399 |
+| Refused harm | 400/0/0 | 0/0/400 | 0/0/400 | 400 |
+| Random gain | 325/0/75 | 376/0/24 | 399/0/1 | 399 |
+| Small gain | 0/0/400 | 0/0/400 | 21/0/379 | 400 |
+| Random null | 0/0/400 | 0/0/400 | 0/0/400 | 400 |
+
+Cells give favor / retain / abstain out of 400. Coverage counts use the true contrast. Marginal 95% exact Monte Carlo intervals for 0, 399 and 21 favorable calls were [0, .00918], [.98615, .99994] and [.03279, .07913]. These comparisons are exploratory. Each method uses one fixed look, nominal .05 error, no adjustment for selecting across methods or worlds. These numbers must not be used to pick a method and certify it on the same trials.
+
+### What differs across methods
+
+* Complete cases use a Hoeffding radius sqrt(2 log(2/.05)/m) on m observed pair differences. The respondent target differs under informative missingness. A naive sign-only comparison favored 225/400 under the random null. Always retaining and always abstaining never realize any positive opportunity.
+* The M2 audit uses one comparison here. It issues no requests in the first three worlds, $0.10 worth per trial in the rest. The whole-workload check always pays $0.10. It discards ordinary challenger reports and draws 500 rows uniformly without replacement, independent of responses. Among iid pairs these sampled outcomes are marginally iid before conditioning on the finite workload. Binary Clopper–Pearson lower and upper limits use .0125 in each of four tails for challenger and baseline. Unknown challenger answers are set to zero for the lower count and one for the upper count. Monotonicity then covers any latent completions. Subtract opposite baseline endpoints for the difference. Favor only when the lower endpoint exceeds zero, retain only if the upper endpoint is below zero. This uses all 2,000 trusted baseline scores. It does not extend directly to an unknown or corrupt baseline, arbitrary continuous rewards, or repeated testing. Both the interval construction and sampling frame differ from M2. Power differences alone cannot identify the effect of sampling strategy.
+* The unpaid bounds arm applies the same binary construction to ordinary reports. It abstained in every selective-harm trial. Oracle inverse observation weighting uses the known success response probability p. Recorded success indicators are Bernoulli with mean p times true challenger accuracy. Divide exact limits by p and clip at one. This exploits a simulator-only outcome-dependent law and is omitted in the first three worlds. Mean Kish effective sample size over all observed challenger inverse response weights was about 292 under selective harm and 500 under random gain. This is a weight diagnostic, not the sample size used in the interval. The oracle retained 400/400 selective harms and favored 376/400 random gains. Ordinary missing-at-random reward regressions cannot identify undetected inversion.
+* The result records the mean true quality difference from retaining baseline on future independent traffic, assigning zero incremental quality to abstention. Fees are separate. At +.03 the whole-workload check realized only .001575 expected quality per future request over trials. Even to beat perpetual retention, a $0.10 check needs horizon times dollar value of one additional success times .001575 above $0.10, before operational costs. No willingness to pay is inferred. No sequential delay is measured.
+
+Run both strict dataset checks per [setup](../LOCAL_SETUP.md), then python scripts/m3_stats.py results/phase3/m3-stats-new from the repository root. The command refuses an existing output directory. Revision 24c28b4 contained the analysis, with unrelated concurrent work recorded by the dirty flag. Hashes identify the generator, historical stress script, monitor and manifests. The new simulation used entropy [372611, world index, trial], pooling the first three worlds under index zero, then suffixes 1 and 2 for the respective audit streams. Compare result.json as parsed JSON. No service imports these decisions.
