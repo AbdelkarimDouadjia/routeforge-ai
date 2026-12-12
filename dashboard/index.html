@@ -3,19 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RouteForge Studio — Verified Experiment & Routing Workbench</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>RouteForge Studio — Research replay</title>
+  <link rel="stylesheet" href="./studio.css">
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <aside style="border-left:4px solid #22867c;padding:12px 16px;background:#effaf8;color:#123e3c">
-      <strong>Phase 3 development replay</strong> � These are saved runs. No live telemetry is connected. Research recommendations are offline only. Automatic switching is disabled.
-      <p>At 80% quality weight, price-aware fixed routing led on xRouteBench (0.3460).
-      Frozen SGA led on RouterBench (0.5016). Buying feedback on early disagreements
-      did not improve on the best frozen mean. The local pilot tied at 7/40 for online and frozen routing.</p>
-      <small>Sources: P3-01 and the local pilot. The Phase 2 charts below use earlier experiments.
-      Their safety and counterfactual estimates cannot authorize deployment.</small>
+
+    <aside class="p-4 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-3">
+      <strong>Evidence review · Offline replay</strong>
+      <p>Automatic switching is disabled. This page shows archived studies and a simulator. It cannot show current policy, balances or provider status.</p>
+      <details open>
+        <summary class="cursor-pointer font-semibold">Why a harmful challenger looked better</summary>
+        <div class="grid md:grid-cols-3 gap-3 my-3">
+          <label>Baseline · 50%<progress class="w-full" value="50" max="100">50%</progress></label>
+          <label>True challenger · 35%<progress class="w-full" value="35" max="100">35%</progress></label>
+          <label>Among reports · 84.34%<progress class="w-full" value="84.34" max="100">84.34%</progress></label>
+        </div>
+        <p>Simulation · Every success and 10% of failures reported. With a known 50% baseline and no selection model, the population difference can range from −15 to +43.5 percentage points. This is an identification range, not a confidence interval.</p>
+      </details>
+      <details>
+        <summary class="cursor-pointer font-semibold">External audit · Primary usefulness screen failed</summary>
+        <p>AutoBench October 2026 · 73 audit questions, 500 simulated masks. Hiding only losses made every winning direction identifiable without follow-up. For the weaker cheap challenger, the naive sign was wrong 500 times. Up to 24 trusted rechecks recovered the correct rejection 500 times. That evidence applies only to the scored panel.</p>
+        <p>On 74 other questions, the contextual predictor gained 0.0495 judge points over fixed routing and cost $0.996 versus $0.147 before audit costs. None of the tested switches met both economic conditions.</p>
+        <small>Derived from AutoBench, Do LLM Routers Pay for Themselves? (2026), CC BY 4.0. See the M3 external report for provenance and exclusions.</small>
+      </details>
+      <small>Earlier charts below are historical. The browser simulator cannot deploy changes.</small>
     </aside>
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">

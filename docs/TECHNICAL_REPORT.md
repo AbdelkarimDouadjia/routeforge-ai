@@ -1,5 +1,7 @@
 # RouteForge AI: Uncertainty-Gated Hierarchical Bandit Routing for Non-Stationary, Partial-Feedback LLM Streams
 
+The [Milestone 3 technical report](RELEASE.md) supersedes the earlier deployment interpretation. Read the [independent external review](research/M3_REVIEW.md) before citing the audit.
+
 For Milestone 2 read the [statistical argument](research/SELECTIVE_FEEDBACK.md), [registered and failed tests](research/NEGATIVE_FINDINGS.md) and [matched value estimates](research/ADAPTATION_VALUE.md). No independent external gain or deployment safety is established.
 
 > Read the [Phase 3 report](PROJECT_HANDOVER.md) first. The historical analysis below uses development data. Prior claims of general safety, elimination of forgetting and independent confirmation are withdrawn.

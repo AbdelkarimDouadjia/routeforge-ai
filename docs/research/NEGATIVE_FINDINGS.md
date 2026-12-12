@@ -1,5 +1,12 @@
 # M2 evidence and failure cases
 
+## Milestone 3 additions
+
+* [The external usefulness screen was structurally impossible](M3_REVIEW.md). Follow-up can reject harm even when no extra true winner can be recovered. The [post hoc sensitivity](M3_EXTERNAL.md) cannot replace this failure.
+* [Shared judgment error](M3_STATS.md) defeated the recheck in 399/400 trials. A complete log can still be wrong.
+* [Choice reversal](../LOCAL_BENCHMARK.md) changed which model led. Numeric controls showed no oracle gain over the larger model.
+* [Paired economics](../RELEASE.md) supplied neither general superiority nor an equivalence margin. No tested external switch met both economic conditions.
+
 ## Registered synthetic study
 
 The [protocol](PROTECTED_EVALUATION_PROTOCOL.md), generator, monitor and code lock were committed at 1579923 before drawing the registered synthetic batch. This is a new seed and larger sample from specified mechanisms, not an external benchmark. The working tree contained concurrent unrelated engineering changes and output files. The locked inputs were clean and verified. Only the research scripts consume recommendations.

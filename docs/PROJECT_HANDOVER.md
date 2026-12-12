@@ -1,5 +1,9 @@
 # RouteForge AI — Phase 3 handover and research report
 
+## Milestone 3 release candidate
+
+Start with the [release report](RELEASE.md), [independent review](research/M3_REVIEW.md) and [operating limits](SETTLEMENT.md). Locked external scoring at 88a2535 failed a structurally impossible positive screen. The follow-up run at 9eb8ea1 is exploratory only. See [current instructions](HANDOFF.md). Earlier sections are historical.
+
 ## Milestone 2 update · December 12, 2026
 
 The prior [200/200 reversal](research/SELECTIVE_FEEDBACK.md) reproduced exactly. Random assignment left the selected outcomes biased. A one-look follow-up audit passed [four registered simulation screens](research/NEGATIVE_FINDINGS.md), but hidden label inversion defeated it and unanswered audits could leave the sign unknown. No production authorization follows.

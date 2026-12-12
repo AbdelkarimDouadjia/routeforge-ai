@@ -1,5 +1,14 @@
 # RouteForge AI — System Architecture & Architectural Decision Records
 
+## Current local release
+
+1. Eligibility and a pricing snapshot constrain the intended action. The Ollama launcher freezes PriceAwareFixed. The general factory also supports research mode.
+2. SQLite stores the immutable decision and its conditional selection law. A separate attempt ledger authorizes the ceiling before any managed I/O. Calls occur outside the transaction. Retry, cancellation, fallback and settlement follow the [single-writer contract](SETTLEMENT.md).
+3. Usage is distinct from optional quality. Feedback authenticates the tenant and executed model. Research updates and checkpoints share one transaction. Frozen decisions stay excluded after restart. See [process boundaries](PHASE3_SAFETY.md).
+4. Research scripts consume matrices and logs offline. The evaluator owns counterfactual rows. The greedy learner receives selected outcomes only. Neither simulation recommendations nor Studio can alter the serving policy. Studio now ships local CSS.
+
+The following earlier architecture notes are historical.
+
 > For Phase 3 the [execution and recovery contract](PHASE3_SAFETY.md) supersedes the earlier storage, replay and strategy descriptions below.
 
 ## 1. High-Level Architecture

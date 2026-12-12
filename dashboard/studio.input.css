@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f5f7fa;
+  --card: white;
+  --border: #d3dee6;
+  --foreground: #102338;
+  --muted-foreground: #45596d;
+  --code-foreground: #30455f;
+  --primary: #075e64;
+  --primary-foreground: white;
+  --success: #086448;
+  --warning: #97500a;
+  --error: #982737;
+  --chart-1: #0c7481;
+  --chart-2: #375abb;
+  --chart-3: #7d459b;
+  --chart-4: #be5b18;
+  --chart-5: #ae345a;
+}
+progress {accent-color: var(--primary); display: block;}
+details p {margin-top: .5rem;}

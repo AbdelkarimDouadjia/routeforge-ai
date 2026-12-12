@@ -16,6 +16,9 @@ python scripts/download_xroutebench.py --strict-manifest
 python scripts/download_routerbench.py --strict-manifest
 python -m pytest --strict-markers -ra
 python scripts/check_crash_recovery.py
+python scripts/check_attempt_crashes.py
+python scripts/verify_m2.py
+python scripts/verify_m3.py
 ~~~
 
 Both [xRouteBench](https://huggingface.co/datasets/ulab-ai/xRouteBench) and [RouterBench](https://huggingface.co/datasets/withmartian/routerbench) came from the publishers' Hugging Face repositories. The tracked manifests pin 14 files and one file respectively. RouterBench deserialization also checks an independent in-code digest on the open file. Checksums establish byte identity only. Never substitute an untrusted pickle or database. No blanket redistribution permission was established for the underlying tasks. Raw downloads remain ignored.
@@ -23,8 +26,8 @@ Both [xRouteBench](https://huggingface.co/datasets/ulab-ai/xRouteBench) and [Rou
 ## Serving
 
 * For benchmark routing with offline chat responses run `routeforge serve --db demo.sqlite3`. Default host is loopback. Omitting the DB uses transient memory.
-* For end-to-end Ollama inference use `ollama list` to check for qwen2.5:0.5b and qwen2.5:1.5b, then run `python scripts/serve_local.py --smoke` or `python scripts/serve_local.py`. No model is downloaded. The smoke case maps the first model to an intentionally absent backend ID, checks the live second answer, reopens SQLite and submits feedback. The persistent demo uses both real models with a synthetic warm start and zero registry tariffs. Never reuse a benchmark DB for it.
-* Visit [Studio](http://127.0.0.1:8000/studio/) or [API docs](http://127.0.0.1:8000/docs) on the Ollama server. Studio shows archived charts and a browser simulator. Its styling still requires an external Tailwind script. Do not treat it as service telemetry.
+* For end-to-end Ollama inference use `ollama list` to check for qwen2.5:0.5b and qwen2.5:1.5b, then run `python scripts/serve_local.py --smoke` or `python scripts/serve_local.py`. No model is downloaded. The smoke case maps the first model to an intentionally absent backend ID, checks the live second answer, reopens SQLite and submits feedback. The persistent demo defaults to frozen routing and uses both real models with a synthetic warm start and zero registry tariffs. Never reuse a benchmark DB for it.
+* Visit [Studio](http://127.0.0.1:8000/studio/) or [API docs](http://127.0.0.1:8000/docs) on the Ollama server. Studio shows archived charts and a browser simulator. Its compiled stylesheet is bundled locally. Do not treat it as service telemetry.
 * Local demo credentials are public in source. Use one process and an access-controlled folder. The database contains signing material, feature vectors, learned state and Python pickles. Do not expose this service or load a shared DB. Retain the DB together with its WAL across abnormal termination. A legacy DB containing decisions without a runtime snapshot is rejected. Preserve it for audit and start with a new filename.
 
 ## Optional historical artifacts

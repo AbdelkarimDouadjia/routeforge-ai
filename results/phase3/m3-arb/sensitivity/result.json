@@ -1,0 +1,207 @@
+{
+  "exploratory": true,
+  "seed": 93172,
+  "trials": 500,
+  "price": 0.0002,
+  "budget": 24,
+  "source": "3fdd3e671cbaa31b40e947325c81e2d004c73bcf8b040da317684e032a8af6e1",
+  "revision": "9eb8ea1fbfe93127dcc3a22da38daccf4a3f3202",
+  "command": [
+    "scripts/m3_sensitivity.py",
+    "results/phase3/m3-arb/sensitivity"
+  ],
+  "inputs": {
+    "files": {
+      "results/phase3/m3-arb/screen.json": "a4c87a1f8bd0c348ff304aa8ea6b5599d97fa54e44919de311b3718ccdfab797",
+      "docs/research/M3_PROTOCOL.md": "9434f0d19fafdf8e5221224a2b9a34e05adaf1959f59999a9001fef5f555491d",
+      "scripts/m3_screen.py": "508d001cace90d67bc8b7fd0ff9b27b82e73aceb28ac0eda6b3bd654be086032",
+      "scripts/m3_external.py": "0ad6c234db9a110a359d4dc51ceab9a01f3e3c94ef2e3d98834bbc25a62ab9d7"
+    },
+    "corpus": "fd62968b8c7ef21206098c19ac4f8d3db867c044",
+    "inputs": {
+      "matrix.csv": "56d7a5c0a586364c8a0c0d5d737d0a4fde2a311a806b93beee38300e668ba28c",
+      "questions.csv": "c09fff8818218333bb5773e5f96754b41a312c8aa733972cb68f6be024afccb2",
+      "pool.json": "86c83dcbab072a912a1f61f79c76f32d394fad4e2ecccdbc0c80c2a5b40f67a8"
+    },
+    "seed": 93171,
+    "repeats": 500,
+    "fee": 0.0002,
+    "python": "3.12.1",
+    "dependencies": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0"
+    }
+  },
+  "result": {
+    "fixed-cheap": {
+      "0.25": {
+        "bounds": {
+          "favor": 0,
+          "retain": 0,
+          "abstain": 500,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 480,
+          "retain": 0,
+          "abstain": 20,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 12000
+        }
+      },
+      "0.5": {
+        "bounds": {
+          "favor": 5,
+          "retain": 0,
+          "abstain": 495,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 497,
+          "retain": 0,
+          "abstain": 3,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 12000
+        }
+      },
+      "0.75": {
+        "bounds": {
+          "favor": 477,
+          "retain": 0,
+          "abstain": 23,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 500,
+          "retain": 0,
+          "abstain": 0,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 11769
+        }
+      }
+    },
+    "cheap-fixed": {
+      "0.25": {
+        "bounds": {
+          "favor": 0,
+          "retain": 475,
+          "abstain": 25,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 500,
+          "abstain": 0,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 11734
+        }
+      },
+      "0.5": {
+        "bounds": {
+          "favor": 0,
+          "retain": 3,
+          "abstain": 497,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 499,
+          "abstain": 1,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 12000
+        }
+      },
+      "0.75": {
+        "bounds": {
+          "favor": 0,
+          "retain": 0,
+          "abstain": 500,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 469,
+          "abstain": 31,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 12000
+        }
+      }
+    },
+    "ridge-fixed": {
+      "0.25": {
+        "bounds": {
+          "favor": 0,
+          "retain": 0,
+          "abstain": 500,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 155,
+          "abstain": 345,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 11997
+        }
+      },
+      "0.5": {
+        "bounds": {
+          "favor": 0,
+          "retain": 0,
+          "abstain": 500,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 50,
+          "abstain": 450,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 11999
+        }
+      },
+      "0.75": {
+        "bounds": {
+          "favor": 0,
+          "retain": 0,
+          "abstain": 500,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 0
+        },
+        "followup": {
+          "favor": 0,
+          "retain": 15,
+          "abstain": 485,
+          "wrong": 0,
+          "covered": 500,
+          "requests": 12000
+        }
+      }
+    }
+  }
+}

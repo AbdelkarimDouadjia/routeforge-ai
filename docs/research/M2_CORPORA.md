@@ -1,5 +1,7 @@
 # External candidates for an independent study
 
+Historical M2 gate. The [M3 external panel](M3_EXTERNAL.md) is a separate finite measurement study. Independent deployment validation remains outstanding.
+
 Metadata review on December 12, 2026. The review used public repository metadata, licenses, dataset cards and file inventories. No evaluation rows, answer files, result arrays or holdout scores were opened. A named public archive alone provides neither access control nor a guarantee that a task is new.
 
 ## First candidate for independent custody

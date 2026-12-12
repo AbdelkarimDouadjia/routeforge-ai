@@ -1,5 +1,7 @@
 # RouteForge AI — Portfolio, CV, Interview & Owner ML Guide
 
+For current CV wording and talking points use the [Milestone 3 interview guide](INTERVIEW.md). The earlier text below is archived and should not be used as current evidence.
+
 ## Current description for interviews
 
 Built and tested a cost-aware LLM router with separate execution and feedback records, recoverable SQLite learning state and reproducible comparisons against static policies on two public benchmarks. Found cases where buying feedback reduced net utility.

@@ -1,5 +1,19 @@
 # RouteForge AI — Complete Experiment Registry (E01–E16)
 
+## Milestone 3 · 12 December 2026
+
+All paths below are under results/phase3. [Reproduction commands](RELEASE.md) · [Decision protocol](research/M3_PROTOCOL.md)
+
+| Study | Source | Evidence | Scope |
+|---|---|---|---|
+| M3-01 | 24c28b4 | m3-stats-01 | 3,200 synthetic trials plus independent M2 inversion check |
+| M3-02 | 08af82f, f98f206 | m3-local-01 | 48 CPU calls. 16 question reversals and 8 numeric controls per model |
+| M3-03 | bba32ff, 88a2535 | m3-arb/screen.json and first | Locked finite panel. Primary failed by design. Independent review a213e2e |
+| M3-04 | 9eb8ea1 | m3-arb/sensitivity | Exploratory after disclosure, nine cells of 500 masks |
+| M3-05 | 5d4209c | m3-headroom-01 | Refit static controls, development headroom and paired deltas |
+| M3-06 | f203311 | [Settlement](SETTLEMENT.md) | Local accounting and failure tests |
+| M3-07 | 672b9a7 | [Patch report](contribution/PHASE3_STATUS.md) | Pinned upstream integration under doubles |
+
 ## Phase 3 milestone 2
 
 All paths below are under results/phase3. See manifests and [verification](research/NEGATIVE_FINDINGS.md) for fingerprints, commands and scope.

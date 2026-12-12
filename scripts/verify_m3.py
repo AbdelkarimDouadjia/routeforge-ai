@@ -1,0 +1,79 @@
+"""Recompute the evidence used by the local release. Does not launch serving."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from m3_local_score import analyze
+from m3_external import LOCK, fingerprint
+
+ROOT = Path("results/phase3")
+
+
+def load(path):
+    return path.read_text("utf8")
+
+
+def read(path):
+    return json.loads(load(path))
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def verify(recompute=False):
+    first = ROOT/"m3-arb/first"
+    receipt = read(first/"receipt.json")
+    require(receipt["lock"] == read(LOCK) == fingerprint(), "Frozen inputs differ")
+    require(hashlib.sha256(load(first/"result.json").encode()).hexdigest() == receipt["sha256"],
+            "External receipt differs")
+    r = read(first/"result.json")
+    comps = r["comparisons"]
+    for row in comps.values():
+        for stats in row["trials"].values():
+            require(sum(stats[x] for x in ["favor", "retain", "abstain"]) == 500, "Incomplete tapes")
+        if row["audit"]["share"] > .5:
+            require(row["trials"]["bounds"]["favor"] == 500, "One-sided masking identity failed")
+    require(r["success"] is False and r["joint_covered"] == 500, "Unexpected primary")
+    folder = ROOT/"m3-local-01"
+    require(analyze(folder) == read(folder/"report.json"), "Local regrade differs")
+    s = read(ROOT/"m3-stats-01/result.json")
+    require(s["historical_stress"] == read(Path("results/v0.3/monitor.json"))
+            and s["dev_inversion_crossings"] == 141, "Historical mismatch")
+    v = read(ROOT/"value-02/result.json")
+    for name, result in read(ROOT/"m3-headroom-01/result.json").items():
+        controls = v[name]["static"]
+        for key, value in controls.items():
+            require(abs(result["controls"][key]["utility"]-value) < 1e-10, "Control differs")
+        paired = {}
+        for row in v[name]["trials"]:
+            if row["rate"] and row["response"] == 1 and not row["delay"]:
+                key = f'{row["mode"]}/{row["strategy"]}/{row["rate"]}'
+                paired.setdefault(key, []).append(row["net"][1]-max(controls.values()))
+        require(paired == result["paired_deltas"] and len(paired) == 36, "Paired replay differs")
+        require(max(paired, key=lambda x: sum(paired[x])) == result["hindsight_winner"], "Winner differs")
+    print("Release receipts, negative screen, local regrade and paired comparisons verified.")
+    if recompute:
+        with tempfile.TemporaryDirectory() as tmp:
+            for script, expected in [("screen", "m3-arb/screen.json"), ("external", "m3-arb/first/result.json"),
+                                     ("sensitivity", "m3-arb/sensitivity/result.json"),
+                                     ("stats", "m3-stats-01/result.json")]:
+                out = Path(tmp)/script
+                subprocess.run([sys.executable, f"scripts/m3_{script}.py", str(out)], check=True)
+                actual = read(out if script == "screen" else out/"result.json")
+                saved = read(ROOT/expected)
+                if script == "sensitivity":
+                    actual, saved = actual["result"], saved["result"]
+                require(actual == saved, f"Reproduction differs for {script}")
+                print(script, "reproduced")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--recompute", action="store_true")
+    verify(parser.parse_args().recompute)

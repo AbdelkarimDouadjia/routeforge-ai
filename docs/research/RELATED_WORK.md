@@ -1,5 +1,7 @@
 # What the routing literature changes for Phase 3
 
+See the [Milestone 3 comparison](M3_POSITION.md) for RAP, MARC, double sampling, repository revisions and our limited contribution.
+
 Reviewed 2026-12-12. This supplements the [Phase 2 survey](../RESEARCH_LANDSCAPE.md). The numbers below are author reports. We have neither rerun these studies nor pooled scores across different prices, model pools or tasks. The [comparison matrix](COMPETITIVE_ANALYSIS.md) separates code references from paper-only leads.
 
 ## What can a router know?

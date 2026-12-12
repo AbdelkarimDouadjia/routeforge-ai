@@ -21,3 +21,7 @@ RouteForge compares fixed, offline and adaptive policies on the same eligible mo
 ## Milestone 2
 
 Read docs/HANDOFF.md for current scope. Keep results/phase3/registered-01 and docs/research/m2_lock.json closed. Use python scripts/verify_m2.py to check archived evidence against the recorded source. Keep future changes in separately identified runs. Both local pilots are development data. Follow docs/research/M2_CORPORA.md before handling external outcomes. Keep research decisions offline, automatic switching disabled and disputed charges reserved. Also run python scripts/check_attempt_crashes.py after persistence changes.
+
+## Milestone 3 release
+
+Read docs/RELEASE.md and docs/research/M3_REVIEW.md. Preserve docs/research/m3_lock.json, the locked sources and results/phase3/m3-arb. Use python scripts/verify_m3.py --recompute for computational reproduction in fresh temporary directories. The primary usefulness screen is impossible under its chosen mask. The later sensitivity is exploratory. All three local pilots and the public AutoBench panel are now previously examined data. Never present committee scores as operational truth. Keep the local demo frozen, offline diagnostics separate and disputed costs reserved.

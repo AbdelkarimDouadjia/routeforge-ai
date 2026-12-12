@@ -1,5 +1,13 @@
 # Next session
 
+## Resume after Milestone 3 · Local release candidate
+
+Work on v0.3-local-research. Milestone 2 at d09f9cbd859c1ba822805586b826de9a70cd0419 has a verified bundle at F:/routeforge-m2-d09f9cb.bundle. Earlier commits and evidence remain intact. No push or submission. Read [release notes and reproduction](RELEASE.md), [interview guide](INTERVIEW.md), [negative external screen](research/M3_EXTERNAL.md), and [corruption study](research/M3_STATS.md).
+
+Use both strict manifests, python scripts/verify_m2.py and python scripts/verify_m3.py --recompute. Treat all reviewed inputs as spent for future validation. Preserve the M3 lock, protocol, four hashed files and first receipt. If changing a frozen source, validate the archive at its original revision and start a separately named study. The ARB result used a disjoint domain split with shared source runs and known public headline. It cannot certify deployment. Do not retry the same positive screen. It cannot pass by construction.
+
+Use the frozen loopback launcher, no paid backend or automatic strategy switching. Keep invoices unresolved when usage is unknown. A new trusted evaluator, independent corpus or genuine economic mandate would be needed for stronger claims. No additional study is required to demonstrate this local release. All following plans refer to earlier milestones.
+
 ## Resume after Milestone 2
 
 Stay on v0.3-local-research. The verified pre-M2 commit b068390af5b8e6bd940f5fb23b5a493bfdbb38e5 is backed up in F:/routeforge-b068390.bundle. No push or publication. Earlier checklists below are historical where superseded.
