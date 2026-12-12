@@ -44,6 +44,19 @@ Ridge's paired majority changed sign across domains. Correct recovery on an audi
 
 The independent real deployment gate remains closed. This is a procedurally frozen external replay on a public panel with a known published headline. It cannot certify future quality, tariff portability, vendor safety or external statistical independence.
 
+## Release audit of exclusions and paired spread
+
+Added at release review from [a descriptive script](../../scripts/audit_release.py) committed at 6cb4f68. It fits no policy and only re-reads the disclosed matrix and archived results. The publisher's later `fill_7_4` supplement holds 388 cells, all for models outside the 20-model panel. None entered this study.
+
+| Prompts | n | Mean characters | Rated difficult or very difficult | Mean judge score | Mean USD per cell |
+|---|---:|---:|---:|---:|---:|
+| Retained | 198 | 902 | 60 (30%) | 4.631 | .00778 |
+| Excluded | 54 | 1,512 | 36 (67%) | 4.212 | .02292 |
+
+The completeness and overlap rules **selected an easier, shorter and cheaper panel**. Excluded rows are typically missing scores, so their mean covers fewer cells (973 of 1,080). Every score and cost in this report applies to the retained population. It does not describe the full benchmark or the publisher's headline.
+
+Fixed leader versus cheapest, per prompt: audit 56 wins, 1 tie, 16 losses, mean difference .4721 points, paired SD .6865 (standard error about .080). Transfer 52/0/22, mean .4581, paired SD .9336 (standard error about .109). The greedy policy's transfer serving cost was 13.18 times the construction-fixed policy's ($1.9356 vs $.1469). The audit also re-derives all 1,020 development replay cells and the 84.34% selection arithmetic. These are descriptive panel summaries, not population intervals.
+
 ## Exploratory sensitivity after the independent objection
 
 After viewing results we committed [a separate script](../../scripts/m3_sensitivity.py) at 9eb8ea1. Wins report with probability p, losses with 1−p, ties with .5, independently. Same audit panel, trusted follow-up cap of 24, 500 new masks per cell, seed 93172. The design includes random reporting and opposite selection directions. We retained the original width for each interval. No simultaneous claim across these nine exploratory cells. [Results](../../results/phase3/m3-arb/sensitivity/result.json) count correct resolutions before and after follow-up.

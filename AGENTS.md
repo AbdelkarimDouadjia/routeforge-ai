@@ -25,3 +25,7 @@ Read docs/HANDOFF.md for current scope. Keep results/phase3/registered-01 and do
 ## Milestone 3 release
 
 Read docs/RELEASE.md and docs/research/M3_REVIEW.md. Preserve docs/research/m3_lock.json, the locked sources and results/phase3/m3-arb. Use python scripts/verify_m3.py --recompute for computational reproduction in fresh temporary directories. The primary usefulness screen is impossible under its chosen mask. The later sensitivity is exploratory. All three local pilots and the public AutoBench panel are now previously examined data. Never present committee scores as operational truth. Keep the local demo frozen, offline diagnostics separate and disputed costs reserved.
+
+## Release candidate
+
+Read docs/RELEASE_CHECKLIST.md and docs/LICENSING.md. The 0.3 release candidate is a documentation and verification milestone, not a new research phase. Keep the README figures tied to their source reports and the claims registry. Record remote CI evidence only for the exact commit it ran on. The private branch push was authorized once. Public release, merge, tags and upstream submissions still require the owner's approval.

@@ -1,5 +1,9 @@
 # Next session
 
+## Resume after release audit · 0.3 local research release candidate
+
+Read [the release checklist](RELEASE_CHECKLIST.md) first. Code verified at 6cb4f68: 84 tests, 9/9 and 4/4 forced-exit stages, strict manifests, verify_m2, verify_m3 and audit_release passed locally. The release-documentation commit adds licensing notices, the AutoBench exclusion audit, the demo script, the maintainer PR draft and portfolio copy. The owner authorized a private push of this branch and CI verification within free usage only. A public release, visibility change, merge into main, version tag, upstream comment or PR still need explicit approval. The research is complete. Do not open a new study for this release. Fix only genuine blockers, such as remote CI failures, without weakening acceptance criteria.
+
 ## Resume after Milestone 3 · Local release candidate
 
 Work on v0.3-local-research. Milestone 2 at d09f9cbd859c1ba822805586b826de9a70cd0419 has a verified bundle at F:/routeforge-m2-d09f9cb.bundle. Earlier commits and evidence remain intact. No push or submission. Read [release notes and reproduction](RELEASE.md), [interview guide](INTERVIEW.md), [negative external screen](research/M3_EXTERNAL.md), and [corruption study](research/M3_STATS.md).

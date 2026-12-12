@@ -1,47 +1,129 @@
 # RouteForge AI
 
-**When should an LLM router keep its current policy?**
+**Auditing LLM routing decisions under selective and costly feedback.**
 
-RouteForge is a local research project for comparing fixed, contextual and adaptive LLM routing under incomplete feedback. It pairs a Python evaluation suite with a FastAPI and SQLite service for routing, execution, fallback and settlement.
+RouteForge is a local research-engineering project that asks when a system choosing between language models should change its routing policy. It pairs a reproducible Python evaluation suite with a FastAPI and SQLite service that routes real local Ollama requests, falls back on failure, attributes feedback to the model that actually answered and settles usage durably.
 
-In a reproducible simulation, a challenger with **35% true accuracy appeared to score 84.34%**. Every success was reported, but only one failure in ten. A randomized comparison favored the inferior policy in all 200 trials. The request assignment was random. The feedback was selective.
+## Why it matters
 
-[Technical report and release notes](docs/RELEASE.md) · [Local setup](docs/LOCAL_SETUP.md) · [Interview guide](docs/INTERVIEW.md) · [Evidence registry](docs/claims_registry.json)
+Routers are often tuned on user ratings, and users rate only some answers. In a reproducible simulation, a challenger with **35% true accuracy appeared to score 84.34%**: every success was reported, only one failure in ten. A randomized comparison favored the inferior policy in **all 200 trials**. Requests were assigned at random, but the feedback was selective. RouteForge measures that bias, decides when to buy more evidence and abstains when the evidence cannot settle the question.
 
-## Three findings
+[Technical report and release notes](docs/RELEASE.md) · [Local setup](docs/LOCAL_SETUP.md) · [Three-minute demo](docs/DEMO.md) · [Interview guide](docs/INTERVIEW.md) · [Claims registry](docs/claims_registry.json) · [Release checklist](docs/RELEASE_CHECKLIST.md)
 
-1. **A frozen strategy can win.** PriceAwareFixed led the frozen controls on xRouteBench. Frozen contextual SGA led on RouterBench. Neither paid acquisition pilot beat the stronger control on its stream. [Matched comparisons](docs/research/ADAPTATION_VALUE.md)
-2. **Rechecking missing reports cannot catch every bad grade.** An independent verifier caught concealed harm in a synthetic experiment. With a shared error it favored harm 399 times in 400 trials. [Falsification study](docs/research/M3_STATS.md)
-3. **A correct audit does not guarantee transfer.** On an external AutoBench panel, a contextual predictor lost to a fixed model in the audit domains and beat it on quality in other domains at roughly 6.8 times the serving cost. The locked positive screen was impossible to pass under the masking design. We kept the failure and documented the proof. [External study](docs/research/M3_EXTERNAL.md) · [Independent recalculation](docs/research/M3_REVIEW.md)
+## Architecture
 
-AutoBench scores are cached committee grades. Reporting masks are simulated. The external analysis used a committed protocol and a public dataset with a known published headline. No independently blinded deployment trial was performed.
+~~~mermaid
+flowchart LR
+  C[Client] -->|API key, idempotency key| A[FastAPI service]
+  A --> P[Frozen routing policy<br/>eligibility and prices]
+  P -->|intended action + propensity| L[(SQLite ledger<br/>decisions, attempts, reservations)]
+  P --> E[Executor]
+  E -->|attempt 1| M1[Ollama model A]
+  E -->|fallback| M2[Ollama model B]
+  E -->|usage and responder| L
+  F[Delayed feedback] -->|signed decision token| A
+  A -->|quality credited to responder| L
+  R[Offline research suite] -.->|replay, audits, bounds| S[Studio: archived results]
+~~~
 
-## Run locally
+Decision, execution and feedback are separate records. A model-selection probability is never reused as an execution probability. See [architecture](docs/ARCHITECTURE.md) and [settlement](docs/SETTLEMENT.md).
 
-Use Python 3.12.1 and uv on Windows. The commands below assume a fresh checkout. See [setup](docs/LOCAL_SETUP.md) for trusted data sources and operating limits.
+## Core findings
+
+1. **Selective feedback can reverse a comparison.** With 585 of 1,000 outcomes missing, the reported data are consistent with any challenger rate from 35% to 93.5%. Against a 50% baseline the sign is not identified without further assumptions. [Identification and assumptions](docs/research/SELECTIVE_FEEDBACK.md)
+2. **Rechecking missing reports cannot catch every bad grade.** Randomized follow-up audits recovered the right decision in synthetic tests. When the verifier shared the original grading error, the monitor favored harm 399 times in 400 trials. With undetected label inversion it favored a harmful challenger 141 times in 200. [Corruption study](docs/research/M3_STATS.md) · [Negative findings](docs/research/NEGATIVE_FINDINGS.md)
+3. **A frozen strategy can win.** Across 1,020 cached development replay comparisons, neither paid feedback-acquisition design beat the strongest frozen control on its benchmark. A failed superiority test is not proof of equivalence. [Adaptation economics](docs/research/ADAPTATION_VALUE.md)
+4. **A correct audit does not guarantee transfer.** On an external AutoBench panel, a contextual predictor lost to a fixed model in the audit domains but beat it on transfer domains at about 6.8 times the serving cost. The registered positive screen was impossible to pass under its masking design. We kept the failure and documented the proof. [External study](docs/research/M3_EXTERNAL.md) · [Independent recalculation](docs/research/M3_REVIEW.md)
+
+## External benchmark
+
+The [AutoBench October 2026 matrix](https://huggingface.co/datasets/AutoBench/router-benchmark-2026-10/tree/fd62968b8c7ef21206098c19ac4f8d3db867c044) has 252 questions, 20 models, committee judge scores and billed costs. Completeness rules kept 199 questions, an overlap screen removed one, and the remaining 198 were split by domain into construction (51), audit (73) and transfer (74). The methodology was frozen at commit 88a2535 before policy scoring.
+
+| Transfer panel (74 questions) | Mean judge score | Serving cost |
+|---|---:|---:|
+| Cheapest fixed | 4.2033 | $0.0103 |
+| Construction-best fixed | 4.6615 | $0.1469 |
+| Frozen contextual ridge | 4.7109 | $0.9962 |
+| Greedy online updates | 4.7771 | $1.9356 |
+| Hindsight per-question oracle | 4.9082 | $0.8494 |
+
+Scores are cached LLM-committee grades in native judge points, not verified factual accuracy. The excluded questions were longer, harder and costlier than the retained ones, so these numbers describe the retained panel only. The dataset's published headline was known in advance and no independent custodian held the data. This is a **locked external replay with independent recalculation, not a blinded confirmation**.
+
+## Why adaptation is not always worthwhile
+
+| Development stream | Best single quality | Oracle quality | Strongest frozen utility | Best paid acquisition pilot |
+|---|---:|---:|---:|---:|
+| xRouteBench | 0.4831 | 0.7442 | 0.346037 | 0.345773 |
+| RouterBench | 0.7591 | 0.8876 | 0.501569 | 0.497485 |
+
+Oracle headroom exists, but most rows are top ties (86.9% and 91.0%), and exploiting the gap needs signals available before the decision. Price or availability changes are handled by repricing the registry, not by relearning. A learning update has to repay its exploration and labeling costs over a credible horizon.
+
+## Real local inference
+
+The local benchmark ran 48 new CPU generations with Qwen2.5 0.5B and 1.5B through Ollama. In 29 of 32 matched comparisons the models kept the same answer letter after the options were reversed, and reversing the options reversed the model ranking. Position bias, not routing, dominated this small portfolio, so no further adaptation experiment was justified. The live service demonstrates a deliberate outage, a real fallback answer and feedback credited to the fallback model after a restart. [Local benchmark](docs/LOCAL_BENCHMARK.md)
+
+## Reliability and testing
+
+| Check | Result on 6cb4f68 (Windows, local) |
+|---|---:|
+| Automated test suite | 84/84 passed |
+| Learner forced-process-exit recovery | 9/9 stages |
+| Settlement forced-process-exit recovery | 4/4 stages |
+| Strict dataset manifests | 15/15 files |
+| Archived evidence verifiers (M2, M3) | Passed |
+| Dependency audit (pip-audit) | No known vulnerabilities |
+
+Feedback, budget effects, learner state, random state and checkpoints commit in one SQLite transaction. Unknown provider charges stay reserved until reconciled. Remote CI results are recorded in the [release checklist](docs/RELEASE_CHECKLIST.md).
+
+## Quick install
+
+Python 3.12 and [uv](https://docs.astral.sh/uv/). Commands are PowerShell; on Linux or macOS activate `.venv/bin` instead.
 
 ~~~powershell
 uv venv --python 3.12
 uv pip install -r requirements-windows-py312.txt -e ".[dev]"
 $env:PATH = "$PWD\.venv\Scripts;$env:PATH"
-$env:OPENBLAS_NUM_THREADS = "1"
-$env:OMP_NUM_THREADS = "1"
-$env:PYTHONUTF8 = "1"
+$env:OPENBLAS_NUM_THREADS = "1"; $env:OMP_NUM_THREADS = "1"; $env:PYTHONUTF8 = "1"
 python scripts/download_xroutebench.py --strict-manifest
 python scripts/download_routerbench.py --strict-manifest
-python scripts/verify_m2.py
-python scripts/verify_m3.py --recompute
-python -m pytest --strict-markers -ra
 ~~~
 
-With Qwen2.5 0.5B and 1.5B installed in local Ollama, run python scripts/serve_local.py --smoke for a deliberate outage and delayed feedback. Run python scripts/serve_local.py for the frozen demonstration. [Studio](http://127.0.0.1:8000/studio/) displays archived research. [API documentation](http://127.0.0.1:8000/docs) exposes the local service. No paid provider is configured.
+## Reproduce
 
-## What is supported
+**Quick verification (minutes):**
 
-Use one trusted local writer, a new SQLite database and loopback access. The Ollama launcher freezes the policy. Research configurations may update model estimates. Automatic strategy switching is disabled in serving. The ledger preserves unknown charges until reconciliation. It cannot authenticate invoices or enforce a provider's ultimate bill.
+~~~powershell
+python -m pytest --strict-markers -ra
+python scripts/verify_m2.py
+python scripts/verify_m3.py
+~~~
 
-[Architecture](docs/ARCHITECTURE.md) · [Settlement](docs/SETTLEMENT.md) · [Live inference](docs/LOCAL_BENCHMARK.md) · [Statistical assumptions](docs/research/SELECTIVE_FEEDBACK.md) · [Research comparison](docs/research/M3_POSITION.md) · [Upstream patch](docs/contribution/PHASE3_STATUS.md)
+**Full reproduction (longer, CPU-bound):**
 
-## Provenance
+~~~powershell
+python scripts/check_crash_recovery.py
+python scripts/check_attempt_crashes.py
+python scripts/verify_m3.py --recompute
+~~~
 
-The [experiment registry](docs/EXPERIMENT_REGISTRY.md) preserves earlier versions. Public datasets retain their original terms. External study derived from [AutoBench, Do LLM Routers Pay for Themselves? (2026)](https://huggingface.co/datasets/AutoBench/router-benchmark-2026-10/tree/fd62968b8c7ef21206098c19ac4f8d3db867c044), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The study selects complete rows, removes potential overlap and simulates selective reporting. No vendor answer text is redistributed.
+**Live demo** (needs local Ollama with `qwen2.5:0.5b` and `qwen2.5:1.5b`): `python scripts/serve_local.py --smoke` runs the outage, fallback and restart check, and `python scripts/serve_local.py` starts the frozen loopback service with [Studio](http://127.0.0.1:8000/studio/) and [API docs](http://127.0.0.1:8000/docs). No paid provider is configured.
+
+## Technical report
+
+[Release notes and report](docs/RELEASE.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Protocol](docs/research/M3_PROTOCOL.md) · [Statistical audit](docs/research/M3_STATS.md) · [Research position](docs/research/M3_POSITION.md)
+
+## Limitations
+
+* Supported boundary: **one trusted writer on loopback** with a fresh SQLite file. Demo API keys are public in source. Do not expose the service publicly or use it for paid invoices.
+* Automatic policy switching is disabled in serving. No safe-switching guarantee is claimed.
+* Evidence comes from synthetic simulations, cached benchmark replay, one locked external replay and a small live CPU benchmark. No production traffic or user study was measured.
+* All examined datasets are now development data. Stronger claims need a new independent corpus, a trusted evaluator or a real economic mandate.
+* Provider invoice authentication, distributed accounting and multi-tenant production security are out of scope.
+
+## Related research
+
+RouteForge builds on existing work and does not claim to have invented these methods: contextual bandits and propensity logging, double sampling for missing outcomes ([Coppock et al.](https://doi.org/10.1017/pan.2016.6); [Levis et al.](https://arxiv.org/abs/2204.02432)), partial identification, portfolio evaluation ([RAP](https://arxiv.org/abs/2611.34825)) and deployment commitment ([MARC](https://arxiv.org/abs/2611.20417)). See [related work](docs/research/RELATED_WORK.md).
+
+## License and attribution
+
+Code and documentation: [MIT](LICENSE). External study derived from AutoBench, *Do LLM Routers Pay for Themselves?* (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with complete-row selection, overlap exclusion and simulated reporting. No benchmark answer text or raw dataset is redistributed. See [licensing and third-party notices](docs/LICENSING.md).
