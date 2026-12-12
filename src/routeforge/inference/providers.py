@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Callable, Any, Dict, List, Optional, Sequence
 
 
 @dataclass
@@ -282,11 +282,15 @@ class RoutedInferenceExecutor:
         temperature: float = 0.2,
         timeout_s: float = 45.0,
         force_dry_run: bool = False,
+        authorize: Optional[Callable[[int, str], None]] = None,
+        on_failure: Optional[Callable[[int, str], None]] = None,
     ) -> InferenceResult:
         if not ranked_models:
             raise ValueError("ranked_models must be non-empty")
 
         if force_dry_run:
+            if authorize:
+                authorize(0, ranked_models[0])
             return OfflineDryRunBackend().generate(ranked_models[0], messages, max_tokens, temperature)
 
         attempts: List[Dict[str, Any]] = []
@@ -295,8 +299,13 @@ class RoutedInferenceExecutor:
 
         for idx, m in enumerate(ranked_models):
             backend = self.model_backends.get(m, self.default_backend)
+            # Ledger failures must abort the chain, never masquerade as provider failures.
+            if authorize:
+                authorize(idx, m)
             try:
                 res = backend.generate(m, messages, max_tokens=max_tokens, temperature=temperature, timeout_s=timeout_s)
+                if res.model_name != m or min(res.prompt_tokens, res.completion_tokens) < 0:
+                    raise ValueError("Invalid response identity or usage")
                 attempts.append({"model": m, "execution_mode": res.execution_mode, "ok": True, "latency_ms": res.latency_ms})
                 res.attempts = attempts
                 if idx > 0:
@@ -305,6 +314,8 @@ class RoutedInferenceExecutor:
                 return res
             except Exception as exc:
                 last_err = type(exc).__name__
+                if on_failure:
+                    on_failure(idx, last_err)
                 attempts.append({"model": m, "execution_mode": backend.execution_mode, "ok": False, "error": last_err})
 
         if self.fallback_to_dry_run:

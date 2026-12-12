@@ -22,6 +22,8 @@ from contextlib import contextmanager
 from functools import wraps
 import pickle
 import secrets
+import hashlib
+import math
 import threading
 import time
 import uuid
@@ -45,6 +47,7 @@ from routeforge.registry.models import ModelRegistry, ModelSpec, PricingSnapshot
 from routeforge.replay.engine import HistoricalReplayEngine, ReplayRecord
 from routeforge.security.guard import AuthPrincipal, SecurityManager, prompt_fingerprint
 from routeforge.storage.sqlite_store import SQLiteRouteForgeStore
+from routeforge.storage.settlement import Ledger, SettlementConflict
 
 
 # ---------- Request / Response Schemas ----------
@@ -83,6 +86,7 @@ class ChatCompletionRequest(BaseModel):
     local_only: bool = False
     max_estimated_cost_usd: Optional[float] = Field(default=None, gt=0)
     policy_override: Optional[str] = None
+    max_authorized_cost_usd: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     dry_run: bool = False
     timeout_s: float = Field(default=45.0, gt=0.1, le=300.0)
 
@@ -111,14 +115,21 @@ class ReplayRequest(BaseModel):
 
 class ModelPriceUpdateRequest(BaseModel):
     model_name: str
-    input_per_1m: float = Field(..., ge=0.0)
-    output_per_1m: float = Field(..., ge=0.0)
+    input_per_1m: float = Field(..., ge=0.0, allow_inf_nan=False)
+    output_per_1m: float = Field(..., ge=0.0, allow_inf_nan=False)
     available: Optional[bool] = None
+
+
+class SettlementRequest(BaseModel):
+    decision_id: str
+    attempt: int = Field(ge=0)
+    receipt: str = Field(min_length=1, max_length=256)
+    amount_usd: float = Field(ge=0, allow_inf_nan=False)
 
 
 class TenantBudgetRequest(BaseModel):
     tenant_id: str = Field(..., min_length=1)
-    max_spend_usd: float = Field(..., ge=0.0)
+    max_spend_usd: float = Field(..., ge=0.0, allow_inf_nan=False)
 
 
 # ---------- Service State ----------
@@ -137,6 +148,8 @@ class RouteForgeState:
         self._lock = threading.RLock()
         self.security = SecurityManager(signing_secret=secrets.token_hex(32))
         self.store = SQLiteRouteForgeStore(db_path=db_path)
+        self.ledger = Ledger(self.store)
+        self.ledger.expire()
         self.executor = inference_executor or RoutedInferenceExecutor(default_backend=OfflineDryRunBackend())
         self.latencies_ms: List[float] = []
         self.total_estimated_spend_usd: float = 0.0
@@ -306,6 +319,7 @@ def create_app(
     db_path: str | Path = ":memory:",
     inference_executor: Optional[RoutedInferenceExecutor] = None,
     custom_registry: Optional[ModelRegistry] = None,
+    frozen: bool = False,
 ) -> FastAPI:
     app = FastAPI(
         title="RouteForge AI",
@@ -360,10 +374,11 @@ def create_app(
             "version": "0.2.0",
             "dataset_source": state.dataset_source,
             "n_models": len(state.registry),
-            "active_policy": state.sga_policy.policy_version,
-            "active_mode": state.sga_policy.active_mode,
+            "active_policy": (state.price_fixed_policy if frozen else state.sga_policy).policy_version,
+            "active_mode": "PRICE_AWARE_FIXED" if frozen else state.sga_policy.active_mode,
             "persistence": state.store.db_path,
             "automatic_strategy_switching": False,
+            "routing_mode": "frozen_price_aware" if frozen else "research_no_strategy_switch",
         }
 
     @app.get("/v1/models")
@@ -400,7 +415,17 @@ def create_app(
         return decide(req, principal, chat=False)
 
     @atomic
-    def decide(req, principal, chat):
+    def decide(req, principal, chat, key=None):
+        state.ledger.expire()
+        if key is not None:
+            key = hashlib.sha256(key.encode()).hexdigest()
+            existing = state.ledger.lookup(principal.tenant_id, key)
+            if existing:
+                raise HTTPException(409, detail={"error": "already_submitted", "decision_id": existing})
+        if frozen:
+            if req.policy_override not in (None, "price_aware_fixed"):
+                raise HTTPException(409, detail="frozen_policy")
+            req = req.model_copy(update={"policy_override": "price_aware_fixed", "allow_explore": False})
         try:
             state.security.validate_prompt_size(req.prompt)
         except ValueError as exc:
@@ -464,9 +489,20 @@ def create_app(
             decision_timestamp=time.time(),
         )
 
-        # Reserve a prediction, not a hard bound on the provider invoice.
+        # Metered calls reserve the registry context ceiling before each attempt.
+        # External route consumers supply no execution cap and reserve an estimate.
         est_chosen_cost = float(dec.predicted_cost.get(dec.model_name, 0.0))
-        reserved = max(dec.predicted_cost[m] for m in elig_names) if chat else est_chosen_cost
+        ceilings = {}
+        maximum = chat.max_authorized_cost_usd if chat else None
+        if chat:
+            for model in elig_names:
+                spec = state.registry.get(model)
+                pin, pout = dec.event.pricing_snapshot[model]
+                cost = (spec.context_window * pin + (chat.max_tokens or 256) * pout) / 1e6
+                ceilings[model] = cost if not chat.dry_run and state.executor.has_live_backend(model) else 0.
+        reserved = ceilings[dec.model_name] if chat else est_chosen_cost
+        if not math.isfinite(reserved) or reserved < 0 or (maximum is not None and reserved > maximum):
+            raise HTTPException(402, detail="request_authorization_exhausted")
         ok_budget, budget_info = state.store.check_and_reserve_budget(principal.tenant_id, reserved)
         if not ok_budget:
             raise HTTPException(
@@ -496,7 +532,11 @@ def create_app(
             "pair": dec.pair,
             "conditional_model_propensity": dec.event.conditional_model_propensity,
             "eligible_indices": elig_indices,
-            "requires_execution": chat,
+            "requires_execution": bool(chat),
+            "operating_mode": "frozen_price_aware" if frozen else "research_no_strategy_switch",
+            "authorization_ceiling_usd": ceilings,
+            "max_authorized_cost_usd": maximum,
+            "estimate_usd": est_chosen_cost,
             "reserved_usd": reserved if budget_info is not None else 0.0,
             "assigned_strategy": dec.assigned_strategy,
             "strategy_propensity": dec.strategy_propensity,
@@ -520,6 +560,7 @@ def create_app(
         }
         assert dec.event is not None, "RoutingDecision must carry immutable DecisionEvent"
         state.store.save_decision(record, x, dec.event)
+        state.ledger.open(record, reserved, key)
 
         u_vec = np.array([dec.predicted_utility.get(m, 0.0) for m in state.registry.model_names], dtype=np.float64)
         with state._lock:
@@ -548,6 +589,7 @@ def create_app(
     @app.post("/v1/chat/completions")
     def chat_completions(
         req: ChatCompletionRequest,
+        idempotency_key: Optional[str] = Header(default=None, min_length=1, max_length=256),
         principal: AuthPrincipal = Depends(_auth({"user", "feedback_writer", "admin"})),
     ) -> Dict[str, Any]:
         combined_prompt = "\n".join(f"{m.role}: {m.content}" for m in req.messages)
@@ -560,7 +602,7 @@ def create_app(
                 max_estimated_cost_usd=req.max_estimated_cost_usd,
                 policy_override=req.policy_override,
             ),
-            principal=principal, chat=True,
+            principal=principal, chat=req, key=idempotency_key,
         )
         # Rank eligible candidates by predicted utility for automatic provider fallback
         ranked = [route_res["selected_model"]] + [
@@ -569,6 +611,12 @@ def create_app(
             if m != route_res["selected_model"] and m in route_res["eligible_candidates"]
         ]
         msg_dicts = [{"role": m.role, "content": m.content} for m in req.messages]
+        did = route_res["decision_id"]
+
+        def authorize(attempt, model):
+            state.ledger.dispatch(did, attempt, model, route_res["authorization_ceiling_usd"][model],
+                                  req.max_authorized_cost_usd, req.timeout_s)
+
         try:
             inf = state.executor.execute_with_fallback(
                 ranked_models=ranked,
@@ -577,17 +625,20 @@ def create_app(
                 temperature=req.temperature if req.temperature is not None else 0.2,
                 timeout_s=req.timeout_s,
                 force_dry_run=req.dry_run,
+                authorize=authorize,
+                on_failure=lambda attempt, error: state.ledger.failure(did, attempt, error),
             )
         except Exception as exc:
             with state.store.transaction():
-                state.store.record_execution(route_res["decision_id"], {
-                    "status": "failed", "attempts": getattr(exc, "attempts", []),
-                })
-                state.store.reconcile_budget_delta(principal.tenant_id, route_res["reserved_usd"], 0)
-            raise HTTPException(status_code=502, detail="upstream_inference_failed") from exc
+                attempts = [{"model": r["model"], "error": r["error"], "ok": False}
+                            for r in state.ledger.report(did) if r["error"]]
+                state.store.record_execution(did, {"status": "failed", "attempts": attempts})
+            blocked = isinstance(exc, SettlementConflict)
+            raise HTTPException(402 if blocked else 502, detail={
+                "error": str(exc) if blocked else "upstream_inference_failed", "decision_id": did,
+            }) from exc
 
         executed_model = inf.model_name
-        did = route_res["decision_id"]
         _, _, event = state.store.get_decision(did)
         dry = inf.execution_mode == "offline_dry_run"
         in_rate, out_rate = event.pricing_snapshot[executed_model]
@@ -602,7 +653,9 @@ def create_app(
                 "usage_estimated": inf.usage_estimated or dry,
                 "cost_usd": realized_cost, "execution_propensity": None,
             })
-            state.store.reconcile_budget_delta(principal.tenant_id, route_res["reserved_usd"], realized_cost)
+            # A synthetic answer after all live attempts failed does not release those holds.
+            if not (dry and inf.attempts and not inf.attempts[-1]["ok"]):
+                state.ledger.meter(did, max(0, len(inf.attempts)-1), realized_cost, inf.usage_estimated, dry)
         token = state.security.issue_decision_token(did, executed_model, principal.tenant_id)
 
         return {
@@ -633,7 +686,8 @@ def create_app(
                 "inference_latency_ms": inf.latency_ms,
                 "usage_estimated": inf.usage_estimated or dry,
                 "registry_cost_usd": realized_cost,
-                "realized_cost_usd": None if inf.usage_estimated or dry else realized_cost,
+                "settlement": state.ledger.report(did),
+                "realized_cost_usd": None,  # invoices are supplied independently
                 "decision_id": route_res["decision_id"],
                 "decision_token": token,
                 "trace_id": route_res["trace_id"],
@@ -702,7 +756,14 @@ def create_app(
             raise HTTPException(status_code=409, detail={"accepted": False, "reason": reason_db})
 
         if not execution:
-            state.store.reconcile_budget_delta(principal.tenant_id, dec_rec["reserved_usd"], obs_cost)
+            if "authorization_ceiling_usd" in dec_rec:
+                state.ledger.meter(req.decision_id, 0, obs_cost)
+            else:
+                # A pre-ledger standalone route may still receive valid delayed feedback.
+                state.store.reconcile_budget_delta(principal.tenant_id, dec_rec["reserved_usd"], obs_cost)
+        if frozen or dec_rec.get("operating_mode") == "frozen_price_aware":
+            return {"accepted": True, "decision_id": req.decision_id, "learning": False,
+                    "evaluated_model": model, "observed_cost_usd": obs_cost, "reason": "frozen_policy"}
 
         # These are direct outcome regressions, never importance weighted. Only
         # the originating arbiter may consume a matched, non-fallback outcome.
@@ -762,16 +823,40 @@ def create_app(
         rec, _, ev = loaded
         if ev.tenant_id != principal.tenant_id and principal.role != "admin":
             raise HTTPException(status_code=403, detail="Tenant isolation violation")
-        return rec
+        return {**rec, "charges": state.ledger.report(decision_id)}
+
+    @app.get("/v1/admin/charges")
+    def pending(principal: AuthPrincipal = Depends(_auth({"admin"}))):
+        return {"outstanding": state.ledger.report()}
+
+    @app.post("/v1/admin/charges/expire")
+    def expire(principal: AuthPrincipal = Depends(_auth({"admin"}))):
+        return {"released": state.ledger.expire()}
+
+    @app.post("/v1/admin/charges/{decision_id}/cancel")
+    def cancel(decision_id: str, principal: AuthPrincipal = Depends(_auth({"admin"}))):
+        try:
+            state.ledger.cancel(decision_id)
+        except SettlementConflict as exc:
+            raise HTTPException(409, detail=str(exc)) from exc
+        return {"canceled": True}
+
+    @app.post("/v1/admin/charges/settle")
+    def settle(req: SettlementRequest, principal: AuthPrincipal = Depends(_auth({"admin"}))):
+        try:
+            applied = state.ledger.settle(req.decision_id, req.attempt, req.receipt, req.amount_usd)
+        except SettlementConflict as exc:
+            raise HTTPException(409, detail=str(exc)) from exc
+        return {"applied": applied, "charges": state.ledger.report(req.decision_id)}
 
     @app.get("/v1/policies")
     def get_policies() -> Dict[str, Any]:
         return {
-            "active_policy": state.sga_policy.get_diagnostics(),
+            "active_policy": (state.price_fixed_policy if frozen else state.sga_policy).get_diagnostics(),
             "meta_policy": state.meta_policy.get_diagnostics(),
             "durable_checkpoints": state.store.list_checkpoints(),
             "shadow_policies": [
-                state.price_fixed_policy.get_diagnostics(),
+                (state.sga_policy if frozen else state.price_fixed_policy).get_diagnostics(),
                 state.tracker_policy.get_diagnostics(),
                 state.fixed_policy.get_diagnostics(),
                 state.cheapest_policy.get_diagnostics(),
@@ -868,7 +953,7 @@ def create_app(
                 "p99": round(float(np.percentile(lats, 99)), 3),
             },
             "model_usage": usage,
-            "policy_diagnostics": state.sga_policy.get_diagnostics(),
+            "policy_diagnostics": (state.price_fixed_policy if frozen else state.sga_policy).get_diagnostics(),
             "meta_diagnostics": state.meta_policy.get_diagnostics(),
         }
 
