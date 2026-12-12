@@ -1,39 +1,300 @@
-# Upstream Patch Proposal for ulab-uiuc/LLMRouter Issue #210
-# Target file: llmrouter/models/knnrouter/router.py (verified at main @ f026119a18, lines 58-62)
-# Adds configurable `label_tie_break` ("first" default for backwards compatibility | "cheapest" | "multi_target")
-# and prevents silent row-order dependence when 93.5%+ of queries have tied top performance.
-
+diff --git a/llmrouter/models/knnrouter/router.py b/llmrouter/models/knnrouter/router.py
+index 21fc97f..db4c69f 100644
 --- a/llmrouter/models/knnrouter/router.py
 +++ b/llmrouter/models/knnrouter/router.py
-@@ -56,10 +56,28 @@ class KNNRouter(MetaRouter):
+@@ -7,7 +7,7 @@ import torch.nn as nn
+ import copy
+ from sklearn.neighbors import KNeighborsClassifier
+ from llmrouter.models.meta_router import MetaRouter
+-from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance
++from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance, select_best_routing_rows
+ 
+ 
+ class KNNRouter(MetaRouter):
+@@ -55,10 +55,12 @@ class KNNRouter(MetaRouter):
+         knn_params = self.cfg["hparam"]
          self.knn_model = KNeighborsClassifier(**knn_params)
  
 -        # Select the best-performing model for each query
 -        routing_best = self.routing_data_train.loc[
 -            self.routing_data_train.groupby("query")["performance"].idxmax()
 -        ].reset_index(drop=True)
-+        # Select the best-performing model for each query with explicit tie handling (Issue #210)
-+        tie_break = self.cfg.get("hparam", {}).get("label_tie_break", "first")
-+        df_train = self.routing_data_train
-+        if tie_break == "cheapest":
-+            cost_col = "cost" if "cost" in df_train.columns else "token_num"
-+            if cost_col in df_train.columns:
-+                df_sorted = df_train.sort_values(
-+                    by=["query", "performance", cost_col, "model_name"],
-+                    ascending=[True, False, True, True],
-+                    kind="mergesort",
-+                )
-+                routing_best = df_sorted.drop_duplicates(subset=["query"], keep="first").reset_index(drop=True)
-+            else:
-+                routing_best = df_train.loc[
-+                    df_train.groupby("query")["performance"].idxmax()
-+                ].reset_index(drop=True)
-+        elif tie_break == "first":
-+            routing_best = df_train.loc[
-+                df_train.groupby("query")["performance"].idxmax()
-+            ].reset_index(drop=True)
-+        else:
-+            raise ValueError(f"Unsupported label_tie_break='{tie_break}'. Use 'first' or 'cheapest'.")
++        # Select the best-performing model for each query with deterministic tie-breaking (Issue #210)
++        tie_breaking = self.cfg.get("optional", {}).get("tie_breaking", "cost_aware")
++        routing_best = select_best_routing_rows(
++            self.routing_data_train,
++            tie_breaking=tie_breaking,
++        )
  
          # Prepare embedding and label arrays for KNN training
          query_embedding_id = routing_best["embedding_id"].tolist()
+diff --git a/llmrouter/models/mlprouter/router.py b/llmrouter/models/mlprouter/router.py
+index efca28b..463e296 100644
+--- a/llmrouter/models/mlprouter/router.py
++++ b/llmrouter/models/mlprouter/router.py
+@@ -6,7 +6,7 @@ import torch.nn as nn
+ import torch.nn.functional as F
+ import copy
+ from llmrouter.models.meta_router import MetaRouter
+-from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance
++from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance, select_best_routing_rows
+ 
+ 
+ class MLPClassifierNN(nn.Module):
+@@ -108,10 +108,12 @@ class MLPRouter(MetaRouter):
+         # Get hyperparameters
+         self.hparam = self.cfg["hparam"]
+ 
+-        # Extract best model for each query
+-        routing_best = self.routing_data_train.loc[
+-            self.routing_data_train.groupby("query")["performance"].idxmax()
+-        ].reset_index(drop=True)
++        # Extract best model for each query with deterministic tie-breaking (Issue #210)
++        tie_breaking = self.cfg.get("optional", {}).get("tie_breaking", "cost_aware")
++        routing_best = select_best_routing_rows(
++            self.routing_data_train,
++            tie_breaking=tie_breaking,
++        )
+ 
+         # Build class mappings
+         model_names = routing_best["model_name"].unique().tolist()
+diff --git a/llmrouter/models/svmrouter/router.py b/llmrouter/models/svmrouter/router.py
+index 626533c..305765e 100644
+--- a/llmrouter/models/svmrouter/router.py
++++ b/llmrouter/models/svmrouter/router.py
+@@ -6,7 +6,7 @@ import torch.nn as nn
+ import copy
+ from sklearn.svm import SVC
+ from llmrouter.models.meta_router import MetaRouter
+-from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance
++from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance, select_best_routing_rows
+ 
+ 
+ class SVMRouter(MetaRouter):
+@@ -56,10 +56,12 @@ class SVMRouter(MetaRouter):
+         svm_params = self.cfg["hparam"]
+         self.svm_model = SVC(**svm_params)
+ 
+-        # Select best-performing model for each query
+-        routing_best = self.routing_data_train.loc[
+-            self.routing_data_train.groupby("query")["performance"].idxmax()
+-        ].reset_index(drop=True)
++        # Select best-performing model for each query with deterministic tie-breaking (Issue #210)
++        tie_breaking = self.cfg.get("optional", {}).get("tie_breaking", "cost_aware")
++        routing_best = select_best_routing_rows(
++            self.routing_data_train,
++            tie_breaking=tie_breaking,
++        )
+ 
+         # Prepare training data
+         query_embedding_id = routing_best["embedding_id"].tolist()
+diff --git a/llmrouter/utils/__init__.py b/llmrouter/utils/__init__.py
+index 8c8dbff..4c0e2e2 100644
+--- a/llmrouter/utils/__init__.py
++++ b/llmrouter/utils/__init__.py
+@@ -16,7 +16,7 @@ from .model_loader import (
+ 
+ from .embeddings import get_longformer_embedding, parallel_embedding_task
+ from .tensor_utils import to_tensor
+-from .dataframe_utils import clean_df
++from .dataframe_utils import clean_df, select_best_routing_rows
+ from .prompting import (
+     format_mc_prompt, format_gsm8k_prompt, format_math_prompt,
+     format_commonsense_qa_prompt, format_mbpp_prompt, format_humaneval_prompt,
+@@ -68,7 +68,7 @@ __all__ = ["load_csv",
+     "jsonl_to_csv",
+     "load_pt",
+     'get_longformer_embedding', 'parallel_embedding_task',
+-    'to_tensor', 'clean_df',
++    'to_tensor', 'clean_df', 'select_best_routing_rows',
+     'format_mc_prompt', 'format_gsm8k_prompt', 'format_math_prompt',
+     'format_commonsense_qa_prompt', 'format_mbpp_prompt', 'format_humaneval_prompt',
+     'generate_task_query', 'ProgressTracker',
+diff --git a/llmrouter/utils/dataframe_utils.py b/llmrouter/utils/dataframe_utils.py
+index 492745c..28d58de 100644
+--- a/llmrouter/utils/dataframe_utils.py
++++ b/llmrouter/utils/dataframe_utils.py
+@@ -2,8 +2,10 @@
+ DataFrame processing utilities for LLMRouter scripts
+ """
+ 
++import numpy as np
+ import pandas as pd
+ 
++
+ def clean_df(df):
+     """Clean and standardize DataFrame columns"""
+     df = df.drop(columns=['query_embedding'], errors='ignore')
+@@ -14,3 +16,89 @@ def clean_df(df):
+     df.rename(columns={"completion_tokens": "output_tokens"}, inplace=True)
+     df.rename(columns={"gt": "ground_truth"}, inplace=True)
+     return df
++
++
++def select_best_routing_rows(
++    df: pd.DataFrame,
++    tie_breaking: str = "cost_aware",
++    query_col: str = "query",
++    perf_col: str = "performance",
++    model_col: str = "model_name",
++    tol: float = 1e-12,
++    seed: int = 42,
++) -> pd.DataFrame:
++    """Select one winning model row per query without row-order tie bias (Issue #210).
++
++    Standard ``df.groupby("query")["performance"].idxmax()`` silently breaks ties by
++    whichever model appears first in the input file, creating severe class imbalance on
++    binary or discrete-score benchmarks where multiple models tie on the majority of queries.
++
++    Args:
++        df: Routing training DataFrame with at least ``query_col`` and ``perf_col``.
++        tie_breaking: Strategy for resolving exact/near-exact performance ties:
++            - ``"cost_aware"`` (default): prefer lowest ``cost`` (if present), then lowest
++              ``response_time`` (if present), then lowest ``token_num`` (if present), then
++              lexicographically smallest ``model_name`` (100% row-order invariant).
++            - ``"random"``: deterministic seeded random choice among tied top models
++              (sorted by ``model_name`` first so result is row-order invariant).
++            - ``"drop_all_tie"``: drop queries where every candidate model has the same
++              performance score, and apply ``"cost_aware"`` on partial ties.
++            - ``"first"``: legacy pandas ``idxmax()`` first-occurrence behavior.
++        query_col: Query identifier column name.
++        perf_col: Performance/quality metric column name.
++        model_col: Candidate model name column.
++        tol: Numerical tolerance for treating two performance scores as tied.
++        seed: Random seed used when ``tie_breaking="random"``.
++
++    Returns:
++        DataFrame with at most one winning row per unique query, reset index.
++    """
++    if df.empty:
++        return df.reset_index(drop=True)
++
++    valid_modes = {"cost_aware", "random", "drop_all_tie", "first"}
++    if tie_breaking not in valid_modes:
++        raise ValueError(f"Unsupported tie_breaking='{tie_breaking}'. Expected one of {sorted(valid_modes)}.")
++
++    if tie_breaking == "first":
++        return df.loc[df.groupby(query_col, sort=False)[perf_col].idxmax()].reset_index(drop=True)
++
++    perf = pd.to_numeric(df[perf_col], errors="coerce")
++    valid_mask = np.isfinite(perf.to_numpy(dtype=float))
++    if not np.any(valid_mask):
++        return df.iloc[0:0].reset_index(drop=True)
++
++    work = df.loc[valid_mask].copy()
++    work["_rf_perf"] = perf.loc[valid_mask].to_numpy(dtype=float)
++
++    grouped_perf = work.groupby(query_col, sort=False)["_rf_perf"]
++    max_perf = grouped_perf.transform("max")
++
++    if tie_breaking == "drop_all_tie":
++        min_perf = grouped_perf.transform("min")
++        group_size = grouped_perf.transform("size")
++        keep_non_all_tie = (group_size <= 1) | ((max_perf - min_perf) > tol)
++        work = work.loc[keep_non_all_tie]
++        max_perf = max_perf.loc[keep_non_all_tie]
++
++    work = work.loc[(max_perf - work["_rf_perf"]) <= tol]
++    if work.empty:
++        return df.iloc[0:0].reset_index(drop=True)
++
++    if tie_breaking == "random":
++        order_cols = [query_col] + ([model_col] if model_col in work.columns else [])
++        work = work.sort_values(by=order_cols, ascending=True, kind="mergesort")
++        rng = np.random.default_rng(seed)
++        work["_rf_rand"] = rng.random(len(work))
++        work = work.sort_values(by=[query_col, "_rf_rand"], ascending=True, kind="mergesort")
++        selected_idx = work.drop_duplicates(subset=[query_col], keep="first").index
++    else:
++        secondary_cols = [c for c in ("cost", "response_time", "token_num") if c in work.columns]
++        sort_cols = [query_col, *secondary_cols]
++        if model_col in work.columns:
++            sort_cols.append(model_col)
++        work = work.sort_values(by=sort_cols, ascending=True, na_position="last", kind="mergesort")
++        selected_idx = work.drop_duplicates(subset=[query_col], keep="first").index
++
++    return df.loc[selected_idx].reset_index(drop=True)
++
+diff --git a/tests/test_tie_breaking_issue210.py b/tests/test_tie_breaking_issue210.py
+new file mode 100644
+index 0000000..fcfd9be
+--- /dev/null
++++ b/tests/test_tie_breaking_issue210.py
+@@ -0,0 +1,77 @@
++"""Regression tests for deterministic tie-breaking in winner-label extraction (Issue #210)."""
++
++from pathlib import Path
++import importlib.util
++import pandas as pd
++import pytest
++
++
++def _load_dataframe_utils():
++    path = Path(__file__).resolve().parents[1] / "llmrouter" / "utils" / "dataframe_utils.py"
++    spec = importlib.util.spec_from_file_location("llmrouter_dataframe_utils", path)
++    mod = importlib.util.module_from_spec(spec)
++    assert spec and spec.loader
++    spec.loader.exec_module(mod)
++    return mod
++
++
++df_utils = _load_dataframe_utils()
++select_best_routing_rows = df_utils.select_best_routing_rows
++
++
++def test_cost_aware_tie_breaking_is_row_order_invariant():
++    """Shuffling input rows changes legacy idxmax() labels, but not cost_aware selection."""
++    rows = [
++        {"query": "q1", "model_name": "expensive_model", "performance": 1.0, "cost": 0.05, "response_time": 2.0, "token_num": 500},
++        {"query": "q1", "model_name": "cheap_model", "performance": 1.0, "cost": 0.002, "response_time": 0.5, "token_num": 120},
++        {"query": "q2", "model_name": "expensive_model", "performance": 0.0, "cost": 0.05, "response_time": 2.0, "token_num": 500},
++        {"query": "q2", "model_name": "cheap_model", "performance": 0.0, "cost": 0.002, "response_time": 0.5, "token_num": 120},
++        {"query": "q3", "model_name": "expensive_model", "performance": 1.0, "cost": 0.05, "response_time": 2.0, "token_num": 500},
++        {"query": "q3", "model_name": "cheap_model", "performance": 0.0, "cost": 0.002, "response_time": 0.5, "token_num": 120},
++    ]
++    df_a = pd.DataFrame(rows)
++    df_b = df_a.iloc[::-1].reset_index(drop=True)
++
++    # Confirm legacy idxmax() is order-dependent on tied queries q1 & q2
++    legacy_a = select_best_routing_rows(df_a, tie_breaking="first").set_index("query")["model_name"].to_dict()
++    legacy_b = select_best_routing_rows(df_b, tie_breaking="first").set_index("query")["model_name"].to_dict()
++    assert legacy_a["q1"] == "expensive_model"
++    assert legacy_b["q1"] == "cheap_model"
++
++    # Confirm cost_aware is strictly invariant and prefers the cheaper tied model
++    fixed_a = select_best_routing_rows(df_a, tie_breaking="cost_aware").set_index("query")["model_name"].to_dict()
++    fixed_b = select_best_routing_rows(df_b, tie_breaking="cost_aware").set_index("query")["model_name"].to_dict()
++    assert fixed_a == fixed_b
++    assert fixed_a == {"q1": "cheap_model", "q2": "cheap_model", "q3": "expensive_model"}
++
++
++def test_drop_all_tie_and_random_modes():
++    rows = [
++        {"query": "q_all_tie", "model_name": "m1", "performance": 1.0, "response_time": 1.5},
++        {"query": "q_all_tie", "model_name": "m2", "performance": 1.0, "response_time": 0.8},
++        {"query": "q_partial_tie", "model_name": "m1", "performance": 1.0, "response_time": 1.5},
++        {"query": "q_partial_tie", "model_name": "m2", "performance": 1.0, "response_time": 0.8},
++        {"query": "q_partial_tie", "model_name": "m3", "performance": 0.0, "response_time": 0.2},
++    ]
++    df = pd.DataFrame(rows)
++
++    dropped = select_best_routing_rows(df, tie_breaking="drop_all_tie")
++    assert dropped["query"].tolist() == ["q_partial_tie"]
++    assert dropped["model_name"].tolist() == ["m2"]  # faster tied winner
++
++    # Seeded random mode must also be row-order invariant
++    rand_a = select_best_routing_rows(df, tie_breaking="random", seed=7)["model_name"].tolist()
++    rand_b = select_best_routing_rows(df.iloc[::-1].reset_index(drop=True), tie_breaking="random", seed=7)["model_name"].tolist()
++    assert rand_a == rand_b
++
++
++def test_example_dataset_tie_invariance():
++    sample_path = Path(__file__).resolve().parents[1] / "data" / "example_data" / "routing_data" / "default_routing_train_data.jsonl"
++    if not sample_path.exists():
++        pytest.skip("Example dataset not present")
++    df = pd.read_json(sample_path, lines=True)
++    shuffled = df.sample(frac=1.0, random_state=123).reset_index(drop=True)
++
++    sel_orig = select_best_routing_rows(df, tie_breaking="cost_aware").sort_values("query")["model_name"].tolist()
++    sel_shuf = select_best_routing_rows(shuffled, tie_breaking="cost_aware").sort_values("query")["model_name"].tolist()
++    assert sel_orig == sel_shuf

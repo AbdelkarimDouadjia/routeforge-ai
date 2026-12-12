@@ -1,0 +1,220 @@
+{
+  "answers_sha256": "1a9b45b962b8ac22bac4e69b95b4d1ab22a1827537be29dd3c0d5ce2350a21b8",
+  "manifest_sha256": "cf9aed816a2043d46983e1a9721b15ececb8e391fa99694e5e63cd4f6720e2e7",
+  "evaluator_sha256": "a625ebb92700dec8a6391b1ffcb4ea66436f5d7982264d4770be010851c6fc4a",
+  "models": [
+    "qwen2.5:0.5b",
+    "qwen2.5:1.5b"
+  ],
+  "m2_all": {
+    "n": 32,
+    "totals": [
+      15,
+      18
+    ],
+    "oracle": 19,
+    "gap": 1,
+    "unique": [
+      1,
+      4
+    ],
+    "tied_pass": 14,
+    "tied_fail": 13
+  },
+  "m2_paired": {
+    "n": 16,
+    "totals": [
+      7,
+      10
+    ],
+    "oracle": 10,
+    "gap": 0,
+    "unique": [
+      0,
+      3
+    ],
+    "tied_pass": 7,
+    "tied_fail": 6
+  },
+  "reversed": {
+    "n": 16,
+    "totals": [
+      10,
+      8
+    ],
+    "oracle": 10,
+    "gap": 0,
+    "unique": [
+      2,
+      0
+    ],
+    "tied_pass": 8,
+    "tied_fail": 6
+  },
+  "both_orders_correct": {
+    "n": 16,
+    "totals": [
+      1,
+      2
+    ],
+    "oracle": 3,
+    "gap": 1,
+    "unique": [
+      1,
+      2
+    ],
+    "tied_pass": 0,
+    "tied_fail": 13
+  },
+  "numeric": {
+    "n": 8,
+    "totals": [
+      3,
+      5
+    ],
+    "oracle": 5,
+    "gap": 0,
+    "unique": [
+      0,
+      2
+    ],
+    "tied_pass": 3,
+    "tied_fail": 3
+  },
+  "by_model": {
+    "qwen2.5:0.5b": {
+      "transitions": {
+        "BB": 14,
+        "BA": 1,
+        "AA": 1
+      },
+      "same_content": 1,
+      "previous_B": 29,
+      "reversed_B": 14,
+      "errors": 0,
+      "invalid": 0,
+      "median_ttft_ms": 1344.7032999974908,
+      "latency_ms": 1738.3844499963743,
+      "total_ms": 46266.56509998429,
+      "decode_tokens_s": 20.146268701651078,
+      "memory_samples": [
+        [
+          {
+            "size": 404442624,
+            "vram": 0
+          }
+        ],
+        [
+          {
+            "size": 404442624,
+            "vram": 0
+          }
+        ],
+        [
+          {
+            "size": 404442624,
+            "vram": 0
+          }
+        ]
+      ],
+      "correct_by_group": {
+        "ar": [
+          4,
+          1
+        ],
+        "fr": [
+          2,
+          1
+        ],
+        "math": [
+          2,
+          0
+        ],
+        "python": [
+          2,
+          1
+        ]
+      }
+    },
+    "qwen2.5:1.5b": {
+      "transitions": {
+        "BB": 14,
+        "AB": 2
+      },
+      "same_content": 2,
+      "previous_B": 30,
+      "reversed_B": 16,
+      "errors": 0,
+      "invalid": 0,
+      "median_ttft_ms": 4143.175050001446,
+      "latency_ms": 4651.4509999979055,
+      "total_ms": 114548.56570000265,
+      "decode_tokens_s": 8.626606742476959,
+      "memory_samples": [
+        [
+          {
+            "size": 1009457664,
+            "vram": 0
+          }
+        ],
+        [
+          {
+            "size": 1009457664,
+            "vram": 0
+          }
+        ],
+        [
+          {
+            "size": 1009457664,
+            "vram": 0
+          }
+        ]
+      ],
+      "correct_by_group": {
+        "ar": [
+          2,
+          2
+        ],
+        "fr": [
+          2,
+          2
+        ],
+        "math": [
+          2,
+          0
+        ],
+        "python": [
+          2,
+          1
+        ]
+      }
+    }
+  },
+  "m2_suffix": {
+    "n": 24,
+    "totals": [
+      12,
+      13
+    ],
+    "oracle": 14,
+    "gap": 1,
+    "unique": [
+      1,
+      2
+    ],
+    "tied_pass": 11,
+    "tied_fail": 10
+  },
+  "m2_correct": {
+    "online": 13,
+    "frozen": 13
+  },
+  "same_arm_for_both": {
+    "denominator": 32,
+    "totals": [
+      17,
+      18
+    ],
+    "oracle": 19
+  }
+}

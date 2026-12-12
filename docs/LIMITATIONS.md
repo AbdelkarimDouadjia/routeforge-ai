@@ -1,25 +1,30 @@
-# RouteForge AI — Honest Limitations & Negative Findings
+# RouteForge AI — Honest Limitations & Negative Findings (v0.1 & v0.2)
 
-In strict adherence to scientific integrity, we explicitly report every limitation, boundary condition, and unfavorable empirical finding observed during E01–E16 and the Stage 8 independent audit:
+> Phase 3 supersedes claims of general safety and complete retention. Read the [stress tests](PHASE3_SAFETY.md) and [remaining work](PROJECT_HANDOVER.md).
 
-1. **No Online Bandit Beats an Ultra-Strong Cheap Fixed Model Under Narrow Headroom (`E06`, `(0.8, 0.2)`)**:
-   - On `xRouteBench` at `(\alpha=0.8, \beta=0.2)`, `honest_best_fixed` (`gpt-oss-120b`, `$0.1188/1k`, 47.6% acc) sits within `0.0160` of the **Domain Oracle** (`0.3567`). Under single-action bandit feedback, *no* online policy beat `0.3407`.
-   - `RouteForge-SGA` achieved `0.3335` on `blocks` (`-0.0072` vs fixed, slashing regret by 82% vs un-gated `DiscountedLinUCB` at `0.3007`) and `0.3202` on `interleaved` (`-0.0204` vs fixed, beating `LinUCB` at `0.2991` by `+0.0212`). This validates our core thesis: **detecting when NOT to route contextually is as important as contextual routing itself.**
+In strict adherence to scientific integrity, we explicitly document both what Phase 2 (`v0.2`) resolved from v0.1 and every boundary condition or unfavorable empirical finding that remains:
 
-2. **Canary Probe Overhead When Contextual Bandit Already Wins (`E06`, `(1.0, 0.0)`)**:
-   - At `(\alpha=1.0, \beta=0.0)`, `ForgeGuard`'s 4% `SAFE_FIXED` canary allocation costs a small ~0.002–0.003 utility tax compared to un-gated `DiscountedLinUCB` (`0.4775` vs `0.4805` on interleaved), while saving 38.3% cost vs `honest_best_fixed`.
+## What Phase 2 (`v0.2`) Resolved vs. v0.1
+- **Resolved**: Failing clean-environment GitHub Actions CI (both `xRouteBench` and `RouterBench` are now downloaded, cached, and SHA256-verified before `pytest`).
+- **Resolved**: Critical `ForgeGuard` delayed-feedback misattribution (`_last_decision_arm_source`) and selection-bias (`chosen_idx == safe_fix`) bugs (replaced with immutable `DecisionEvent`/`FeedbackEvent` + time-paired randomized blocks).
+- **Simulation only**: Uncalibrated repeated Welch `z=1.96` peeking (`37.5%` FPR in v0.1 → `0.0%` FPR & `100%` power with Waudby-Smith & Ramdas `EmpiricalBernsteinCS`).
+- **Measured improvement**: Retention on generic-heavy `frozen_test` after OOD bandit streams (cumulative decoupled Bayesian ridge improved post-stream accuracy `65.4% → 70.3%` on `xRouteBench (1.0,0.0)` and `75.0%` on `RouterBench (0.8,0.2)`).
+- **Resolved**: Zero detection of binary `{0,1}` label-flip poisoning in v0.1 (`0.0` quarantined → `132.7` quarantined by `RouteForge-Meta` and `49.7` by `RouteForge-SGA v0.2` via Bernoulli-LLR CUSUM with `0.0` clean false positives).
+- **Resolved**: Single-benchmark scope (`RouterBench` external 11-LLM validation added), in-memory API persistence (WAL SQLite added), and dry-run-only execution (live 2-model local `llama-server` CPU demo + live outage fallback verified).
 
-3. **Binary Label-Flip Poisoning Detection Sensitivity (`E09`)**:
-   - Our single-point residual threshold (`|y - q_hat| > 0.78`) reliably blocks out-of-range corrupted rewards (verified in unit tests), but recorded **`0.0` quarantines** on binary `{0, 1}` label-flip attacks in E09 because calibrated model predictions lie primarily in `[0.45, 0.75]`. Detecting subtle binary reward flipping in production requires **arm-level CUSUM / Page-Hinkley rate-shift detectors** rather than single-point residual thresholding.
-
-4. **Catastrophic Forgetting on Generic-Heavy Frozen Test After OOD-Dominated Bandit Streams (`E16`)**:
-   - The `xRouteBench` adaptation stream is 77.4% non-generic (`P1–P3`), whereas `frozen_test` is 79.5% generic (`P0`). Consequently, post-stream bandit checkpoints (`sga_post_bandit_stream = 0.6536`, `linucb_post_bandit_stream = 0.6416`) score lower on `frozen_test` than the warm-start checkpoint (`sga_warm_only = 0.7179`). This empirically motivates RouteForge's **versioned checkpointing, shadow evaluation, and rollback API (`/v1/policies/rollback`)** plus future replay-buffer anchoring.
-
-5. **Continuous Expensive LLM-as-a-Judge Evaluation Is Economically Net-Negative (`E14`)**:
-   - At `$0.005`/feedback (frontier LLM judge) evaluated on 100% of traffic, continuous judge spend (`$5.00/1k`) dwarfs serving savings (`$0.49/1k`). Online learning is only profitable when feedback comes from **free behavioral/unit-test signals**, **cheap small judges (`< $0.0004/eval`)**, or **sparse active sampling (`<= 10%`)**.
-
-6. **Single Benchmark Corpus & Offline Replay Scope**:
-   - All experiments use real cached LLM responses/tokens/latencies from `ulab-ai/xRouteBench` (18 open-weight models, 6 scenarios) with zero paid live API calls. Results should be cross-validated on `NPULH/LLMRouterBench` (proprietary frontier models) and `TwinRouterBench` (multi-step agent trajectories) before generalizing to frontier closed-API fleets.
-
-7. **In-Memory API Persistence**:
-   - The reference FastAPI server stores decisions, idempotency keys, and checkpoints in memory; multi-worker deployment requires an external database/KV backend.
+## Remaining Limitations & Honest Negative Findings in v0.2
+1. **Safety-vs-Upside Tradeoff on Medium-Headroom Streams (`P2_02`, `P2_03`)**:
+   - `RouteForge-Meta v0.2` uses a preregistered `warm_val` paired-lift gate (`lcb95 > +0.030`) to guarantee minimax safety across all 8 benchmark regimes (worst-case $\Delta = -0.0007$ vs. `honest_best_fixed`). On `xRouteBench (1.0, 0.0)`, where `warm_val` lift is below `+0.030`, it conservatively stays near `honest_best_fixed` (`0.4830`), leaving `+0.0165` contextual upside on the table compared to `RouteForge-SGA v0.2` (`0.4995`) and `OrcaRouter` (`0.5083`).
+   - On high-headroom `RouterBench (0.8, 0.2)`, `OrcaRouter` (`0.5380`/`0.5432`) and `ConservativeLinUCB` (`0.5391`/`0.5389`) slightly outperform `RouteForge-Meta v0.2` (`0.5323`/`0.5282`) by `~0.006–0.015` because they omit the ongoing time-paired safety canary tax (while taking `14×–16×` larger worst-case losses on `xRouteBench (0.8, 0.2)`).
+2. **Information-Theoretic Boundary of Binary Bernoulli-LLR CUSUM (`P2_06`)**:
+   - When an arm's predicted accuracy $\hat{p}_k(x) \approx 0.50$, flipping a binary label $y \mapsto 1-y$ leaves the marginal distribution nearly unchanged ($\text{KL}(\text{Bern}(1-p) \| \text{Bern}(p)) \to 0$ as $p \to 0.5$). Consequently, detection recall scales with prediction sharpness $|\hat{p} - 0.5|$ (`RouteForge-Meta` quarantines `132.7/500` flips vs. `49.7/500` for `RouteForge-SGA v0.2`, both at `0.0` clean false positives).
+3. **Price Shock Attribution vs. `PriceAwareFixed` (`P2_07`)**:
+   - Introducing `PriceAwareFixed` (`0.3252` post-shock, `$0.0575/1k`) shows that live registry price decoupling — rather than online bandit adaptation — accounts for the bulk of the `+0.105` utility advantage over a stale fixed model (`0.2206`). `RouteForge-Meta v0.2` (`0.3237`, `$0.0605/1k`) matches `PriceAwareFixed` within `0.0015`.
+4. **Finite Cold-Start Exploration Cost Under Strict Zero-Leakage Masking (`P2_08`)**:
+   - When historical token/cost statistics are strictly hidden for a newly onboarded model, exploring the unknown model incurs a real finite exploration cost (`RouteForge-SGA v0.2`: `0.2519` vs. never-onboarding fixed `0.2771`, while outperforming `DiscountedTracker` `0.2236` by `+0.0283`).
+5. **Continuous Expensive LLM-as-a-Judge Evaluation Remains Net-Negative (`P2_09`)**:
+   - Even at `10%` sparse sampling on real per-rate trajectories, a `$0.005`/eval frontier LLM judge yields ongoing `SA-CR = 1.279 > 1.0` (`ongoing_bep = None`). Online adaptation is only profitable with free behavioral/verifiable signals, cheap judges (`$0.0002`/eval → `34.2K` ongoing BEP at `25%` sampling), or bounded adaptation windows.
+6. **Offline Cached Replay vs. Live Commercial Traffic**:
+   - All `P2_01–P2_10` multi-seed benchmarks replay real cached LLM outputs/costs from `xRouteBench` and `RouterBench` with simulated operational shocks; `results/live_local_inference_demo.json` executes real open-weights local CPU models (`SmolLM2-135M`, `Qwen2.5-0.5B`) on 10 tasks + 1 live outage fallback. Neither constitutes measurements from a live commercial multi-tenant SaaS deployment.
+7. **Single-Node SQLite Persistence**:
+   - WAL-mode SQLite (`SQLiteStateStore`) ensures single-node crash recovery, atomic per-tenant budgets, and restart-safe idempotency, but horizontally scaled multi-replica deployments still require PostgreSQL/Redis and KMS-backed secret rotation.

@@ -1,0 +1,11 @@
+stream_mode,variant,util_mean,util_ci_low,util_ci_high,cost_per_1k_usd
+blocks,RouteForge-SGA (Full),0.333486,0.329858,0.337114,0.12376
+blocks,Ablation: No ForgeGuard,0.324342,0.315865,0.332818,0.13861
+blocks,Ablation: No Hierarchical Shrinkage,0.333315,0.328271,0.338359,0.11893
+blocks,Ablation: Coupled Scalar Cost,0.329948,0.327575,0.332321,0.13556
+blocks,Ablation: Static (No Online Updates),0.319027,0.317405,0.320649,0.09474
+interleaved,RouteForge-SGA (Full),0.320242,0.312426,0.328058,0.13479
+interleaved,Ablation: No ForgeGuard,0.312165,0.304908,0.319422,0.13259
+interleaved,Ablation: No Hierarchical Shrinkage,0.318592,0.308596,0.328589,0.13312
+interleaved,Ablation: Coupled Scalar Cost,0.325434,0.31573,0.335138,0.13326
+interleaved,Ablation: Static (No Online Updates),0.318271,0.316157,0.320386,0.09475

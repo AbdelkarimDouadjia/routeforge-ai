@@ -1,78 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="RouteForge AI Verified Benchmarks">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
   <defs>
-    <style>
-      text { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
-    </style>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111c30"/>
+    </linearGradient>
   </defs>
+  <rect width="1200" height="360" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="13" fill="none" stroke="#1e293b" stroke-width="1.5"/>
 
-  <rect x="0" y="0" width="1200" height="360" rx="14" fill="#0b1220" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Panel 1 -->
+  <rect x="14" y="16" width="420" height="328" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="24" y="42" font-size="13.5" font-weight="700" fill="#f8fafc">1. Minimax Worst-Case Regret (8 Regimes × 5 Seeds)</text>
+  <text x="24" y="59" font-size="10.5" fill="#94a3b8">Worst Δ vs honest_best_fixed across xRouteBench + RouterBench (closer to 0 is safer)</text>
+  <text x="24" y="98" font-size="11" font-weight="700" fill="#e2e8f0">RouteForge-Meta v0.2</text><rect x="172" y="87" width="3.0" height="15" rx="3" fill="#0f766e"/><text x="181.0" y="98" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0007</text><text x="24" y="128" font-size="11" font-weight="700" fill="#e2e8f0">RouteForge-SGA v0.2</text><rect x="172" y="117" width="15.3" height="15" rx="3" fill="#14b8a6"/><text x="193.3" y="128" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0082</text><text x="24" y="158" font-size="11" font-weight="500" fill="#e2e8f0">PriceAwareFixed</text><rect x="172" y="147" width="16.1" height="15" rx="3" fill="#64748b"/><text x="194.1" y="158" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0087</text><text x="24" y="188" font-size="11" font-weight="500" fill="#e2e8f0">OrcaRouter (2026)</text><rect x="172" y="177" width="18.8" height="15" rx="3" fill="#6366f1"/><text x="196.8" y="188" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0101</text><text x="24" y="218" font-size="11" font-weight="500" fill="#e2e8f0">ConservativeLinUCB</text><rect x="172" y="207" width="21.1" height="15" rx="3" fill="#8b5cf6"/><text x="199.1" y="218" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0114</text><text x="24" y="248" font-size="11" font-weight="500" fill="#e2e8f0">BaRP (2025)</text><rect x="172" y="237" width="36.3" height="15" rx="3" fill="#a855f7"/><text x="214.3" y="248" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0195</text><text x="24" y="278" font-size="11" font-weight="500" fill="#e2e8f0">WISERouter (2026)</text><rect x="172" y="267" width="62.9" height="15" rx="3" fill="#f59e0b"/><text x="240.9" y="278" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.0339</text><text x="24" y="308" font-size="11" font-weight="500" fill="#e2e8f0">DiscountedLinUCB</text><rect x="172" y="297" width="189.5" height="15" rx="3" fill="#ef4444"/><text x="367.5" y="308" font-size="10.5" font-family="monospace" fill="#cbd5e1">-0.1020</text>
 
-  <!-- Panel A card -->
-  <rect x="14" y="14" width="384" height="332" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-  <text x="30" y="38" fill="#f8fafc" font-size="13.5" font-weight="700">A. Offline Pareto Frontier (E04, N=3,432)</text>
-  <text x="30" y="55" fill="#94a3b8" font-size="11">Frozen test accuracy vs. spend ($/1k queries) across β</text>
+  <!-- Panel 2 -->
+  <rect x="446" y="16" width="374" height="328" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="458" y="42" font-size="13.5" font-weight="700" fill="#f8fafc">2. True 2D Pareto Hypervolume (P2_04)</text>
+  <text x="458" y="59" font-size="10.5" fill="#94a3b8">Untouched frozen_test across 7 β points (higher is better)</text>
+  <text x="458" y="85" font-size="12" font-weight="700" fill="#f8fafc">xRouteBench</text><text x="458" y="108" font-size="11" font-weight="500" fill="#cbd5e1">Fixed Env</text><rect x="536" y="97" width="112.1" height="15" rx="3" fill="#64748b"/><text x="654.1" y="108" font-size="11" font-family="monospace" fill="#f8fafc">0.6366</text><text x="458" y="136" font-size="11" font-weight="500" fill="#cbd5e1">LightGBM</text><rect x="536" y="125" width="131.5" height="15" rx="3" fill="#6366f1"/><text x="673.5" y="136" font-size="11" font-family="monospace" fill="#f8fafc">0.6516</text><text x="458" y="164" font-size="11" font-weight="700" fill="#cbd5e1">RouteForge</text><rect x="536" y="153" width="154.4" height="15" rx="3" fill="#14b8a6"/><text x="696.4" y="164" font-size="11" font-family="monospace" fill="#f8fafc">0.6693</text><text x="458" y="207" font-size="12" font-weight="700" fill="#f8fafc">RouterBench (Ext)</text><text x="458" y="230" font-size="11" font-weight="500" fill="#cbd5e1">Fixed Env</text><rect x="536" y="219" width="102.4" height="15" rx="3" fill="#64748b"/><text x="644.4" y="230" font-size="11" font-family="monospace" fill="#f8fafc">0.6291</text><text x="458" y="258" font-size="11" font-weight="500" fill="#cbd5e1">LightGBM</text><rect x="536" y="247" width="131.8" height="15" rx="3" fill="#6366f1"/><text x="673.8" y="258" font-size="11" font-family="monospace" fill="#f8fafc">0.6519</text><text x="458" y="286" font-size="11" font-weight="700" fill="#cbd5e1">RouteForge</text><rect x="536" y="275" width="196.8" height="15" rx="3" fill="#14b8a6"/><text x="738.8" y="286" font-size="11" font-family="monospace" fill="#f8fafc">0.7021</text>
+  <text x="458" y="328" font-size="10" fill="#94a3b8">RouteForge #1 HV on both corpora (+0.073 over Fixed on RouterBench)</text>
 
-  <!-- Panel A grid & axes -->
-  <g stroke="#1e293b" stroke-width="1">
-    <line x1="62" y1="298" x2="378" y2="298" stroke="#334155"/>
-    <line x1="62" y1="78" x2="62" y2="298" stroke="#334155"/>
-    <line x1="62" y1="248" x2="378" y2="248"/>
-    <line x1="62" y1="198" x2="378" y2="198"/>
-    <line x1="62" y1="148" x2="378" y2="148"/>
-    <line x1="62" y1="98" x2="378" y2="98"/>
-  </g>
-  <g fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace">
-    <text x="56" y="301" text-anchor="end">52%</text>
-    <text x="56" y="251" text-anchor="end">57%</text>
-    <text x="56" y="201" text-anchor="end">62%</text>
-    <text x="56" y="151" text-anchor="end">67%</text>
-    <text x="56" y="101" text-anchor="end">72%</text>
-    <text x="62" y="314" text-anchor="middle">$0.00</text>
-    <text x="161" y="314" text-anchor="middle">$0.20</text>
-    <text x="260" y="314" text-anchor="middle">$0.40</text>
-    <text x="358" y="314" text-anchor="middle">$0.60</text>
-  </g>
-  <polyline points="72.2,177.0 81.9,156.0 91.9,153.1 104.0,135.3 309.0,100.1" fill="none" stroke="#14b8a6" stroke-width="2.8"/><circle cx="72.2" cy="177.0" r="4.6" fill="#14b8a6" stroke="#0b1220" stroke-width="1.2"/><circle cx="81.9" cy="156.0" r="4.6" fill="#14b8a6" stroke="#0b1220" stroke-width="1.2"/><circle cx="91.9" cy="153.1" r="4.6" fill="#14b8a6" stroke="#0b1220" stroke-width="1.2"/><circle cx="104.0" cy="135.3" r="4.6" fill="#14b8a6" stroke="#0b1220" stroke-width="1.2"/><circle cx="309.0" cy="100.1" r="4.6" fill="#14b8a6" stroke="#0b1220" stroke-width="1.2"/><polyline points="78.8,159.1 89.2,153.9 110.3,141.7 143.3,133.8 258.6,131.6" fill="none" stroke="#60a5fa" stroke-width="2.0"/><circle cx="78.8" cy="159.1" r="3.4" fill="#60a5fa" stroke="none" stroke-width="1.2"/><circle cx="89.2" cy="153.9" r="3.4" fill="#60a5fa" stroke="none" stroke-width="1.2"/><circle cx="110.3" cy="141.7" r="3.4" fill="#60a5fa" stroke="none" stroke-width="1.2"/><circle cx="143.3" cy="133.8" r="3.4" fill="#60a5fa" stroke="none" stroke-width="1.2"/><circle cx="258.6" cy="131.6" r="3.4" fill="#60a5fa" stroke="none" stroke-width="1.2"/><polyline points="72.0,200.2 96.4,159.2 358.0,112.3" fill="none" stroke="#f59e0b" stroke-width="2.0"/><circle cx="72.0" cy="200.2" r="3.4" fill="#f59e0b" stroke="none" stroke-width="1.2"/><circle cx="96.4" cy="159.2" r="3.4" fill="#f59e0b" stroke="none" stroke-width="1.2"/><circle cx="358.0" cy="112.3" r="3.4" fill="#f59e0b" stroke="none" stroke-width="1.2"/><polyline points="72.2,192.6 72.2,192.8 72.2,192.5 72.2,192.3 91.1,268.4" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="72.2" cy="192.6" r="3.4" fill="#f87171" stroke="none" stroke-width="1.2"/><circle cx="72.2" cy="192.8" r="3.4" fill="#f87171" stroke="none" stroke-width="1.2"/><circle cx="72.2" cy="192.5" r="3.4" fill="#f87171" stroke="none" stroke-width="1.2"/><circle cx="72.2" cy="192.3" r="3.4" fill="#f87171" stroke="none" stroke-width="1.2"/><circle cx="91.1" cy="268.4" r="3.4" fill="#f87171" stroke="none" stroke-width="1.2"/>
-  <!-- Panel A compact legend -->
-  <g transform="translate(178, 224)">
-    <rect x="0" y="0" width="194" height="66" rx="6" fill="#0b1220" fill-opacity="0.9" stroke="#1e293b"/>
-    <circle cx="12" cy="14" r="3.5" fill="#14b8a6"/><text x="22" y="18" fill="#f8fafc" font-size="10.5" font-weight="600">RouteForge-SGA (offline)</text>
-    <circle cx="12" cy="30" r="3.5" fill="#60a5fa"/><text x="22" y="34" fill="#cbd5e1" font-size="10.5">LightGBM decoupled</text>
-    <circle cx="12" cy="46" r="3.5" fill="#f59e0b"/><text x="22" y="50" fill="#cbd5e1" font-size="10.5">Honest best fixed</text>
-    <circle cx="12" cy="60" r="3" fill="#f87171"/><text x="22" y="63" fill="#fca5a5" font-size="9.8">Winner kNN (Issue #210)</text>
-  </g>
-  <text x="220" y="334" text-anchor="middle" fill="#64748b" font-size="10.5">Cost ($ / 1,000 queries) — upper-left is better</text>
+  <!-- Panel 3 -->
+  <rect x="832" y="16" width="354" height="328" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="846" y="42" font-size="13.5" font-weight="700" fill="#f8fafc">3. Statistical Safety, CUSUM &amp; Live Local LLMs</text>
+  <text x="846" y="59" font-size="10.5" fill="#94a3b8">Verified from phase2_results.json &amp; live_local_inference_demo.json</text>
 
-  <!-- Panel B card -->
-  <rect x="410" y="14" width="388" height="332" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-  <text x="426" y="38" fill="#f8fafc" font-size="13.5" font-weight="700">B. Online Bandit Drift (E06, 5 Seeds)</text>
-  <text x="426" y="55" fill="#94a3b8" font-size="11">(0.8, 0.2) blocks · utility with student-t 95% CIs</text>
-  <g stroke="#1e293b" stroke-width="1">
-    <line x1="528" y1="78" x2="528" y2="302" stroke="#334155"/>
-    <line x1="608" y1="78" x2="608" y2="302"/>
-    <line x1="688" y1="78" x2="688" y2="302"/>
-    <line x1="768" y1="78" x2="768" y2="302"/>
-  </g>
-  <g fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace">
-    <text x="528" y="316" text-anchor="middle">0.24</text>
-    <text x="608" y="316" text-anchor="middle">0.28</text>
-    <text x="688" y="316" text-anchor="middle">0.32</text>
-    <text x="768" y="316" text-anchor="middle">0.36</text>
-  </g>
-  <text x="520" y="102" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500">Best Fixed (Ref)</text><rect x="528" y="88" width="201.3" height="20" rx="4" fill="#f59e0b" fill-opacity="0.88"/><line x1="729.3" y1="98" x2="729.3" y2="98" stroke="#f8fafc" stroke-width="1.8"/><line x1="729.3" y1="94" x2="729.3" y2="102" stroke="#f8fafc" stroke-width="1.4"/><line x1="729.3" y1="94" x2="729.3" y2="102" stroke="#f8fafc" stroke-width="1.4"/><text x="735.3" y="102" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.3407</text><text x="520" y="137" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700">RouteForge-SGA</text><rect x="528" y="123" width="187.0" height="20" rx="4" fill="#14b8a6" fill-opacity="0.88"/><line x1="707.7" y1="133" x2="722.2" y2="133" stroke="#f8fafc" stroke-width="1.8"/><line x1="707.7" y1="129" x2="707.7" y2="137" stroke="#f8fafc" stroke-width="1.4"/><line x1="722.2" y1="129" x2="722.2" y2="137" stroke="#f8fafc" stroke-width="1.4"/><text x="728.2" y="137" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.3335</text><text x="520" y="172" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500">Winner kNN</text><rect x="528" y="158" width="172.0" height="20" rx="4" fill="#94a3b8" fill-opacity="0.88"/><line x1="692.0" y1="168" x2="708.1" y2="168" stroke="#f8fafc" stroke-width="1.8"/><line x1="692.0" y1="164" x2="692.0" y2="172" stroke="#f8fafc" stroke-width="1.4"/><line x1="708.1" y1="164" x2="708.1" y2="172" stroke="#f8fafc" stroke-width="1.4"/><text x="714.1" y="172" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.3260</text><text x="520" y="207" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500">Disc. Tracker</text><rect x="528" y="193" width="141.5" height="20" rx="4" fill="#64748b" fill-opacity="0.88"/><line x1="655.7" y1="203" x2="683.4" y2="203" stroke="#f8fafc" stroke-width="1.8"/><line x1="655.7" y1="199" x2="655.7" y2="207" stroke="#f8fafc" stroke-width="1.4"/><line x1="683.4" y1="199" x2="683.4" y2="207" stroke="#f8fafc" stroke-width="1.4"/><text x="689.4" y="207" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.3108</text><text x="520" y="242" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500">Disc. LinUCB</text><rect x="528" y="228" width="121.5" height="20" rx="4" fill="#60a5fa" fill-opacity="0.88"/><line x1="629.8" y1="238" x2="669.1" y2="238" stroke="#f8fafc" stroke-width="1.8"/><line x1="629.8" y1="234" x2="629.8" y2="242" stroke="#f8fafc" stroke-width="1.4"/><line x1="669.1" y1="234" x2="669.1" y2="242" stroke="#f8fafc" stroke-width="1.4"/><text x="675.1" y="242" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.3007</text><text x="520" y="277" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500">Reward kNN</text><rect x="528" y="263" width="58.4" height="20" rx="4" fill="#f87171" fill-opacity="0.88"/><line x1="577.7" y1="273" x2="595.1" y2="273" stroke="#f8fafc" stroke-width="1.8"/><line x1="577.7" y1="269" x2="577.7" y2="277" stroke="#f8fafc" stroke-width="1.4"/><line x1="595.1" y1="269" x2="595.1" y2="277" stroke="#f8fafc" stroke-width="1.4"/><text x="601.1" y="277" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">0.2692</text>
-  <text x="648" y="334" text-anchor="middle" fill="#2dd4bf" font-size="10.5" font-weight="600">ForgeGuard cuts regret vs. fixed by 82.1% over LinUCB</text>
+  <rect x="846" y="76" width="326" height="76" rx="8" fill="#132033" stroke="#1e3a5f"/>
+  <text x="858" y="96" font-size="11.5" font-weight="700" fill="#5eead4">P2_01 Anytime-Valid Empirical-Bernstein CS</text>
+  <text x="858" y="116" font-size="11" fill="#cbd5e1">v0.1 Welch Peeking FPR: <tspan fill="#f87171" font-weight="700">37.5%</tspan> → v0.2 CS: <tspan fill="#34d399" font-weight="700">0.0%</tspan></text>
+  <text x="858" y="136" font-size="11" fill="#cbd5e1">Shift Detection Power: <tspan fill="#34d399" font-weight="700">100.0%</tspan> (median 130 pairs)</text>
 
-  <!-- Panel C card -->
-  <rect x="810" y="14" width="376" height="332" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-  <text x="826" y="38" fill="#f8fafc" font-size="13.5" font-weight="700">C. 3×–4× Price Hike Shock (E10)</text>
-  <text x="826" y="55" fill="#94a3b8" font-size="11">Post-hike utility (3 seeds, 95% CI) &amp; spend/1k</text>
-  <g stroke="#1e293b" stroke-width="1">
-    <line x1="842" y1="272" x2="1172" y2="272" stroke="#334155"/>
-    <line x1="842" y1="226" x2="1172" y2="226"/>
-    <line x1="842" y1="181" x2="1172" y2="181"/>
-    <line x1="842" y1="136" x2="1172" y2="136"/>
-    <line x1="842" y1="90" x2="1172" y2="90"/>
-  </g>
-  <rect x="859" y="146.4" width="46" height="125.6" rx="5" fill="#14b8a6" fill-opacity="0.88"/><line x1="882" y1="125.4" x2="882" y2="167.5" stroke="#f8fafc" stroke-width="1.8"/><line x1="877" y1="125.4" x2="887" y2="125.4" stroke="#f8fafc" stroke-width="1.5"/><line x1="877" y1="167.5" x2="887" y2="167.5" stroke="#f8fafc" stroke-width="1.5"/><text x="882" y="118.4" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">0.290</text><text x="882" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10.5">SGA Decoupled</text><text x="882" y="303" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">$0.163/1k</text><rect x="937" y="148.3" width="46" height="123.7" rx="5" fill="#38bdf8" fill-opacity="0.88"/><line x1="960" y1="109.1" x2="960" y2="187.6" stroke="#f8fafc" stroke-width="1.8"/><line x1="955" y1="109.1" x2="965" y2="109.1" stroke="#f8fafc" stroke-width="1.5"/><line x1="955" y1="187.6" x2="965" y2="187.6" stroke="#f8fafc" stroke-width="1.5"/><text x="960" y="102.1" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">0.289</text><text x="960" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10.5">SGA Coupled</text><text x="960" y="303" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">$0.181/1k</text><rect x="1015" y="162.1" width="46" height="109.9" rx="5" fill="#818cf8" fill-opacity="0.88"/><line x1="1038" y1="122.6" x2="1038" y2="201.6" stroke="#f8fafc" stroke-width="1.8"/><line x1="1033" y1="122.6" x2="1043" y2="122.6" stroke="#f8fafc" stroke-width="1.5"/><line x1="1033" y1="201.6" x2="1043" y2="201.6" stroke="#f8fafc" stroke-width="1.5"/><text x="1038" y="115.6" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">0.277</text><text x="1038" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10.5">LinUCB Scalar</text><text x="1038" y="303" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">$0.225/1k</text><rect x="1093" y="225.8" width="46" height="46.2" rx="5" fill="#f59e0b" fill-opacity="0.88"/><line x1="1116" y1="202.0" x2="1116" y2="249.5" stroke="#f8fafc" stroke-width="1.8"/><line x1="1111" y1="202.0" x2="1121" y2="202.0" stroke="#f8fafc" stroke-width="1.5"/><line x1="1111" y1="249.5" x2="1121" y2="249.5" stroke="#f8fafc" stroke-width="1.5"/><text x="1116" y="195.0" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">0.221</text><text x="1116" y="288" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Best Fixed</text><text x="1116" y="303" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">$0.476/1k</text>
-  <text x="998" y="334" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="600">+0.0697 post-hike utility · -65.8% spend vs. fixed</text>
+  <rect x="846" y="164" width="326" height="76" rx="8" fill="#132033" stroke="#1e3a5f"/>
+  <text x="858" y="184" font-size="11.5" font-weight="700" fill="#5eead4">P2_06 Binary {0,1} Poison Bernoulli-CUSUM</text>
+  <text x="858" y="204" font-size="11" fill="#cbd5e1">Quarantined (500 flips): v0.1 <tspan fill="#f87171" font-weight="700">0.0</tspan> → Meta <tspan fill="#34d399" font-weight="700">132.7</tspan> / SGA <tspan fill="#34d399" font-weight="700">49.7</tspan></text>
+  <text x="858" y="224" font-size="11" fill="#cbd5e1">Clean &amp; 15%-Noisy False Quarantines: <tspan fill="#34d399" font-weight="700">0.0</tspan> (0.0% FPR)</text>
+
+  <rect x="846" y="252" width="326" height="76" rx="8" fill="#132033" stroke="#1e3a5f"/>
+  <text x="858" y="272" font-size="11.5" font-weight="700" fill="#5eead4">Real Live Local 2-LLM Execution (CPU GGUF)</text>
+  <text x="858" y="292" font-size="11" fill="#cbd5e1">SmolLM2-135M + Qwen2.5-0.5B: <tspan fill="#34d399" font-weight="700">90%</tspan> (9/10) · 3.30ms route</text>
+  <text x="858" y="312" font-size="11" fill="#cbd5e1">SQLite WAL + Live Outage Fallback: <tspan fill="#34d399" font-weight="700">VERIFIED</tspan> (port kill → fallback)</text>
 </svg>

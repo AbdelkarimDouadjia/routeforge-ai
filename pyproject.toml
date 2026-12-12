@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "routeforge-ai"
-version = "0.1.0"
+version = "0.3.0"
 description = "Evidence-driven, uncertainty-gated adaptive LLM routing and evaluation infrastructure"
 readme = "README.md"
 license = { text = "MIT" }
@@ -28,6 +28,7 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "hypothesis>=6.100",
+    "httpx2>=2.18",  # Starlette TestClient transport; avoids its httpx deprecation path
 ]
 
 [project.scripts]

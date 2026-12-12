@@ -1,0 +1,110 @@
+diff --git a/llmrouter/models/knnrouter/router.py b/llmrouter/models/knnrouter/router.py
+--- a/llmrouter/models/knnrouter/router.py
++++ b/llmrouter/models/knnrouter/router.py
+@@ -9,2 +9,3 @@
+ from llmrouter.models.meta_router import MetaRouter
++from llmrouter.utils.dataframe_utils import knn_training_rows
+ from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance
+@@ -33,2 +34,3 @@
+     optional:
++      tie_breaking: first  # or cheapest, requiring numeric cost for tied winners
+       knn_model_path: "configs/knn_model.pkl"
+@@ -57,6 +59,6 @@
+
+-        # Select the best-performing model for each query
+-        routing_best = self.routing_data_train.loc[
+-            self.routing_data_train.groupby("query")["performance"].idxmax()
+-        ].reset_index(drop=True)
++        routing_best = knn_training_rows(
++            self.routing_data_train,
++            (self.cfg.get("optional") or {}).get("tie_breaking", "first"),
++        )
+
+diff --git a/llmrouter/utils/dataframe_utils.py b/llmrouter/utils/dataframe_utils.py
+--- a/llmrouter/utils/dataframe_utils.py
++++ b/llmrouter/utils/dataframe_utils.py
+@@ -16 +16,28 @@
+     return df
++
++
++def knn_training_rows(frame, tie_breaking="first"):
++    """Keep idxmax semantics by default. Cheapest uses exact ties and explicit cost."""
++    if tie_breaking not in ("first", "cheapest"):
++        raise ValueError("tie_breaking must be first or cheapest")
++    rows = frame.reset_index(drop=True)
++    indices = rows.groupby("query")["performance"].idxmax()
++    if tie_breaking == "cheapest":
++        import math
++        from numbers import Real
++
++        maximum = rows.groupby("query")["performance"].transform("max")
++        top = rows[rows["performance"].eq(maximum)]
++        ties = top[top.duplicated("query", keep=False)]
++        if len(ties):
++            if "cost" not in ties or not all(
++                isinstance(c, Real) and not isinstance(c, bool)
++                and math.isfinite(c) and c >= 0 for c in ties["cost"]
++            ):
++                raise ValueError("Tied winners require finite non-negative numeric cost")
++            if ties["model_name"].isna().any():
++                raise ValueError("Tied winners require model names")
++            ordered = ties.sort_values(["cost", "model_name"], kind="stable")
++            chosen = ordered.drop_duplicates("query")
++            indices.loc[chosen["query"]] = chosen.index.to_numpy()
++    return rows.loc[indices].reset_index(drop=True)
+diff --git a/tests/test_knn_tie_breaking.py b/tests/test_knn_tie_breaking.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_knn_tie_breaking.py
+@@ -0,0 +1,51 @@
++"""Small, offline checks for the kNN training label rule."""
++from pathlib import Path
++import runpy
++
++import pandas as pd
++import pytest
++
++
++pick = runpy.run_path(
++    str(Path(__file__).resolve().parents[1] / "llmrouter/utils/dataframe_utils.py")
++)["knn_training_rows"]
++
++
++def rows():
++    return pd.DataFrame(dict(query=["z", "z", "a", "a"], model_name=["Z", "B", "A", "B"],
++                             performance=[1., 1., 1., 0.], cost=[.3, .1, .2, .01]))
++
++
++def test_default_order_and_nonunique_index():
++    d = rows()
++    legacy = d.loc[d.groupby("query").performance.idxmax()].reset_index(drop=True)
++    pd.testing.assert_frame_equal(pick(d), legacy)
++    d.index = [0, 0, 1, 1]
++    pd.testing.assert_frame_equal(pick(d), legacy)
++    assert pick(d, "cheapest").model_name.tolist() == ["A", "B"]
++
++
++def test_exact_ties_only_and_equal_cost_order():
++    d = rows()
++    d.loc[0, "cost"] = .1
++    for frame in (d, d.iloc[::-1]):
++        assert pick(frame, "cheapest").model_name.tolist() == ["A", "B"]
++    d.loc[1, "performance"] = .99999
++    assert pick(d, "cheapest").model_name.tolist() == ["A", "Z"]
++
++
++@pytest.mark.parametrize("bad", [None, -1, float("inf"), "0.01", True])
++def test_bad_price(bad):
++    d = rows()
++    d["cost"] = d["cost"].astype(object)
++    d.loc[0, "cost"] = bad
++    with pytest.raises(ValueError, match="cost"):
++        pick(d, "cheapest")
++
++
++def test_no_silent_fallback():
++    d = rows().drop(columns="cost")
++    with pytest.raises(ValueError, match="cost"):
++        pick(d, "cheapest")
++    with pytest.raises(ValueError, match="tie_breaking"):
++        pick(d, "unsupported")

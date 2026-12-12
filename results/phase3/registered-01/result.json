@@ -1,0 +1,112 @@
+{
+  "selective_harm": {
+    "realized": -0.149197,
+    "visible": 0.3431383556667678,
+    "observed_fraction": 0.41501299999999997,
+    "oracle_ipw": -0.149197,
+    "target": -0.14999999999999994,
+    "budgets": {
+      "0.25": {
+        "decisions": {
+          "retain_baseline": 487,
+          "collect_more": 13
+        },
+        "covered": 500,
+        "favor_ci": [
+          0.0,
+          0.007350610051907784
+        ],
+        "simultaneous_one_sided": [
+          0.0,
+          0.008725760901595842
+        ],
+        "mean_width": 0.19632837563184483,
+        "mean_requests": 500.0,
+        "mean_returned": 500.0,
+        "mean_cost": 0.1
+      }
+    }
+  },
+  "random_gain": {
+    "realized": 0.15136000000000002,
+    "visible": 0.15069002564053263,
+    "observed_fraction": 0.24994999999999998,
+    "oracle_ipw": 0.14994300000000002,
+    "target": 0.14999999999999994,
+    "budgets": {
+      "0.25": {
+        "decisions": {
+          "favor_challenger": 407,
+          "collect_more": 93
+        },
+        "covered": 500,
+        "favor_ci": [
+          0.7770718175890181,
+          0.8471649082423204
+        ],
+        "simultaneous_one_sided": [
+          0.7716985713628387,
+          0.851535348846924
+        ],
+        "mean_width": 0.2658307169626076,
+        "mean_requests": 500.0,
+        "mean_returned": 500.0,
+        "mean_cost": 0.1
+      }
+    }
+  },
+  "policy_null": {
+    "realized": 0.0002349999999999999,
+    "visible": -0.0002978744265252523,
+    "observed_fraction": 0.17958600000000002,
+    "oracle_ipw": null,
+    "target": 0.0,
+    "budgets": {
+      "0.25": {
+        "decisions": {
+          "collect_more": 500
+        },
+        "covered": 500,
+        "favor_ci": [
+          0.0,
+          0.007350610051907784
+        ],
+        "simultaneous_one_sided": [
+          0.0,
+          0.008725760901595842
+        ],
+        "mean_width": 0.40113893923883825,
+        "mean_requests": 500.0,
+        "mean_returned": 500.0,
+        "mean_cost": 0.1
+      }
+    }
+  },
+  "bad_audit": {
+    "realized": -0.149837,
+    "visible": 0.3426394248400065,
+    "observed_fraction": 0.415477,
+    "oracle_ipw": -0.149837,
+    "target": -0.14999999999999994,
+    "budgets": {
+      "0.25": {
+        "decisions": {
+          "unresolved_feedback": 500
+        },
+        "covered": 500,
+        "favor_ci": [
+          0.0,
+          0.007350610051907784
+        ],
+        "simultaneous_one_sided": [
+          0.0,
+          0.008725760901595842
+        ],
+        "mean_width": 0.7364219268664367,
+        "mean_requests": 500.0,
+        "mean_returned": 0.0,
+        "mean_cost": 0.1
+      }
+    }
+  }
+}

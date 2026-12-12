@@ -79,15 +79,34 @@ class FixedModelPolicy(RoutingPolicy):
             util = compute_utility(p_ref, c_ref, self.alpha, self.beta, self.cost_scale).mean(axis=0)
             self.ranked_indices = np.argsort(-util).tolist()
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
+        eff_a = self.alpha if alpha is None else float(alpha)
+        eff_b = self.beta if beta is None else float(beta)
         elig_set = set(eligible_indices)
-        chosen = next(i for i in self.ranked_indices if i in elig_set)
+        if alpha is not None or beta is not None:
+            if self.mode in ("cheapest", "most_expensive"):
+                chosen = next(i for i in self.ranked_indices if i in elig_set)
+            else:
+                chosen = max(
+                    eligible_indices,
+                    key=lambda i: eff_a * self.mean_perf[i] - eff_b * self.mean_cost[i] / self.cost_scale,
+                )
+        else:
+            chosen = next(i for i in self.ranked_indices if i in elig_set)
         q_map = {self.model_names[i]: float(self.mean_perf[i]) for i in eligible_indices}
         c_map = {self.model_names[i]: float(self.mean_cost[i]) for i in eligible_indices}
         u_map = {
-            self.model_names[i]: float(self.alpha * self.mean_perf[i] - self.beta * self.mean_cost[i] / self.cost_scale)
+            self.model_names[i]: float(eff_a * self.mean_perf[i] - eff_b * self.mean_cost[i] / self.cost_scale)
             for i in eligible_indices
         }
+        ev = self._build_decision_event(
+            decision_id, tenant_id, decision_timestamp, self.mode.upper(), 1.0,
+            chosen, 1.0, 1.0, registry, eligible_indices, eff_a, eff_b,
+            q_map[self.model_names[chosen]], c_map[self.model_names[chosen]], u_map[self.model_names[chosen]],
+        )
         return RoutingDecision(
             model_index=chosen,
             model_name=self.model_names[chosen],
@@ -99,6 +118,10 @@ class FixedModelPolicy(RoutingPolicy):
             policy_mode=self.mode.upper(),
             policy_version=self.policy_version,
             reason_codes=[f"fixed_policy:{self.mode}"],
+            decision_id=ev.decision_id,
+            assigned_strategy=self.mode.upper(),
+            strategy_propensity=1.0,
+            event=ev,
         )
 
 
@@ -108,9 +131,18 @@ class UniformRandomPolicy(RoutingPolicy):
     def fit_warm_start(self, X, perf, in_tokens, out_tokens, costs, registry, **kwargs) -> None:
         return None
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
+        eff_a = self.alpha if alpha is None else float(alpha)
+        eff_b = self.beta if beta is None else float(beta)
         chosen = int(self.rng.choice(eligible_indices))
         p = 1.0 / len(eligible_indices)
+        ev = self._build_decision_event(
+            decision_id, tenant_id, decision_timestamp, "RANDOM", 1.0,
+            chosen, p, p, registry, eligible_indices, eff_a, eff_b, 0.5, 0.0, 0.0,
+        )
         return RoutingDecision(
             model_index=chosen,
             model_name=self.model_names[chosen],
@@ -122,6 +154,10 @@ class UniformRandomPolicy(RoutingPolicy):
             policy_mode="RANDOM",
             policy_version=self.policy_version,
             reason_codes=["uniform_random_eligible"],
+            decision_id=ev.decision_id,
+            assigned_strategy="RANDOM",
+            strategy_propensity=1.0,
+            event=ev,
         )
 
 
@@ -198,7 +234,10 @@ class WinnerKNNPolicy(RoutingPolicy):
         self._pending_X.clear()
         self._pending_y.clear()
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
         if len(self._pending_X) >= self._refit_every:
             self._flush()
         xn = x / max(float(np.linalg.norm(x)), 1e-12)
@@ -233,6 +272,7 @@ class WinnerKNNPolicy(RoutingPolicy):
     def observe_bandit(
         self, x, chosen_idx, observed_perf, observed_in_tokens, observed_out_tokens,
         observed_cost, propensity, registry, is_poison_suspect=False,
+        decision_event=None, feedback_timestamp=None,
     ) -> None:
         if not self.incremental:
             return
@@ -285,7 +325,10 @@ class RewardRegressionKNNPolicy(RoutingPolicy):
         self._pending_X.clear()
         self._pending_U.clear()
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
         if len(self._pending_X) >= self._refit_every:
             self._flush()
         xn = x / max(float(np.linalg.norm(x)), 1e-12)
@@ -324,6 +367,7 @@ class RewardRegressionKNNPolicy(RoutingPolicy):
     def observe_bandit(
         self, x, chosen_idx, observed_perf, observed_in_tokens, observed_out_tokens,
         observed_cost, propensity, registry, is_poison_suspect=False,
+        decision_event=None, feedback_timestamp=None,
     ) -> None:
         if not self.incremental:
             return
@@ -383,7 +427,12 @@ class LightGBMRewardCostPolicy(RoutingPolicy):
             self._out_smear[k] = float(np.clip(np.mean(np.exp(resid)), 1.0, 2.5))
             self._out_models.append(out_r)
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
+        eff_a = self.alpha if alpha is None else float(alpha)
+        eff_b = self.beta if beta is None else float(beta)
         x2 = x.reshape(1, -1)
         est_in = float(est_input_tokens) if est_input_tokens is not None else float(np.expm1(np.clip(self._in_model.predict(x2)[0], 0.0, 12.0)))
         q_map, c_map, u_map = {}, {}, {}
@@ -393,7 +442,7 @@ class LightGBMRewardCostPolicy(RoutingPolicy):
             q = float(np.clip(self._q_models[i].predict(x2)[0], 0.0, 1.0))
             est_out = float(np.expm1(np.clip(self._out_models[i].predict(x2)[0], 0.0, 10.0))) * self._out_smear[i]
             c = registry.compute_cost(m, est_in, est_out)
-            u = self.alpha * q - self.beta * (c / self.cost_scale)
+            u = eff_a * q - eff_b * (c / self.cost_scale)
             q_map[m] = q
             c_map[m] = c
             u_map[m] = u
@@ -486,9 +535,14 @@ class DiscountedTrackerPolicy(RoutingPolicy):
         unc = np.sqrt(1.0 / np.maximum(denom, 1.0))
         return q_hat, c_hat, unc
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
+        eff_a = self.alpha if alpha is None else float(alpha)
+        eff_b = self.beta if beta is None else float(beta)
         q_hat, c_hat, unc = self._arm_estimates(registry, est_input_tokens)
-        u_hat = self.alpha * q_hat - self.beta * (c_hat / self.cost_scale)
+        u_hat = eff_a * q_hat - eff_b * (c_hat / self.cost_scale)
         scores = u_hat + (self.ucb_c * unc if allow_explore else 0.0)
 
         greedy = max(eligible_indices, key=lambda i: scores[i])
@@ -503,6 +557,11 @@ class DiscountedTrackerPolicy(RoutingPolicy):
             chosen = greedy
             prop = 1.0
 
+        ev = self._build_decision_event(
+            decision_id, tenant_id, decision_timestamp, "NONCONTEXTUAL_TRACKER", 1.0,
+            chosen, prop, prop, registry, eligible_indices, eff_a, eff_b,
+            float(q_hat[chosen]), float(c_hat[chosen]), float(u_hat[chosen]),
+        )
         return RoutingDecision(
             model_index=chosen,
             model_name=self.model_names[chosen],
@@ -514,11 +573,21 @@ class DiscountedTrackerPolicy(RoutingPolicy):
             policy_mode="NONCONTEXTUAL_TRACKER",
             policy_version=self.policy_version,
             reason_codes=["discounted_noncontextual_tracker"],
+            decision_id=ev.decision_id,
+            model_probabilities={
+                self.model_names[i]: ((1-self.epsilon if i == greedy else 0) + self.epsilon/k_elig)
+                if allow_explore and k_elig > 1 else float(i == greedy)
+                for i in eligible_indices
+            },
+            assigned_strategy="NONCONTEXTUAL_TRACKER",
+            strategy_propensity=1.0,
+            event=ev,
         )
 
     def observe_bandit(
         self, x, chosen_idx, observed_perf, observed_in_tokens, observed_out_tokens,
         observed_cost, propensity, registry, is_poison_suspect=False,
+        decision_event=None, feedback_timestamp=None,
     ) -> None:
         self.t += 1
         self.n_eff *= self.gamma
@@ -601,7 +670,12 @@ class DiscountedLinUCBPolicy(RoutingPolicy):
             resid = y_log - X @ self.out_theta[k]
             self.out_smear[k] = float(np.clip(np.mean(np.exp(resid)), 1.0, 2.5))
 
-    def select(self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None) -> RoutingDecision:
+    def select(
+        self, x, eligible_indices, registry, allow_explore=True, est_input_tokens=None,
+        alpha=None, beta=None, decision_id=None, tenant_id="default", decision_timestamp=None,
+    ) -> RoutingDecision:
+        eff_a = self.alpha if alpha is None else float(alpha)
+        eff_b = self.beta if beta is None else float(beta)
         est_in = float(est_input_tokens) if est_input_tokens is not None else float(np.expm1(np.clip(float(x @ self.in_theta), 0.0, 12.0)))
         elig = np.asarray(eligible_indices, dtype=int)
         all_elig = len(elig) == self.n_models
@@ -625,7 +699,7 @@ class DiscountedLinUCBPolicy(RoutingPolicy):
                 q = float(np.clip(u, 0.0, 1.0))
             else:
                 q = float(np.clip(raw_pred[idx_pos], 0.0, 1.0))
-                u = self.alpha * q - self.beta * (c / self.cost_scale)
+                u = eff_a * q - eff_b * (c / self.cost_scale)
             q_map[m] = q
             c_map[m] = c
             u_map[m] = u
@@ -670,6 +744,7 @@ class DiscountedLinUCBPolicy(RoutingPolicy):
     def observe_bandit(
         self, x, chosen_idx, observed_perf, observed_in_tokens, observed_out_tokens,
         observed_cost, propensity, registry, is_poison_suspect=False,
+        decision_event=None, feedback_timestamp=None,
     ) -> None:
         target = (
             float(self.alpha * observed_perf - self.beta * (observed_cost / self.cost_scale))
@@ -681,14 +756,13 @@ class DiscountedLinUCBPolicy(RoutingPolicy):
     def observe_full_info(self, x, perf_vec, in_tokens_vec, out_tokens_vec, cost_vec, registry) -> None:
         u_vec = compute_utility(perf_vec, cost_vec, self.alpha, self.beta, self.cost_scale)
         targets = u_vec if self.coupled_reward else perf_vec
-        # Vectorized update across all K arms
         A_scaled = self.A_inv / self.gamma
         dmax = np.max(np.diagonal(A_scaled, axis1=1, axis2=2), axis=1)
         cap = 2.0 / self.ridge_lambda
         scale = np.where(dmax > cap, cap / np.maximum(dmax, 1e-12), 1.0)
         A_scaled = A_scaled * scale[:, None, None]
-        Ax = np.einsum("kij,j->ki", A_scaled, x)
-        denom = 1.0 + np.einsum("ki,i->k", Ax, x)
-        self.A_inv = A_scaled - np.einsum("ki,kj->kij", Ax, Ax) / np.maximum(denom[:, None, None], 1e-12)
+        Ax = A_scaled @ x
+        denom = 1.0 + (Ax @ x)
+        self.A_inv = A_scaled - (Ax[:, :, None] * Ax[:, None, :]) / np.maximum(denom[:, None, None], 1e-12)
         self.b_vec = self.gamma * self.b_vec + targets[:, None] * x[None, :]
-        self.theta = np.einsum("kij,kj->ki", self.A_inv, self.b_vec)
+        self.theta = (self.A_inv @ self.b_vec[:, :, None])[:, :, 0]

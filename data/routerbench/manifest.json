@@ -1,0 +1,10 @@
+{
+  "dataset": "withmartian/routerbench",
+  "source": "https://huggingface.co/datasets/withmartian/routerbench/resolve/main",
+  "files": {
+    "routerbench_0shot.pkl": {
+      "bytes": 99567659,
+      "sha256": "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d"
+    }
+  }
+}

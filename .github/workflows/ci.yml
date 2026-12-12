@@ -2,21 +2,74 @@ name: RouteForge CI
 
 on:
   push:
-    branches: [main]
+    branches: ["main", "v0.2-*", "v0.3-*", "research/*"]
   pull_request:
-    branches: [main]
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.12"
+          # verify_m2 reads frozen inputs at the recorded Milestone 2 revision.
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.1"
+          cache: "pip"
+          cache-dependency-path: requirements-windows-py312.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install -e ".[dev]"
-      - name: Run behavioral, leakage, security, and API tests
-        run: pytest -v
+          python -m pip install -r requirements-windows-py312.txt -e ".[dev]"
+          python -m pip check
+      - name: Cache xRouteBench dataset
+        uses: actions/cache@v6
+        with:
+          path: |
+            data/xroutebench/llm_candidates
+            data/xroutebench/llmrouter_generic
+            data/xroutebench/memory_locomo
+            data/xroutebench/memory_longmemeval
+            data/xroutebench/timeseries
+            data/xroutebench/multimodal_mathvista
+            data/xroutebench/multimodal_geometry3k
+            data/xroutebench/README.md
+          key: xroutebench-${{ hashFiles('data/xroutebench/manifest.json') }}
+      - name: Download & SHA256-verify xRouteBench dataset
+        run: python scripts/download_xroutebench.py --strict-manifest
+      - name: Cache RouterBench external dataset
+        uses: actions/cache@v6
+        with:
+          path: data/routerbench/routerbench_0shot.pkl
+          key: routerbench-${{ hashFiles('data/routerbench/manifest.json') }}
+      - name: Download & SHA256-verify RouterBench dataset
+        run: python scripts/download_routerbench.py --strict-manifest
+      - name: Run full test suite (behavioral, integrity, leakage, concurrency, security, API)
+        run: python -m pytest --strict-markers -ra
+      - name: Verify recorded research evidence
+        run: python scripts/verify_m2.py
+      - name: Regrade archived local answers and verify release receipt
+        run: python scripts/verify_m3.py
+      - name: Check hard process exits and retries
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/check_crash_recovery.py
+      - name: Check durable settlement after termination
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/check_attempt_crashes.py
+      - name: Reproduce finite-panel and synthetic studies
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        run: python scripts/verify_m3.py --recompute

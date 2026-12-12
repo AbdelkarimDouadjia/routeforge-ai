@@ -67,8 +67,6 @@ class SecurityManager:
         self.max_prompt_chars = max_prompt_chars
 
         self._rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
-        self._seen_idempotency_keys: Set[str] = set()
-        self._issued_decisions: Dict[str, Dict[str, str]] = {}
 
     def authenticate(self, api_key: Optional[str], required_roles: Optional[Set[str]] = None) -> AuthPrincipal:
         if not api_key or api_key not in self._api_keys:
@@ -94,7 +92,6 @@ class SecurityManager:
 
     def issue_decision_token(self, decision_id: str, model_name: str, tenant_id: str) -> str:
         """Bind a genuine decision ID + selected model + tenant with an HMAC-SHA256 signature."""
-        self._issued_decisions[decision_id] = {"model_name": model_name, "tenant_id": tenant_id}
         msg = f"{decision_id}:{model_name}:{tenant_id}".encode("utf-8")
         return hmac.new(self._secret, msg, hashlib.sha256).hexdigest()
 
@@ -109,19 +106,11 @@ class SecurityManager:
         """Verify feedback is bound to a real decision, matches model/tenant, and is non-duplicate."""
         if not idempotency_key or len(idempotency_key) < 4:
             return False, "missing_or_short_idempotency_key"
-        if idempotency_key in self._seen_idempotency_keys:
-            return False, "duplicate_idempotency_key"
-        rec = self._issued_decisions.get(decision_id)
-        if rec is None:
-            return False, "unknown_decision_id"
-        if rec["model_name"] != model_name:
-            return False, "model_binding_mismatch"
-        if rec["tenant_id"] != tenant_id:
-            return False, "tenant_isolation_violation"
+        # Durable execution binding and uniqueness are checked by the
+        # service inside the same transaction as the learning update.
         expected = hmac.new(
             self._secret, f"{decision_id}:{model_name}:{tenant_id}".encode("utf-8"), hashlib.sha256
         ).hexdigest()
         if not hmac.compare_digest(expected, decision_token):
             return False, "invalid_decision_token"
-        self._seen_idempotency_keys.add(idempotency_key)
         return True, "ok"

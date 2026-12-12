@@ -1,0 +1,4979 @@
+{
+  "provenance": {
+    "run_id": "p2_confirmatory_v020",
+    "git_commit": "b41ef7f119f254d7736e8277a5a5690135eee202",
+    "python_version": "3.12.16",
+    "timestamp_utc": "2026-12-08T16:24:10Z",
+    "xroutebench_manifest_sha256": "d4ad21a8bdd512cdedcaaf866c00751d0d5b029ba4916e453ba0dccaa5584486",
+    "routerbench_manifest_sha256": "ff71ac0c57990646a64013637c32b0148477fc293ecb1879c6dd2936fd3538f1"
+  },
+  "benchmarks": {
+    "xRouteBench": {
+      "manifest": {
+        "dataset": "ulab-ai/xRouteBench",
+        "total_files": 14,
+        "verified_files": 14,
+        "mismatches": [],
+        "valid": true
+      },
+      "leakage_audit": {
+        "warm_train_x_warm_val": 0,
+        "warm_train_x_stream": 0,
+        "warm_val_x_stream": 0,
+        "warm_train_x_frozen_test": 0,
+        "warm_val_x_frozen_test": 0,
+        "stream_x_frozen_test": 0,
+        "warm_train_exact_dups_collapsed_in_split": 2
+      },
+      "splits": {
+        "warm_train": 3592,
+        "warm_val": 897,
+        "frozen_test": 3432
+      }
+    },
+    "RouterBench": {
+      "manifest": {
+        "valid": true,
+        "verified_files": 1,
+        "total_files": 1,
+        "mismatches": []
+      },
+      "leakage_audit": {
+        "raw_duplicates_removed": 16,
+        "warm_train_vs_warm_val": 0,
+        "warm_train_vs_stream": 0,
+        "warm_train_vs_frozen_test": 0,
+        "warm_val_vs_stream": 0,
+        "warm_val_vs_frozen_test": 0,
+        "stream_vs_frozen_test": 0
+      },
+      "splits": {
+        "warm_train": 3600,
+        "warm_val": 900,
+        "frozen_test": 3500
+      }
+    }
+  },
+  "experiments": {
+    "P2_01_anytime_safety_validation": {
+      "n_null_streams": 200,
+      "n_degraded_streams": 100,
+      "horizon_steps": 400,
+      "nominal_delta": 0.05,
+      "v01_repeated_z196_false_alarm_rate": 0.375,
+      "v02_anytime_eb_cs_false_alarm_rate": 0.0,
+      "v02_anytime_eb_cs_degradation_power": 1.0,
+      "v02_median_detection_pairs": 130.0,
+      "type1_controlled_under_0p06": true
+    },
+    "P2_02_xroutebench_primary_bandit_5seeds": [
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.346037,
+          "ci_low": 0.346037,
+          "ci_high": 0.346037,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.005386,
+          "ci_low": 0.005386,
+          "ci_high": 0.005386,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.46677,
+        "cost_per_1k_mean": 0.08117,
+        "post_stream_frozen_test_u": 0.50604,
+        "post_stream_frozen_test_acc": 0.65779,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.341361,
+          "ci_low": 0.33953,
+          "ci_high": 0.343192,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.00071,
+          "ci_low": -0.001121,
+          "ci_high": 0.002541,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.004676,
+          "ci_low": -0.006507,
+          "ci_high": -0.002845,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47157,
+        "cost_per_1k_mean": 0.10641,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.311999,
+          "ci_low": 0.311999,
+          "ci_high": 0.311999,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.028651,
+          "ci_low": -0.028651,
+          "ci_high": -0.028651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.034037,
+          "ci_low": -0.034037,
+          "ci_high": -0.034037,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.43145,
+        "cost_per_1k_mean": 0.09832,
+        "post_stream_frozen_test_u": 0.51445,
+        "post_stream_frozen_test_acc": 0.66931,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.310774,
+          "ci_low": 0.303835,
+          "ci_high": 0.317713,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.029876,
+          "ci_low": -0.036815,
+          "ci_high": -0.022937,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.035262,
+          "ci_low": -0.042201,
+          "ci_high": -0.028323,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.45512,
+        "cost_per_1k_mean": 0.15808,
+        "post_stream_frozen_test_u": 0.36279,
+        "post_stream_frozen_test_acc": 0.58061,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.300731,
+          "ci_low": 0.290902,
+          "ci_high": 0.31056,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.03992,
+          "ci_low": -0.049748,
+          "ci_high": -0.030091,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.045306,
+          "ci_low": -0.055134,
+          "ci_high": -0.035477,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46068,
+        "cost_per_1k_mean": 0.20105,
+        "post_stream_frozen_test_u": 0.44358,
+        "post_stream_frozen_test_acc": 0.62069,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.330547,
+          "ci_low": 0.325042,
+          "ci_high": 0.336051,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.010104,
+          "ci_low": -0.015609,
+          "ci_high": -0.004599,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.01549,
+          "ci_low": -0.020995,
+          "ci_high": -0.009985,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47514,
+        "cost_per_1k_mean": 0.14695,
+        "post_stream_frozen_test_u": 0.50269,
+        "post_stream_frozen_test_acc": 0.66965,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.321122,
+          "ci_low": 0.315592,
+          "ci_high": 0.326651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.019529,
+          "ci_low": -0.025058,
+          "ci_high": -0.014,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.024915,
+          "ci_low": -0.030444,
+          "ci_high": -0.019386,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46076,
+        "cost_per_1k_mean": 0.14078,
+        "post_stream_frozen_test_u": 0.49926,
+        "post_stream_frozen_test_acc": 0.66611,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.306794,
+          "ci_low": 0.301178,
+          "ci_high": 0.31241,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.033857,
+          "ci_low": -0.039473,
+          "ci_high": -0.02824,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.039243,
+          "ci_low": -0.044859,
+          "ci_high": -0.033626,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.41929,
+        "cost_per_1k_mean": 0.0849,
+        "post_stream_frozen_test_u": 0.49733,
+        "post_stream_frozen_test_acc": 0.6294,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.330819,
+          "ci_low": 0.318208,
+          "ci_high": 0.343431,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.009831,
+          "ci_low": -0.022442,
+          "ci_high": 0.00278,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.015217,
+          "ci_low": -0.027828,
+          "ci_high": -0.002606,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46878,
+        "cost_per_1k_mean": 0.13105,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.333318,
+          "ci_low": 0.330055,
+          "ci_high": 0.336581,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.007333,
+          "ci_low": -0.010596,
+          "ci_high": -0.00407,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.012719,
+          "ci_low": -0.015982,
+          "ci_high": -0.009456,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46953,
+        "cost_per_1k_mean": 0.12542,
+        "post_stream_frozen_test_u": 0.51979,
+        "post_stream_frozen_test_acc": 0.67894,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.344833,
+          "ci_low": 0.343285,
+          "ci_high": 0.346382,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.004183,
+          "ci_low": 0.002634,
+          "ci_high": 0.005732,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.001203,
+          "ci_low": -0.002752,
+          "ci_high": 0.000346,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.46593,
+        "cost_per_1k_mean": 0.08275,
+        "post_stream_frozen_test_u": 0.50604,
+        "post_stream_frozen_test_acc": 0.65779,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.340651,
+          "ci_low": 0.340651,
+          "ci_high": 0.340651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47591,
+        "cost_per_1k_mean": 0.11882,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.346037,
+          "ci_low": 0.346037,
+          "ci_high": 0.346037,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.005386,
+          "ci_low": 0.005386,
+          "ci_high": 0.005386,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.46677,
+        "cost_per_1k_mean": 0.08117,
+        "post_stream_frozen_test_u": 0.50604,
+        "post_stream_frozen_test_acc": 0.65779,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.341042,
+          "ci_low": 0.339267,
+          "ci_high": 0.342817,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.000392,
+          "ci_low": -0.001383,
+          "ci_high": 0.002166,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.004995,
+          "ci_low": -0.006769,
+          "ci_high": -0.00322,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47104,
+        "cost_per_1k_mean": 0.10611,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.311999,
+          "ci_low": 0.311999,
+          "ci_high": 0.311999,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.028651,
+          "ci_low": -0.028651,
+          "ci_high": -0.028651,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.034037,
+          "ci_low": -0.034037,
+          "ci_high": -0.034037,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.43145,
+        "cost_per_1k_mean": 0.09832,
+        "post_stream_frozen_test_u": 0.51445,
+        "post_stream_frozen_test_acc": 0.66931,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.283841,
+          "ci_low": 0.279094,
+          "ci_high": 0.288588,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.05681,
+          "ci_low": -0.061557,
+          "ci_high": -0.052063,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.062196,
+          "ci_low": -0.066943,
+          "ci_high": -0.057449,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.43738,
+        "cost_per_1k_mean": 0.19586,
+        "post_stream_frozen_test_u": 0.50627,
+        "post_stream_frozen_test_acc": 0.65769,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.299051,
+          "ci_low": 0.289284,
+          "ci_high": 0.308819,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.041599,
+          "ci_low": -0.051366,
+          "ci_high": -0.031832,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.046985,
+          "ci_low": -0.056752,
+          "ci_high": -0.037218,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.45525,
+        "cost_per_1k_mean": 0.19315,
+        "post_stream_frozen_test_u": 0.45321,
+        "post_stream_frozen_test_acc": 0.6542,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.33243,
+          "ci_low": 0.32562,
+          "ci_high": 0.339239,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.008221,
+          "ci_low": -0.01503,
+          "ci_high": -0.001411,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.013607,
+          "ci_low": -0.020416,
+          "ci_high": -0.006797,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46555,
+        "cost_per_1k_mean": 0.11863,
+        "post_stream_frozen_test_u": 0.5013,
+        "post_stream_frozen_test_acc": 0.66324,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.327386,
+          "ci_low": 0.317462,
+          "ci_high": 0.337311,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.013264,
+          "ci_low": -0.023189,
+          "ci_high": -0.003339,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.01865,
+          "ci_low": -0.028575,
+          "ci_high": -0.008725,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46165,
+        "cost_per_1k_mean": 0.12431,
+        "post_stream_frozen_test_u": 0.50935,
+        "post_stream_frozen_test_acc": 0.67336,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.324066,
+          "ci_low": 0.318024,
+          "ci_high": 0.330108,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.016585,
+          "ci_low": -0.022626,
+          "ci_high": -0.010543,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.021971,
+          "ci_low": -0.028012,
+          "ci_high": -0.015929,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.43139,
+        "cost_per_1k_mean": 0.0624,
+        "post_stream_frozen_test_u": 0.4879,
+        "post_stream_frozen_test_acc": 0.61804,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.32929,
+          "ci_low": 0.322772,
+          "ci_high": 0.335809,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.01136,
+          "ci_low": -0.017879,
+          "ci_high": -0.004842,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.016746,
+          "ci_low": -0.023265,
+          "ci_high": -0.010228,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.45974,
+        "cost_per_1k_mean": 0.11415,
+        "post_stream_frozen_test_u": 0.50348,
+        "post_stream_frozen_test_acc": 0.65877,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.332417,
+          "ci_low": 0.328033,
+          "ci_high": 0.336801,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.008233,
+          "ci_low": -0.012618,
+          "ci_high": -0.003849,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.01362,
+          "ci_low": -0.018004,
+          "ci_high": -0.009235,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46965,
+        "cost_per_1k_mean": 0.12837,
+        "post_stream_frozen_test_u": 0.51403,
+        "post_stream_frozen_test_acc": 0.67507,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.3427,
+          "ci_low": 0.341757,
+          "ci_high": 0.343643,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.002049,
+          "ci_low": 0.001106,
+          "ci_high": 0.002993,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.003337,
+          "ci_low": -0.00428,
+          "ci_high": -0.002393,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.46381,
+        "cost_per_1k_mean": 0.08405,
+        "post_stream_frozen_test_u": 0.50604,
+        "post_stream_frozen_test_acc": 0.65779,
+        "oracle_ref": 0.56254,
+        "hindsight_fixed_ref": 0.34275,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.484766,
+          "ci_low": 0.483388,
+          "ci_high": 0.486145,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.001672,
+          "ci_low": 0.000294,
+          "ci_high": 0.00305,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.001672,
+          "ci_low": 0.000294,
+          "ci_high": 0.00305,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.48477,
+        "cost_per_1k_mean": 0.98221,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.500717,
+          "ci_low": 0.500717,
+          "ci_high": 0.500717,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.017623,
+          "ci_low": 0.017623,
+          "ci_high": 0.017623,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.017623,
+          "ci_low": 0.017623,
+          "ci_high": 0.017623,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50072,
+        "cost_per_1k_mean": 0.75935,
+        "post_stream_frozen_test_u": 0.7118,
+        "post_stream_frozen_test_acc": 0.7118,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.470232,
+          "ci_low": 0.460335,
+          "ci_high": 0.48013,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.012862,
+          "ci_low": -0.022759,
+          "ci_high": -0.002965,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.012862,
+          "ci_low": -0.022759,
+          "ci_high": -0.002965,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47023,
+        "cost_per_1k_mean": 0.52326,
+        "post_stream_frozen_test_u": 0.52291,
+        "post_stream_frozen_test_acc": 0.52291,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.479081,
+          "ci_low": 0.461999,
+          "ci_high": 0.496163,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.004013,
+          "ci_low": -0.021095,
+          "ci_high": 0.013069,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.004013,
+          "ci_low": -0.021095,
+          "ci_high": 0.013069,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.47908,
+        "cost_per_1k_mean": 0.44864,
+        "post_stream_frozen_test_u": 0.62437,
+        "post_stream_frozen_test_acc": 0.62437,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.508332,
+          "ci_low": 0.497486,
+          "ci_high": 0.519178,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.025238,
+          "ci_low": 0.014392,
+          "ci_high": 0.036083,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.025238,
+          "ci_low": 0.014392,
+          "ci_high": 0.036083,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50833,
+        "cost_per_1k_mean": 0.55177,
+        "post_stream_frozen_test_u": 0.69784,
+        "post_stream_frozen_test_acc": 0.69784,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.50134,
+          "ci_low": 0.49278,
+          "ci_high": 0.509901,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.018246,
+          "ci_low": 0.009686,
+          "ci_high": 0.026806,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.018246,
+          "ci_low": 0.009686,
+          "ci_high": 0.026806,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50134,
+        "cost_per_1k_mean": 0.63338,
+        "post_stream_frozen_test_u": 0.70591,
+        "post_stream_frozen_test_acc": 0.70591,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.453417,
+          "ci_low": 0.447997,
+          "ci_high": 0.458836,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.029678,
+          "ci_low": -0.035097,
+          "ci_high": -0.024258,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.029678,
+          "ci_low": -0.035097,
+          "ci_high": -0.024258,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.45342,
+        "cost_per_1k_mean": 0.44658,
+        "post_stream_frozen_test_u": 0.58249,
+        "post_stream_frozen_test_acc": 0.58249,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.502476,
+          "ci_low": 0.490352,
+          "ci_high": 0.5146,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.019382,
+          "ci_low": 0.007258,
+          "ci_high": 0.031506,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.019382,
+          "ci_low": 0.007258,
+          "ci_high": 0.031506,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50248,
+        "cost_per_1k_mean": 0.5578,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.499546,
+          "ci_low": 0.483487,
+          "ci_high": 0.515605,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.016452,
+          "ci_low": 0.000393,
+          "ci_high": 0.032511,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.016452,
+          "ci_low": 0.000393,
+          "ci_high": 0.032511,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.49955,
+        "cost_per_1k_mean": 0.58222,
+        "post_stream_frozen_test_u": 0.70298,
+        "post_stream_frozen_test_acc": 0.70298,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.483017,
+          "ci_low": 0.481966,
+          "ci_high": 0.484069,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -7.7e-05,
+          "ci_low": -0.001129,
+          "ci_high": 0.000975,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -7.7e-05,
+          "ci_low": -0.001129,
+          "ci_high": 0.000975,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48302,
+        "cost_per_1k_mean": 1.00589,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.483094,
+          "ci_low": 0.483094,
+          "ci_high": 0.483094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48309,
+        "cost_per_1k_mean": 1.02835,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.482036,
+          "ci_low": 0.477086,
+          "ci_high": 0.486987,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.001058,
+          "ci_low": -0.006009,
+          "ci_high": 0.003892,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.001058,
+          "ci_low": -0.006009,
+          "ci_high": 0.003892,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48204,
+        "cost_per_1k_mean": 0.98195,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.500717,
+          "ci_low": 0.500717,
+          "ci_high": 0.500717,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.017623,
+          "ci_low": 0.017623,
+          "ci_high": 0.017623,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.017623,
+          "ci_low": 0.017623,
+          "ci_high": 0.017623,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50072,
+        "cost_per_1k_mean": 0.75935,
+        "post_stream_frozen_test_u": 0.7118,
+        "post_stream_frozen_test_acc": 0.7118,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.443045,
+          "ci_low": 0.438239,
+          "ci_high": 0.447851,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.040049,
+          "ci_low": -0.044855,
+          "ci_high": -0.035243,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.040049,
+          "ci_low": -0.044855,
+          "ci_high": -0.035243,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.44305,
+        "cost_per_1k_mean": 0.50237,
+        "post_stream_frozen_test_u": 0.62663,
+        "post_stream_frozen_test_acc": 0.62663,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.480492,
+          "ci_low": 0.472099,
+          "ci_high": 0.488885,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.002602,
+          "ci_low": -0.010995,
+          "ci_high": 0.005791,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.002602,
+          "ci_low": -0.010995,
+          "ci_high": 0.005791,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.48049,
+        "cost_per_1k_mean": 0.47992,
+        "post_stream_frozen_test_u": 0.64164,
+        "post_stream_frozen_test_acc": 0.64164,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.505868,
+          "ci_low": 0.495642,
+          "ci_high": 0.516094,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.022774,
+          "ci_low": 0.012548,
+          "ci_high": 0.033,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.022774,
+          "ci_low": 0.012548,
+          "ci_high": 0.033,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50587,
+        "cost_per_1k_mean": 0.58846,
+        "post_stream_frozen_test_u": 0.69602,
+        "post_stream_frozen_test_acc": 0.69602,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.497594,
+          "ci_low": 0.48898,
+          "ci_high": 0.506208,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.014499,
+          "ci_low": 0.005885,
+          "ci_high": 0.023114,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.014499,
+          "ci_low": 0.005885,
+          "ci_high": 0.023114,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.49759,
+        "cost_per_1k_mean": 0.58165,
+        "post_stream_frozen_test_u": 0.69883,
+        "post_stream_frozen_test_acc": 0.69883,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.46782,
+          "ci_low": 0.455331,
+          "ci_high": 0.480308,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.015275,
+          "ci_low": -0.027763,
+          "ci_high": -0.002786,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.015275,
+          "ci_low": -0.027763,
+          "ci_high": -0.002786,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.46782,
+        "cost_per_1k_mean": 0.43777,
+        "post_stream_frozen_test_u": 0.65821,
+        "post_stream_frozen_test_acc": 0.65821,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.500385,
+          "ci_low": 0.491642,
+          "ci_high": 0.509129,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.017291,
+          "ci_low": 0.008547,
+          "ci_high": 0.026035,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.017291,
+          "ci_low": 0.008547,
+          "ci_high": 0.026035,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.50039,
+        "cost_per_1k_mean": 0.57943,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.498769,
+          "ci_low": 0.489261,
+          "ci_high": 0.508277,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.015674,
+          "ci_low": 0.006166,
+          "ci_high": 0.025182,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.015674,
+          "ci_low": 0.006166,
+          "ci_high": 0.025182,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.49877,
+        "cost_per_1k_mean": 0.5851,
+        "post_stream_frozen_test_u": 0.69296,
+        "post_stream_frozen_test_acc": 0.69296,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "xRouteBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.482795,
+          "ci_low": 0.481207,
+          "ci_high": 0.484384,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.000299,
+          "ci_low": -0.001888,
+          "ci_high": 0.00129,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.000299,
+          "ci_low": -0.001888,
+          "ci_high": 0.00129,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.4828,
+        "cost_per_1k_mean": 0.99884,
+        "post_stream_frozen_test_u": 0.70575,
+        "post_stream_frozen_test_acc": 0.70575,
+        "oracle_ref": 0.7442,
+        "hindsight_fixed_ref": 0.48309,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      }
+    ],
+    "P2_03_routerbench_external_validation_5seeds": [
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.464306,
+          "ci_low": 0.464306,
+          "ci_high": 0.464306,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.464306,
+          "ci_low": 0.464306,
+          "ci_high": 0.464306,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.58907,
+        "cost_per_1k_mean": 0.16232,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.455635,
+          "ci_low": 0.455635,
+          "ci_high": 0.455635,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.008671,
+          "ci_low": -0.008671,
+          "ci_high": -0.008671,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.66688,
+        "cost_per_1k_mean": 1.81911,
+        "post_stream_frozen_test_u": 0.51603,
+        "post_stream_frozen_test_acc": 0.6983,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.462011,
+          "ci_low": 0.456276,
+          "ci_high": 0.467745,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.002296,
+          "ci_low": -0.00803,
+          "ci_high": 0.003439,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.006375,
+          "ci_low": 0.000641,
+          "ci_high": 0.01211,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.61575,
+        "cost_per_1k_mean": 0.71459,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.501569,
+          "ci_low": 0.501569,
+          "ci_high": 0.501569,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.037262,
+          "ci_low": 0.037262,
+          "ci_high": 0.037262,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.045933,
+          "ci_low": 0.045933,
+          "ci_high": 0.045933,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.73724,
+        "cost_per_1k_mean": 2.06111,
+        "post_stream_frozen_test_u": 0.54631,
+        "post_stream_frozen_test_acc": 0.74759,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.514092,
+          "ci_low": 0.505948,
+          "ci_high": 0.522235,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.049785,
+          "ci_low": 0.041642,
+          "ci_high": 0.057929,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.058457,
+          "ci_low": 0.050313,
+          "ci_high": 0.0666,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.69962,
+        "cost_per_1k_mean": 1.06545,
+        "post_stream_frozen_test_u": 0.44394,
+        "post_stream_frozen_test_acc": 0.56831,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.493646,
+          "ci_low": 0.481019,
+          "ci_high": 0.506274,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.02934,
+          "ci_low": 0.016713,
+          "ci_high": 0.041967,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.038011,
+          "ci_low": 0.025384,
+          "ci_high": 0.050639,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.67606,
+        "cost_per_1k_mean": 1.10278,
+        "post_stream_frozen_test_u": 0.4491,
+        "post_stream_frozen_test_acc": 0.58576,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.537986,
+          "ci_low": 0.529838,
+          "ci_high": 0.546134,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.07368,
+          "ci_low": 0.065531,
+          "ci_high": 0.081828,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.082351,
+          "ci_low": 0.074203,
+          "ci_high": 0.090499,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.728,
+        "cost_per_1k_mean": 1.03765,
+        "post_stream_frozen_test_u": 0.56517,
+        "post_stream_frozen_test_acc": 0.74736,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.534058,
+          "ci_low": 0.524996,
+          "ci_high": 0.54312,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.069752,
+          "ci_low": 0.06069,
+          "ci_high": 0.078814,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.078423,
+          "ci_low": 0.069361,
+          "ci_high": 0.087485,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.71775,
+        "cost_per_1k_mean": 0.93771,
+        "post_stream_frozen_test_u": 0.56131,
+        "post_stream_frozen_test_acc": 0.74029,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.489368,
+          "ci_low": 0.477529,
+          "ci_high": 0.501207,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.025062,
+          "ci_low": 0.013223,
+          "ci_high": 0.0369,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.033733,
+          "ci_low": 0.021894,
+          "ci_high": 0.045572,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.62188,
+        "cost_per_1k_mean": 0.19005,
+        "post_stream_frozen_test_u": 0.52982,
+        "post_stream_frozen_test_acc": 0.67386,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.539091,
+          "ci_low": 0.532765,
+          "ci_high": 0.545417,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.074785,
+          "ci_low": 0.068459,
+          "ci_high": 0.081111,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.083456,
+          "ci_low": 0.07713,
+          "ci_high": 0.089782,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.72598,
+        "cost_per_1k_mean": 0.97398,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.530989,
+          "ci_low": 0.527837,
+          "ci_high": 0.53414,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.066682,
+          "ci_low": 0.063531,
+          "ci_high": 0.069834,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.075354,
+          "ci_low": 0.072202,
+          "ci_high": 0.078505,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.73303,
+        "cost_per_1k_mean": 1.29504,
+        "post_stream_frozen_test_u": 0.56429,
+        "post_stream_frozen_test_acc": 0.74974,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "blocks",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.532315,
+          "ci_low": 0.526439,
+          "ci_high": 0.53819,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.068008,
+          "ci_low": 0.062133,
+          "ci_high": 0.073884,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.07668,
+          "ci_low": 0.070804,
+          "ci_high": 0.082555,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.73415,
+        "cost_per_1k_mean": 1.28501,
+        "post_stream_frozen_test_u": 0.56248,
+        "post_stream_frozen_test_acc": 0.74996,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "ONLINE_SGA_BANDIT"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.464306,
+          "ci_low": 0.464306,
+          "ci_high": 0.464306,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.464306,
+          "ci_low": 0.464306,
+          "ci_high": 0.464306,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.58907,
+        "cost_per_1k_mean": 0.16232,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.455635,
+          "ci_low": 0.455635,
+          "ci_high": 0.455635,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.008671,
+          "ci_low": -0.008671,
+          "ci_high": -0.008671,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.66688,
+        "cost_per_1k_mean": 1.81911,
+        "post_stream_frozen_test_u": 0.51603,
+        "post_stream_frozen_test_acc": 0.6983,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.461942,
+          "ci_low": 0.458692,
+          "ci_high": 0.465192,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.002364,
+          "ci_low": -0.005614,
+          "ci_high": 0.000886,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.006307,
+          "ci_low": 0.003057,
+          "ci_high": 0.009557,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.61464,
+        "cost_per_1k_mean": 0.69557,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.501569,
+          "ci_low": 0.501569,
+          "ci_high": 0.501569,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.037262,
+          "ci_low": 0.037262,
+          "ci_high": 0.037262,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.045933,
+          "ci_low": 0.045933,
+          "ci_high": 0.045933,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.73724,
+        "cost_per_1k_mean": 2.06111,
+        "post_stream_frozen_test_u": 0.54631,
+        "post_stream_frozen_test_acc": 0.74759,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.483883,
+          "ci_low": 0.469846,
+          "ci_high": 0.497921,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.019577,
+          "ci_low": 0.005539,
+          "ci_high": 0.033615,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.028248,
+          "ci_low": 0.01421,
+          "ci_high": 0.042286,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.63004,
+        "cost_per_1k_mean": 0.47072,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.480557,
+          "ci_low": 0.465283,
+          "ci_high": 0.49583,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.01625,
+          "ci_low": 0.000977,
+          "ci_high": 0.031524,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.024921,
+          "ci_low": 0.009648,
+          "ci_high": 0.040195,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.65196,
+        "cost_per_1k_mean": 0.95815,
+        "post_stream_frozen_test_u": 0.44772,
+        "post_stream_frozen_test_acc": 0.57639,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.543163,
+          "ci_low": 0.533847,
+          "ci_high": 0.552479,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.078856,
+          "ci_low": 0.069541,
+          "ci_high": 0.088172,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.087528,
+          "ci_low": 0.078212,
+          "ci_high": 0.096843,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.72544,
+        "cost_per_1k_mean": 0.86888,
+        "post_stream_frozen_test_u": 0.56423,
+        "post_stream_frozen_test_acc": 0.74533,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.541225,
+          "ci_low": 0.536557,
+          "ci_high": 0.545892,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.076918,
+          "ci_low": 0.072251,
+          "ci_high": 0.081586,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.085589,
+          "ci_low": 0.080922,
+          "ci_high": 0.090257,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.72522,
+        "cost_per_1k_mean": 0.91001,
+        "post_stream_frozen_test_u": 0.56299,
+        "post_stream_frozen_test_acc": 0.7433,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.498354,
+          "ci_low": 0.491905,
+          "ci_high": 0.504804,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.034048,
+          "ci_low": 0.027599,
+          "ci_high": 0.040498,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.042719,
+          "ci_low": 0.03627,
+          "ci_high": 0.049169,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.63303,
+        "cost_per_1k_mean": 0.18843,
+        "post_stream_frozen_test_u": 0.51327,
+        "post_stream_frozen_test_acc": 0.65009,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.538875,
+          "ci_low": 0.532458,
+          "ci_high": 0.545291,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.074568,
+          "ci_low": 0.068152,
+          "ci_high": 0.080985,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.08324,
+          "ci_low": 0.076823,
+          "ci_high": 0.089656,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.72058,
+        "cost_per_1k_mean": 0.87824,
+        "post_stream_frozen_test_u": 0.50037,
+        "post_stream_frozen_test_acc": 0.63504,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.531881,
+          "ci_low": 0.523097,
+          "ci_high": 0.540664,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.067574,
+          "ci_low": 0.058791,
+          "ci_high": 0.076358,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.076246,
+          "ci_low": 0.067462,
+          "ci_high": 0.085029,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.73182,
+        "cost_per_1k_mean": 1.2516,
+        "post_stream_frozen_test_u": 0.56153,
+        "post_stream_frozen_test_acc": 0.74666,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a0.8_b0.2",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.528175,
+          "ci_low": 0.522887,
+          "ci_high": 0.533463,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.063869,
+          "ci_low": 0.058581,
+          "ci_high": 0.069156,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.07254,
+          "ci_low": 0.067252,
+          "ci_high": 0.077827,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": true,
+        "perf_mean": 0.7307,
+        "cost_per_1k_mean": 1.31732,
+        "post_stream_frozen_test_u": 0.56299,
+        "post_stream_frozen_test_acc": 0.74641,
+        "oracle_ref": 0.69973,
+        "hindsight_fixed_ref": 0.50384,
+        "sample_final_mode": "ONLINE_SGA_BANDIT"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.732438,
+          "ci_low": 0.725809,
+          "ci_high": 0.739068,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.02668,
+          "ci_low": -0.03331,
+          "ci_high": -0.020051,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.02668,
+          "ci_low": -0.03331,
+          "ci_high": -0.020051,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.73244,
+        "cost_per_1k_mean": 3.09861,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.746214,
+          "ci_low": 0.742915,
+          "ci_high": 0.749513,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.012904,
+          "ci_low": -0.016203,
+          "ci_high": -0.009605,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.012904,
+          "ci_low": -0.016203,
+          "ci_high": -0.009605,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.74621,
+        "cost_per_1k_mean": 3.33213,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.679602,
+          "ci_low": 0.660119,
+          "ci_high": 0.699085,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.079516,
+          "ci_low": -0.098999,
+          "ci_high": -0.060033,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.079516,
+          "ci_low": -0.098999,
+          "ci_high": -0.060033,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.6796,
+        "cost_per_1k_mean": 1.69553,
+        "post_stream_frozen_test_u": 0.52901,
+        "post_stream_frozen_test_acc": 0.52901,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.752078,
+          "ci_low": 0.746766,
+          "ci_high": 0.75739,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.00704,
+          "ci_low": -0.012353,
+          "ci_high": -0.001728,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.00704,
+          "ci_low": -0.012353,
+          "ci_high": -0.001728,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75208,
+        "cost_per_1k_mean": 3.02975,
+        "post_stream_frozen_test_u": 0.76566,
+        "post_stream_frozen_test_acc": 0.76566,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.746247,
+          "ci_low": 0.742547,
+          "ci_high": 0.749946,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.012872,
+          "ci_low": -0.016571,
+          "ci_high": -0.009172,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.012872,
+          "ci_low": -0.016571,
+          "ci_high": -0.009172,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.74625,
+        "cost_per_1k_mean": 3.06132,
+        "post_stream_frozen_test_u": 0.76491,
+        "post_stream_frozen_test_acc": 0.76491,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.743552,
+          "ci_low": 0.732833,
+          "ci_high": 0.75427,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.015567,
+          "ci_low": -0.026286,
+          "ci_high": -0.004848,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.015567,
+          "ci_low": -0.026286,
+          "ci_high": -0.004848,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.74355,
+        "cost_per_1k_mean": 3.09971,
+        "post_stream_frozen_test_u": 0.76099,
+        "post_stream_frozen_test_acc": 0.76099,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.755113,
+          "ci_low": 0.753628,
+          "ci_high": 0.756599,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.004005,
+          "ci_low": -0.00549,
+          "ci_high": -0.00252,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.004005,
+          "ci_low": -0.00549,
+          "ci_high": -0.00252,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75511,
+        "cost_per_1k_mean": 3.4803,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.752703,
+          "ci_low": 0.750633,
+          "ci_high": 0.754773,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.006416,
+          "ci_low": -0.008486,
+          "ci_high": -0.004345,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.006416,
+          "ci_low": -0.008486,
+          "ci_high": -0.004345,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.7527,
+        "cost_per_1k_mean": 3.42369,
+        "post_stream_frozen_test_u": 0.76366,
+        "post_stream_frozen_test_acc": 0.76366,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "blocks",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.758388,
+          "ci_low": 0.757995,
+          "ci_high": 0.758781,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.00073,
+          "ci_low": -0.001124,
+          "ci_high": -0.000337,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.00073,
+          "ci_low": -0.001124,
+          "ci_high": -0.000337,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75839,
+        "cost_per_1k_mean": 3.64207,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "honest_best_fixed",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "price_aware_fixed",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "zero_router_pareto",
+        "utility_ci": {
+          "mean": 0.733542,
+          "ci_low": 0.730994,
+          "ci_high": 0.736089,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.025577,
+          "ci_low": -0.028124,
+          "ci_high": -0.023029,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.025577,
+          "ci_low": -0.028124,
+          "ci_high": -0.023029,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.73354,
+        "cost_per_1k_mean": 3.11764,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "frozen_sga_offline",
+        "utility_ci": {
+          "mean": 0.759118,
+          "ci_low": 0.759118,
+          "ci_high": 0.759118,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75912,
+        "cost_per_1k_mean": 3.65089,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_tracker",
+        "utility_ci": {
+          "mean": 0.752877,
+          "ci_low": 0.750776,
+          "ci_high": 0.754977,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.006242,
+          "ci_low": -0.008342,
+          "ci_high": -0.004141,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.006242,
+          "ci_low": -0.008342,
+          "ci_high": -0.004141,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75288,
+        "cost_per_1k_mean": 3.56729,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "discounted_linucb",
+        "utility_ci": {
+          "mean": 0.657093,
+          "ci_low": 0.653012,
+          "ci_high": 0.661175,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.102025,
+          "ci_low": -0.106107,
+          "ci_high": -0.097944,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.102025,
+          "ci_low": -0.106107,
+          "ci_high": -0.097944,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.65709,
+        "cost_per_1k_mean": 1.28714,
+        "post_stream_frozen_test_u": 0.65749,
+        "post_stream_frozen_test_acc": 0.65749,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.751725,
+          "ci_low": 0.749597,
+          "ci_high": 0.753854,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.007393,
+          "ci_low": -0.009522,
+          "ci_high": -0.005264,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.007393,
+          "ci_low": -0.009522,
+          "ci_high": -0.005264,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75173,
+        "cost_per_1k_mean": 3.0246,
+        "post_stream_frozen_test_u": 0.76701,
+        "post_stream_frozen_test_acc": 0.76701,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "barp_linear",
+        "utility_ci": {
+          "mean": 0.746169,
+          "ci_low": 0.74421,
+          "ci_high": 0.748128,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.01295,
+          "ci_low": -0.014909,
+          "ci_high": -0.010991,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.01295,
+          "ci_low": -0.014909,
+          "ci_high": -0.010991,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.74617,
+        "cost_per_1k_mean": 3.03074,
+        "post_stream_frozen_test_u": 0.76853,
+        "post_stream_frozen_test_acc": 0.76853,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "wiserouter_online",
+        "utility_ci": {
+          "mean": 0.742534,
+          "ci_low": 0.735668,
+          "ci_high": 0.7494,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.016584,
+          "ci_low": -0.023451,
+          "ci_high": -0.009718,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.016584,
+          "ci_low": -0.023451,
+          "ci_high": -0.009718,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.74253,
+        "cost_per_1k_mean": 2.93481,
+        "post_stream_frozen_test_u": 0.75657,
+        "post_stream_frozen_test_acc": 0.75657,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "conservative_linucb",
+        "utility_ci": {
+          "mean": 0.753161,
+          "ci_low": 0.749678,
+          "ci_high": 0.756644,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.005957,
+          "ci_low": -0.00944,
+          "ci_high": -0.002474,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.005957,
+          "ci_low": -0.00944,
+          "ci_high": -0.002474,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75316,
+        "cost_per_1k_mean": 3.41847,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": null
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.752499,
+          "ci_low": 0.750544,
+          "ci_high": 0.754454,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.00662,
+          "ci_low": -0.008575,
+          "ci_high": -0.004665,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.00662,
+          "ci_low": -0.008575,
+          "ci_high": -0.004665,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": false,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.7525,
+        "cost_per_1k_mean": 3.34097,
+        "post_stream_frozen_test_u": 0.76769,
+        "post_stream_frozen_test_acc": 0.76769,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "CONTEXTUAL_SGA"
+      },
+      {
+        "benchmark": "RouterBench",
+        "setting": "a1.0_b0.0",
+        "stream_mode": "interleaved",
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.758577,
+          "ci_low": 0.758229,
+          "ci_high": 0.758925,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_honest_fixed_ci": {
+          "mean": -0.000542,
+          "ci_low": -0.000889,
+          "ci_high": -0.000194,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "delta_vs_price_aware_fixed_ci": {
+          "mean": -0.000542,
+          "ci_low": -0.000889,
+          "ci_high": -0.000194,
+          "estimator_id": "student-t-95-df4",
+          "n": 5
+        },
+        "non_inferior_to_fixed_0p005": true,
+        "superior_to_fixed_95ci": false,
+        "perf_mean": 0.75858,
+        "cost_per_1k_mean": 3.63595,
+        "post_stream_frozen_test_u": 0.7683,
+        "post_stream_frozen_test_acc": 0.7683,
+        "oracle_ref": 0.88762,
+        "hindsight_fixed_ref": 0.75912,
+        "sample_final_mode": "PRICE_AWARE_FIXED"
+      }
+    ],
+    "P2_04_true_pareto_dominance": {
+      "xRouteBench": {
+        "benchmark": "xRouteBench",
+        "max_cost_ref_per_1k": 0.62954,
+        "normalized_hypervolume_2d": {
+          "fixed_models_envelope": 0.63661,
+          "honest_best_fixed": 0.63661,
+          "lgbm_decoupled": 0.65162,
+          "routeforge_sga_offline": 0.66934
+        },
+        "pareto_sweep": [
+          {
+            "beta": 0.0,
+            "fixed_acc": 0.70575,
+            "fixed_cost_1k": 0.59956,
+            "fixed_util": 0.70575,
+            "lgbm_acc": 0.68645,
+            "lgbm_cost_1k": 0.39822,
+            "lgbm_util": 0.68645,
+            "sga_acc": 0.7118,
+            "sga_cost_1k": 0.46786,
+            "sga_util": 0.7118,
+            "sga_strictly_dominates_fixed": true
+          },
+          {
+            "beta": 0.05,
+            "fixed_acc": 0.65877,
+            "fixed_cost_1k": 0.06977,
+            "fixed_util": 0.61995,
+            "lgbm_acc": 0.68466,
+            "lgbm_cost_1k": 0.25303,
+            "lgbm_util": 0.62909,
+            "sga_acc": 0.68697,
+            "sga_cost_1k": 0.14616,
+            "sga_util": 0.6403,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.1,
+            "fixed_acc": 0.65877,
+            "fixed_cost_1k": 0.06977,
+            "fixed_util": 0.58113,
+            "lgbm_acc": 0.68422,
+            "lgbm_cost_1k": 0.1646,
+            "lgbm_util": 0.58804,
+            "sga_acc": 0.68368,
+            "sga_cost_1k": 0.08867,
+            "sga_util": 0.60035,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.2,
+            "fixed_acc": 0.65877,
+            "fixed_cost_1k": 0.06977,
+            "fixed_util": 0.50348,
+            "lgbm_acc": 0.67634,
+            "lgbm_cost_1k": 0.09783,
+            "lgbm_util": 0.50807,
+            "sga_acc": 0.66931,
+            "sga_cost_1k": 0.06224,
+            "sga_util": 0.51445,
+            "sga_strictly_dominates_fixed": true
+          },
+          {
+            "beta": 0.35,
+            "fixed_acc": 0.65877,
+            "fixed_cost_1k": 0.06977,
+            "fixed_util": 0.38701,
+            "lgbm_acc": 0.66602,
+            "lgbm_cost_1k": 0.06466,
+            "lgbm_util": 0.39475,
+            "sga_acc": 0.66033,
+            "sga_cost_1k": 0.04425,
+            "sga_util": 0.40309,
+            "sga_strictly_dominates_fixed": true
+          },
+          {
+            "beta": 0.5,
+            "fixed_acc": 0.61775,
+            "fixed_cost_1k": 0.02023,
+            "fixed_util": 0.29181,
+            "lgbm_acc": 0.66069,
+            "lgbm_cost_1k": 0.04062,
+            "lgbm_util": 0.29609,
+            "sga_acc": 0.65355,
+            "sga_cost_1k": 0.02891,
+            "sga_util": 0.30239,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.7,
+            "fixed_acc": 0.61775,
+            "fixed_cost_1k": 0.02023,
+            "fixed_util": 0.16144,
+            "lgbm_acc": 0.64809,
+            "lgbm_cost_1k": 0.02768,
+            "lgbm_util": 0.16175,
+            "sga_acc": 0.637,
+            "sga_cost_1k": 0.01887,
+            "sga_util": 0.16883,
+            "sga_strictly_dominates_fixed": true
+          }
+        ]
+      },
+      "RouterBench": {
+        "benchmark": "RouterBench",
+        "max_cost_ref_per_1k": 3.49465,
+        "normalized_hypervolume_2d": {
+          "fixed_models_envelope": 0.62914,
+          "honest_best_fixed": 0.60884,
+          "lgbm_decoupled": 0.65188,
+          "routeforge_sga_offline": 0.70208
+        },
+        "pareto_sweep": [
+          {
+            "beta": 0.0,
+            "fixed_acc": 0.7683,
+            "fixed_cost_1k": 3.32823,
+            "fixed_util": 0.7683,
+            "lgbm_acc": 0.76239,
+            "lgbm_cost_1k": 3.02202,
+            "lgbm_util": 0.76239,
+            "sga_acc": 0.7683,
+            "sga_cost_1k": 3.32823,
+            "sga_util": 0.7683,
+            "sga_strictly_dominates_fixed": true
+          },
+          {
+            "beta": 0.05,
+            "fixed_acc": 0.7683,
+            "fixed_cost_1k": 3.32823,
+            "fixed_util": 0.69427,
+            "lgbm_acc": 0.75431,
+            "lgbm_cost_1k": 1.71466,
+            "lgbm_util": 0.69825,
+            "sga_acc": 0.7643,
+            "sga_cost_1k": 2.07606,
+            "sga_util": 0.70387,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.1,
+            "fixed_acc": 0.7683,
+            "fixed_cost_1k": 3.32823,
+            "fixed_util": 0.62024,
+            "lgbm_acc": 0.74846,
+            "lgbm_cost_1k": 1.49824,
+            "lgbm_util": 0.64155,
+            "sga_acc": 0.76666,
+            "sga_cost_1k": 1.7634,
+            "sga_util": 0.65225,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.2,
+            "fixed_acc": 0.63504,
+            "fixed_cost_1k": 0.17912,
+            "fixed_util": 0.50037,
+            "lgbm_acc": 0.73321,
+            "lgbm_cost_1k": 1.12443,
+            "lgbm_util": 0.53844,
+            "sga_acc": 0.74759,
+            "sga_cost_1k": 1.20926,
+            "sga_util": 0.54631,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.35,
+            "fixed_acc": 0.63504,
+            "fixed_cost_1k": 0.17912,
+            "fixed_util": 0.39936,
+            "lgbm_acc": 0.70933,
+            "lgbm_cost_1k": 0.80165,
+            "lgbm_util": 0.40101,
+            "sga_acc": 0.70204,
+            "sga_cost_1k": 0.867,
+            "sga_util": 0.39138,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.5,
+            "fixed_acc": 0.63504,
+            "fixed_cost_1k": 0.17912,
+            "fixed_util": 0.29835,
+            "lgbm_acc": 0.66974,
+            "lgbm_cost_1k": 0.59996,
+            "lgbm_util": 0.27067,
+            "sga_acc": 0.67113,
+            "sga_cost_1k": 0.47929,
+            "sga_util": 0.28427,
+            "sga_strictly_dominates_fixed": false
+          },
+          {
+            "beta": 0.7,
+            "fixed_acc": 0.63504,
+            "fixed_cost_1k": 0.17912,
+            "fixed_util": 0.16368,
+            "lgbm_acc": 0.64111,
+            "lgbm_cost_1k": 0.39483,
+            "lgbm_util": 0.13318,
+            "sga_acc": 0.64179,
+            "sga_cost_1k": 0.15018,
+            "sga_util": 0.17004,
+            "sga_strictly_dominates_fixed": true
+          }
+        ]
+      }
+    },
+    "P2_05_delayed_and_reordered_feedback": [
+      {
+        "delay": 0,
+        "jitter": 0,
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.332859,
+          "ci_low": 0.319042,
+          "ci_high": 0.346675,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 0,
+        "jitter": 0,
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.333753,
+          "ci_low": 0.323295,
+          "ci_high": 0.344211,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 0,
+        "jitter": 0,
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.34274,
+          "ci_low": 0.341281,
+          "ci_high": 0.3442,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 50,
+        "jitter": 20,
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.328502,
+          "ci_low": 0.315027,
+          "ci_high": 0.341977,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 50,
+        "jitter": 20,
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.329802,
+          "ci_low": 0.316759,
+          "ci_high": 0.342844,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 50,
+        "jitter": 20,
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.343513,
+          "ci_low": 0.339759,
+          "ci_high": 0.347267,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 200,
+        "jitter": 40,
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.326973,
+          "ci_low": 0.319968,
+          "ci_high": 0.333979,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 200,
+        "jitter": 40,
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.330879,
+          "ci_low": 0.321527,
+          "ci_high": 0.340232,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 200,
+        "jitter": 40,
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.342601,
+          "ci_low": 0.338142,
+          "ci_high": 0.347059,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 500,
+        "jitter": 60,
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.315029,
+          "ci_low": 0.298999,
+          "ci_high": 0.33106,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 500,
+        "jitter": 60,
+        "policy": "routeforge_sga_v02",
+        "utility_ci": {
+          "mean": 0.313445,
+          "ci_low": 0.308096,
+          "ci_high": 0.318794,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      },
+      {
+        "delay": 500,
+        "jitter": 60,
+        "policy": "routeforge_meta_v02",
+        "utility_ci": {
+          "mean": 0.342305,
+          "ci_low": 0.337321,
+          "ci_high": 0.34729,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        }
+      }
+    ],
+    "P2_06_binary_poison_cusum": [
+      {
+        "scenario": "clean_0pct",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.507655,
+          "ci_low": 0.497402,
+          "ci_high": 0.517908,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "clean_0pct",
+        "policy": "routeforge_sga_no_cusum",
+        "utility_ci": {
+          "mean": 0.500242,
+          "ci_low": 0.472023,
+          "ci_high": 0.52846,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "clean_0pct",
+        "policy": "routeforge_sga_cusum",
+        "utility_ci": {
+          "mean": 0.496866,
+          "ci_low": 0.471718,
+          "ci_high": 0.522014,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "clean_0pct",
+        "policy": "routeforge_meta_cusum",
+        "utility_ci": {
+          "mean": 0.483085,
+          "ci_low": 0.478836,
+          "ci_high": 0.487334,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.49306,
+          "ci_low": 0.472171,
+          "ci_high": 0.513949,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "routeforge_sga_no_cusum",
+        "utility_ci": {
+          "mean": 0.484865,
+          "ci_low": 0.477113,
+          "ci_high": 0.492617,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "routeforge_sga_cusum",
+        "utility_ci": {
+          "mean": 0.497693,
+          "ci_low": 0.485162,
+          "ci_high": 0.510224,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "noisy_15pct",
+        "policy": "routeforge_meta_cusum",
+        "utility_ci": {
+          "mean": 0.481893,
+          "ci_low": 0.480821,
+          "ci_high": 0.482965,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "binary_poison_attack_1200_1700",
+        "policy": "orcarouter_adaptive",
+        "utility_ci": {
+          "mean": 0.49723,
+          "ci_low": 0.495541,
+          "ci_high": 0.498919,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "binary_poison_attack_1200_1700",
+        "policy": "routeforge_sga_no_cusum",
+        "utility_ci": {
+          "mean": 0.489646,
+          "ci_low": 0.464409,
+          "ci_high": 0.514882,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 0.0
+      },
+      {
+        "scenario": "binary_poison_attack_1200_1700",
+        "policy": "routeforge_sga_cusum",
+        "utility_ci": {
+          "mean": 0.486803,
+          "ci_low": 0.458536,
+          "ci_high": 0.51507,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 49.7
+      },
+      {
+        "scenario": "binary_poison_attack_1200_1700",
+        "policy": "routeforge_meta_cusum",
+        "utility_ci": {
+          "mean": 0.484282,
+          "ci_low": 0.482711,
+          "ci_high": 0.485854,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "mean_quarantined": 132.7
+      }
+    ],
+    "P2_07_price_shock_and_outage": [
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "honest_best_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.261068,
+          "ci_low": 0.256493,
+          "ci_high": 0.265642,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.220644,
+          "ci_low": 0.199757,
+          "ci_high": 0.241531,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.47629,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "price_aware_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.33116,
+          "ci_low": 0.329411,
+          "ci_high": 0.332909,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.325209,
+          "ci_low": 0.312439,
+          "ci_high": 0.337979,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.05754,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "orcarouter_adaptive",
+        "full_stream_utility_ci": {
+          "mean": 0.319473,
+          "ci_low": 0.310694,
+          "ci_high": 0.328251,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.319331,
+          "ci_low": 0.314209,
+          "ci_high": 0.324454,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.14518,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "conservative_linucb",
+        "full_stream_utility_ci": {
+          "mean": 0.31897,
+          "ci_low": 0.31668,
+          "ci_high": 0.321259,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.322154,
+          "ci_low": 0.311284,
+          "ci_high": 0.333023,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.11996,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "routeforge_sga_v02",
+        "full_stream_utility_ci": {
+          "mean": 0.320441,
+          "ci_low": 0.313926,
+          "ci_high": 0.326957,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.318678,
+          "ci_low": 0.297117,
+          "ci_high": 0.340238,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.11648,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "price_hike_3x_4x_step1500",
+        "policy": "routeforge_meta_v02",
+        "full_stream_utility_ci": {
+          "mean": 0.328199,
+          "ci_low": 0.325907,
+          "ci_high": 0.33049,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.323709,
+          "ci_low": 0.311793,
+          "ci_high": 0.335625,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.06054,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "honest_best_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.341315,
+          "ci_low": 0.339601,
+          "ci_high": 0.34303,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.342143,
+          "ci_low": 0.329521,
+          "ci_high": 0.354766,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.0845,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "price_aware_fixed",
+        "full_stream_utility_ci": {
+          "mean": 0.340337,
+          "ci_low": 0.337637,
+          "ci_high": 0.343037,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.339104,
+          "ci_low": 0.325757,
+          "ci_high": 0.35245,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.07227,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "orcarouter_adaptive",
+        "full_stream_utility_ci": {
+          "mean": 0.32916,
+          "ci_low": 0.313884,
+          "ci_high": 0.344436,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.333998,
+          "ci_low": 0.305046,
+          "ci_high": 0.362949,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.11504,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "conservative_linucb",
+        "full_stream_utility_ci": {
+          "mean": 0.32471,
+          "ci_low": 0.315329,
+          "ci_high": 0.33409,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.330844,
+          "ci_low": 0.306051,
+          "ci_high": 0.355638,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.09898,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "routeforge_sga_v02",
+        "full_stream_utility_ci": {
+          "mean": 0.330835,
+          "ci_low": 0.323371,
+          "ci_high": 0.338298,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.334414,
+          "ci_low": 0.30937,
+          "ci_high": 0.359457,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.12055,
+        "total_eligibility_violations": 0
+      },
+      {
+        "scenario": "top2_model_outage_1500_2700",
+        "policy": "routeforge_meta_v02",
+        "full_stream_utility_ci": {
+          "mean": 0.337505,
+          "ci_low": 0.334419,
+          "ci_high": 0.340591,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_utility_ci": {
+          "mean": 0.337799,
+          "ci_low": 0.32624,
+          "ci_high": 0.349357,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_event_cost_per_1k": 0.07521,
+        "total_eligibility_violations": 0
+      }
+    ],
+    "P2_08_true_zero_leakage_cold_start": [
+      {
+        "policy": "honest_best_fixed_pre_onboard",
+        "historical_tokens_and_costs_strictly_masked": true,
+        "pre_onboard_utility": 0.51889,
+        "post_onboard_utility_ci": {
+          "mean": 0.277069,
+          "ci_low": 0.272783,
+          "ci_high": 0.281355,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0
+      },
+      {
+        "policy": "discounted_tracker",
+        "historical_tokens_and_costs_strictly_masked": true,
+        "pre_onboard_utility": 0.48335,
+        "post_onboard_utility_ci": {
+          "mean": 0.223555,
+          "ci_low": 0.211644,
+          "ci_high": 0.235465,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0981
+      },
+      {
+        "policy": "routeforge_sga_v02",
+        "historical_tokens_and_costs_strictly_masked": true,
+        "pre_onboard_utility": 0.51348,
+        "post_onboard_utility_ci": {
+          "mean": 0.251868,
+          "ci_low": 0.230368,
+          "ci_high": 0.273369,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.1153
+      },
+      {
+        "policy": "routeforge_meta_v02",
+        "historical_tokens_and_costs_strictly_masked": true,
+        "pre_onboard_utility": 0.51325,
+        "post_onboard_utility_ci": {
+          "mean": 0.241359,
+          "ci_low": 0.222787,
+          "ci_high": 0.25993,
+          "estimator_id": "student-t-95-df2",
+          "n": 3
+        },
+        "post_onboard_new_model_share": 0.0945
+      }
+    ],
+    "P2_09_corrected_online_economics": {
+      "warm_train_dense_supervision_usd": 10.8877,
+      "uses_actual_per_rate_trajectories": true,
+      "scenarios": [
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 1.0,
+          "router_cost_per_1k_usd": 0.60272,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 41.39,
+          "cost_per_successful_task_router_usd": 0.001211,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.49768,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.01458,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.2,
+          "net_savings_per_1k_ongoing_usd": 0.22543,
+          "net_savings_per_1k_frozen_post_window_usd": 0.42543,
+          "sa_bep_queries_ongoing": 48297.2,
+          "sa_bep_queries_frozen_post_window": 27669.1,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.8395,
+              "net_savings_usd": -8.6334
+            },
+            "H_100000": {
+              "sa_cr": 0.8867,
+              "net_savings_usd": 11.6554
+            },
+            "H_1000000": {
+              "sa_cr": 0.7914,
+              "net_savings_usd": 214.5439
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.731,
+              "net_savings_usd": -7.517
+            },
+            "H_100000": {
+              "sa_cr": 0.7008,
+              "net_savings_usd": 30.7718
+            },
+            "H_1000000": {
+              "sa_cr": 0.5977,
+              "net_savings_usd": 413.6603
+            }
+          },
+          "actual_feedback_rate_simulated": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 1.0,
+          "router_cost_per_1k_usd": 0.60272,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 41.39,
+          "cost_per_successful_task_router_usd": 0.001211,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.49768,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.01458,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.001,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 1.0,
+          "net_savings_per_1k_ongoing_usd": -0.57457,
+          "net_savings_per_1k_frozen_post_window_usd": 0.42543,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 35976.9,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 2.6175,
+              "net_savings_usd": -16.6334
+            },
+            "H_100000": {
+              "sa_cr": 1.6646,
+              "net_savings_usd": -68.3446
+            },
+            "H_1000000": {
+              "sa_cr": 1.5693,
+              "net_savings_usd": -585.4561
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 2.0747,
+              "net_savings_usd": -11.0514
+            },
+            "H_100000": {
+              "sa_cr": 0.7351,
+              "net_savings_usd": 27.2374
+            },
+            "H_1000000": {
+              "sa_cr": 0.6012,
+              "net_savings_usd": 410.1259
+            }
+          },
+          "actual_feedback_rate_simulated": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 1.0,
+          "router_cost_per_1k_usd": 0.60272,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 41.39,
+          "cost_per_successful_task_router_usd": 0.001211,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.49768,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.01458,
+          "online_feedback_calls": 4418,
+          "judge_cost_per_feedback_usd": 0.005,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 5.0,
+          "net_savings_per_1k_ongoing_usd": -4.57457,
+          "net_savings_per_1k_frozen_post_window_usd": 0.42543,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 77515.9,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 6.5072,
+              "net_savings_usd": -56.6334
+            },
+            "H_100000": {
+              "sa_cr": 5.5543,
+              "net_savings_usd": -468.3446
+            },
+            "H_1000000": {
+              "sa_cr": 5.459,
+              "net_savings_usd": -4585.4561
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 3.7932,
+              "net_savings_usd": -28.7234
+            },
+            "H_100000": {
+              "sa_cr": 0.907,
+              "net_savings_usd": 9.5654
+            },
+            "H_1000000": {
+              "sa_cr": 0.6184,
+              "net_savings_usd": 392.4539
+            }
+          },
+          "actual_feedback_rate_simulated": 1.0
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.5068,
+          "router_cost_per_1k_usd": 0.62108,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 39.6,
+          "cost_per_successful_task_router_usd": 0.00128,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48527,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00217,
+          "online_feedback_calls": 2239,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.10136,
+          "net_savings_per_1k_ongoing_usd": 0.30572,
+          "net_savings_per_1k_frozen_post_window_usd": 0.40707,
+          "sa_bep_queries_ongoing": 35614.0,
+          "sa_bep_queries_frozen_post_window": 27846.4,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.7615,
+              "net_savings_usd": -7.8306
+            },
+            "H_100000": {
+              "sa_cr": 0.8086,
+              "net_savings_usd": 19.6838
+            },
+            "H_1000000": {
+              "sa_cr": 0.7133,
+              "net_savings_usd": 294.8274
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.7065,
+              "net_savings_usd": -7.2648
+            },
+            "H_100000": {
+              "sa_cr": 0.7144,
+              "net_savings_usd": 29.3718
+            },
+            "H_1000000": {
+              "sa_cr": 0.6152,
+              "net_savings_usd": 395.7377
+            }
+          },
+          "actual_feedback_rate_simulated": 0.5
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.5068,
+          "router_cost_per_1k_usd": 0.62108,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 39.6,
+          "cost_per_successful_task_router_usd": 0.00128,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48527,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00217,
+          "online_feedback_calls": 2239,
+          "judge_cost_per_feedback_usd": 0.001,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.50679,
+          "net_savings_per_1k_ongoing_usd": -0.09972,
+          "net_savings_per_1k_frozen_post_window_usd": 0.40707,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 32246.6,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 2.1557,
+              "net_savings_usd": -11.8849
+            },
+            "H_100000": {
+              "sa_cr": 1.2028,
+              "net_savings_usd": -20.8594
+            },
+            "H_1000000": {
+              "sa_cr": 1.1076,
+              "net_savings_usd": -110.6049
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.8806,
+              "net_savings_usd": -9.056
+            },
+            "H_100000": {
+              "sa_cr": 0.7318,
+              "net_savings_usd": 27.5806
+            },
+            "H_1000000": {
+              "sa_cr": 0.6169,
+              "net_savings_usd": 393.9465
+            }
+          },
+          "actual_feedback_rate_simulated": 0.5
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.5068,
+          "router_cost_per_1k_usd": 0.62108,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 39.6,
+          "cost_per_successful_task_router_usd": 0.00128,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48527,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00217,
+          "online_feedback_calls": 2239,
+          "judge_cost_per_feedback_usd": 0.005,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 2.53395,
+          "net_savings_per_1k_ongoing_usd": -2.12688,
+          "net_savings_per_1k_frozen_post_window_usd": 0.40707,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 54247.6,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 4.127,
+              "net_savings_usd": -32.1565
+            },
+            "H_100000": {
+              "sa_cr": 3.1741,
+              "net_savings_usd": -223.5756
+            },
+            "H_1000000": {
+              "sa_cr": 3.0788,
+              "net_savings_usd": -2137.7666
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 2.7515,
+              "net_savings_usd": -18.012
+            },
+            "H_100000": {
+              "sa_cr": 0.8189,
+              "net_savings_usd": 18.6246
+            },
+            "H_1000000": {
+              "sa_cr": 0.6256,
+              "net_savings_usd": 384.9905
+            }
+          },
+          "actual_feedback_rate_simulated": 0.5
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.258,
+          "router_cost_per_1k_usd": 0.65838,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 35.98,
+          "cost_per_successful_task_router_usd": 0.001353,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48645,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00335,
+          "online_feedback_calls": 1140,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.05161,
+          "net_savings_per_1k_ongoing_usd": 0.31817,
+          "net_savings_per_1k_frozen_post_window_usd": 0.36977,
+          "sa_bep_queries_ongoing": 34220.1,
+          "sa_bep_queries_frozen_post_window": 30060.8,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.7494,
+              "net_savings_usd": -7.706
+            },
+            "H_100000": {
+              "sa_cr": 0.7965,
+              "net_savings_usd": 20.9291
+            },
+            "H_1000000": {
+              "sa_cr": 0.7012,
+              "net_savings_usd": 307.2801
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.7213,
+              "net_savings_usd": -7.418
+            },
+            "H_100000": {
+              "sa_cr": 0.7485,
+              "net_savings_usd": 25.8618
+            },
+            "H_1000000": {
+              "sa_cr": 0.6512,
+              "net_savings_usd": 358.6592
+            }
+          },
+          "actual_feedback_rate_simulated": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.258,
+          "router_cost_per_1k_usd": 0.65838,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 35.98,
+          "cost_per_successful_task_router_usd": 0.001353,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48645,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00335,
+          "online_feedback_calls": 1140,
+          "judge_cost_per_feedback_usd": 0.001,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.25804,
+          "net_savings_per_1k_ongoing_usd": 0.11174,
+          "net_savings_per_1k_frozen_post_window_usd": 0.36977,
+          "sa_bep_queries_ongoing": 97438.4,
+          "sa_bep_queries_frozen_post_window": 32527.1,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.9501,
+              "net_savings_usd": -9.7703
+            },
+            "H_100000": {
+              "sa_cr": 0.9972,
+              "net_savings_usd": 0.2862
+            },
+            "H_1000000": {
+              "sa_cr": 0.9019,
+              "net_savings_usd": 100.8518
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.81,
+              "net_savings_usd": -8.33
+            },
+            "H_100000": {
+              "sa_cr": 0.7574,
+              "net_savings_usd": 24.9498
+            },
+            "H_1000000": {
+              "sa_cr": 0.6521,
+              "net_savings_usd": 357.7472
+            }
+          },
+          "actual_feedback_rate_simulated": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.258,
+          "router_cost_per_1k_usd": 0.65838,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 35.98,
+          "cost_per_successful_task_router_usd": 0.001353,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48645,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00335,
+          "online_feedback_calls": 1140,
+          "judge_cost_per_feedback_usd": 0.005,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 1.29018,
+          "net_savings_per_1k_ongoing_usd": -0.9204,
+          "net_savings_per_1k_frozen_post_window_usd": 0.36977,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 44859.0,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 2.9538,
+              "net_savings_usd": -20.0917
+            },
+            "H_100000": {
+              "sa_cr": 2.0009,
+              "net_savings_usd": -102.9279
+            },
+            "H_1000000": {
+              "sa_cr": 1.9056,
+              "net_savings_usd": -931.2894
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 2.2535,
+              "net_savings_usd": -12.89
+            },
+            "H_100000": {
+              "sa_cr": 0.8017,
+              "net_savings_usd": 20.3898
+            },
+            "H_1000000": {
+              "sa_cr": 0.6565,
+              "net_savings_usd": 353.1872
+            }
+          },
+          "actual_feedback_rate_simulated": 0.25
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.0998,
+          "router_cost_per_1k_usd": 0.70755,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 31.2,
+          "cost_per_successful_task_router_usd": 0.001462,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48392,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00083,
+          "online_feedback_calls": 441,
+          "judge_cost_per_feedback_usd": 0.0002,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.01996,
+          "net_savings_per_1k_ongoing_usd": 0.30064,
+          "net_savings_per_1k_frozen_post_window_usd": 0.3206,
+          "sa_bep_queries_ongoing": 36215.1,
+          "sa_bep_queries_frozen_post_window": 34235.1,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.7664,
+              "net_savings_usd": -7.8813
+            },
+            "H_100000": {
+              "sa_cr": 0.8135,
+              "net_savings_usd": 19.1764
+            },
+            "H_1000000": {
+              "sa_cr": 0.7182,
+              "net_savings_usd": 289.7531
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.7556,
+              "net_savings_usd": -7.7699
+            },
+            "H_100000": {
+              "sa_cr": 0.795,
+              "net_savings_usd": 21.0845
+            },
+            "H_1000000": {
+              "sa_cr": 0.6989,
+              "net_savings_usd": 309.6286
+            }
+          },
+          "actual_feedback_rate_simulated": 0.1
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.0998,
+          "router_cost_per_1k_usd": 0.70755,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 31.2,
+          "cost_per_successful_task_router_usd": 0.001462,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48392,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00083,
+          "online_feedback_calls": 441,
+          "judge_cost_per_feedback_usd": 0.001,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.09982,
+          "net_savings_per_1k_ongoing_usd": 0.22079,
+          "net_savings_per_1k_frozen_post_window_usd": 0.3206,
+          "sa_bep_queries_ongoing": 49313.5,
+          "sa_bep_queries_frozen_post_window": 35335.5,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 1.8441,
+              "net_savings_usd": -8.6799
+            },
+            "H_100000": {
+              "sa_cr": 0.8912,
+              "net_savings_usd": 11.1908
+            },
+            "H_1000000": {
+              "sa_cr": 0.7959,
+              "net_savings_usd": 209.8979
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.7899,
+              "net_savings_usd": -8.1227
+            },
+            "H_100000": {
+              "sa_cr": 0.7984,
+              "net_savings_usd": 20.7317
+            },
+            "H_1000000": {
+              "sa_cr": 0.6993,
+              "net_savings_usd": 309.2758
+            }
+          },
+          "actual_feedback_rate_simulated": 0.1
+        },
+        {
+          "n_stream_queries": 4418,
+          "observed_feedback_rate": 0.0998,
+          "router_cost_per_1k_usd": 0.70755,
+          "baseline_cost_per_1k_usd": 1.02835,
+          "cost_reduction_pct": 31.2,
+          "cost_per_successful_task_router_usd": 0.001462,
+          "cost_per_successful_task_baseline_usd": 0.002129,
+          "router_mean_quality": 0.48392,
+          "baseline_mean_quality": 0.48309,
+          "quality_delta": 0.00083,
+          "online_feedback_calls": 441,
+          "judge_cost_per_feedback_usd": 0.005,
+          "upfront_warm_supervision_usd": 10.8877,
+          "ongoing_feedback_cost_per_1k_usd": 0.49909,
+          "net_savings_per_1k_ongoing_usd": -0.17849,
+          "net_savings_per_1k_frozen_post_window_usd": 0.3206,
+          "sa_bep_queries_ongoing": null,
+          "sa_bep_queries_frozen_post_window": 40837.6,
+          "sa_cr_by_horizon_ongoing": {
+            "H_10000": {
+              "sa_cr": 2.2323,
+              "net_savings_usd": -12.6726
+            },
+            "H_100000": {
+              "sa_cr": 1.2794,
+              "net_savings_usd": -28.7367
+            },
+            "H_1000000": {
+              "sa_cr": 1.1842,
+              "net_savings_usd": -189.3778
+            }
+          },
+          "sa_cr_by_horizon_frozen_post_window": {
+            "H_10000": {
+              "sa_cr": 1.9614,
+              "net_savings_usd": -9.8867
+            },
+            "H_100000": {
+              "sa_cr": 0.8156,
+              "net_savings_usd": 18.9677
+            },
+            "H_1000000": {
+              "sa_cr": 0.701,
+              "net_savings_usd": 307.5118
+            }
+          },
+          "actual_feedback_rate_simulated": 0.1
+        }
+      ]
+    },
+    "P2_10_off_policy_sndr_and_positivity": {
+      "xRouteBench": {
+        "min_logged_propensity": 0.000278,
+        "true_target_utility": 0.34604,
+        "sndr": {
+          "available": true,
+          "n_observed": 4418,
+          "missing_rate": 0.0,
+          "match_rate": 0.4468,
+          "ess": 580.81,
+          "ess_ratio": 0.1315,
+          "max_weight": 138.462,
+          "pct_clipped": 0.0048,
+          "dm_estimate": 0.358046,
+          "snips_estimate": 0.445783,
+          "sndr_estimate": 0.381816,
+          "clip_sensitivity": {
+            "clip_5": 0.358246,
+            "clip_10": 0.366827,
+            "clip_20": 0.381816,
+            "clip_50": 0.413999
+          }
+        },
+        "abs_err_vs_truth": 0.03578
+      },
+      "RouterBench": {
+        "min_logged_propensity": 0.000909,
+        "true_target_utility": 0.45596,
+        "sndr": {
+          "available": true,
+          "n_observed": 3970,
+          "missing_rate": 0.0,
+          "match_rate": 0.6156,
+          "ess": 1063.52,
+          "ess_ratio": 0.2679,
+          "max_weight": 1100.0,
+          "pct_clipped": 0.0028,
+          "dm_estimate": 0.526075,
+          "snips_estimate": 0.556424,
+          "sndr_estimate": 0.487313,
+          "clip_sensitivity": {
+            "clip_5": 0.505248,
+            "clip_10": 0.49902,
+            "clip_20": 0.487313,
+            "clip_50": 0.458457
+          }
+        },
+        "abs_err_vs_truth": 0.03135
+      }
+    },
+    "P2_11_v01_vs_v02_deltas": {
+      "xroutebench_a08_b02_blocks_fixed": 0.340651,
+      "xroutebench_a08_b02_blocks_sga_v01": 0.333486,
+      "xroutebench_a08_b02_blocks_sga_v02": 0.333318,
+      "xroutebench_a08_b02_blocks_meta_v02": 0.344833,
+      "xroutebench_a08_b02_interleaved_sga_v01": 0.320242,
+      "xroutebench_a08_b02_interleaved_sga_v02": 0.332417,
+      "xroutebench_a08_b02_interleaved_meta_v02": 0.3427
+    }
+  }
+}

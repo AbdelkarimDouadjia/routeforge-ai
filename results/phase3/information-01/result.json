@@ -1,0 +1,7986 @@
+{
+  "xroutebench": [
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296,
+        0.34443128953556296
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 3,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.34429386328350015,
+        0.3437441582752489,
+        0.3409956332339927
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.3109698604107899,
+        0.31042015540253864,
+        0.3076716303612824
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 6,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.34429386328350015,
+        0.3437441582752489,
+        0.3409956332339927
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 17,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.31043542498610116,
+        0.3077479782790951,
+        0.2943107447440647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.31043542498610116,
+        0.3077479782790951,
+        0.2943107447440647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 31,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.31043542498610116,
+        0.3077479782790951,
+        0.2943107447440647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 35,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.3097635633093497,
+        0.30438866989533747,
+        0.27751420282527667
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.3097635633093497,
+        0.30438866989533747,
+        0.27751420282527667
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 61,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.3097635633093497,
+        0.30438866989533747,
+        0.27751420282527667
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 99,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.30773270869553254,
+        0.294234396826252,
+        0.2267428374798493
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.30773270869553254,
+        0.294234396826252,
+        0.2267428374798493
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 155,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.30773270869553254,
+        0.294234396826252,
+        0.2267428374798493
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 183,
+      "utility": 0.3111072866628527,
+      "quality": 0.4303038873018782,
+      "usd": 0.43401083,
+      "net": [
+        0.3111072866628527,
+        0.30435813072821244,
+        0.27736150698965134,
+        0.14237838829684588
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 356,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.3376821336009227,
+        0.3106855098623616,
+        0.17570239116955613
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 320,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.3376821336009227,
+        0.3106855098623616,
+        0.17570239116955613
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.33094824724984495,
+        0.2770160781069729,
+        0.007355232392612654
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.33094824724984495,
+        0.2770160781069729,
+        0.007355232392612654
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34443128953556296,
+      "quality": 0.464756594796324,
+      "usd": 0.35854267,
+      "net": [
+        0.34443128953556296,
+        0.33094824724984495,
+        0.2770160781069729,
+        0.007355232392612654
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432,
+        0.3456826454399432
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 2,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.3455452191878804,
+        0.34499551417962915,
+        0.3422469891383729
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.3455452191878804,
+        0.34499551417962915,
+        0.3422469891383729
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 6,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.3115701533381891,
+        0.31102044832993786,
+        0.30827192328868164
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 19,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.34501078376319166,
+        0.3423233370561856,
+        0.3288861035211552
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.3110357179135004,
+        0.30834827120649433,
+        0.2949110376714639
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 29,
+      "utility": 0.3456826454399432,
+      "quality": 0.46632317841227783,
+      "usd": 0.3585677,
+      "net": [
+        0.3456826454399432,
+        0.34501078376319166,
+        0.3423233370561856,
+        0.3288861035211552
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 40,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.3103638562367489,
+        0.3049889628227367,
+        0.2781144957526759
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.3103638562367489,
+        0.3049889628227367,
+        0.2781144957526759
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 63,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.3103638562367489,
+        0.3049889628227367,
+        0.2781144957526759
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 95,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30833300162293176,
+        0.29483468975365124,
+        0.22734313040724852
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30833300162293176,
+        0.29483468975365124,
+        0.22734313040724852
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 162,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30833300162293176,
+        0.29483468975365124,
+        0.22734313040724852
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 180,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30495842365561165,
+        0.27796179991705056,
+        0.1429786812242451
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 357,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30495842365561165,
+        0.27796179991705056,
+        0.1429786812242451
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 316,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.30495842365561165,
+        0.27796179991705056,
+        0.1429786812242451
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 357,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.2982245373045339,
+        0.24429236816166183,
+        -0.025368477552698387
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 357,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.2982245373045339,
+        0.24429236816166183,
+        -0.025368477552698387
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 357,
+      "utility": 0.3117075795902519,
+      "quality": 0.43096508386486687,
+      "usd": 0.43307648000000004,
+      "net": [
+        0.3117075795902519,
+        0.2982245373045339,
+        0.24429236816166183,
+        -0.025368477552698387
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606,
+        0.34540156389101606
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 3,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34526413763895325,
+        0.344714432630702,
+        0.3419659075894458
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.3116317735638773,
+        0.31108206855562603,
+        0.3083335435143698
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 6,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34526413763895325,
+        0.344714432630702,
+        0.3419659075894458
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 15,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.31109733813918855,
+        0.3084098914321825,
+        0.2949726578971521
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.3447297022142645,
+        0.3420422555072585,
+        0.3286050219722281
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 33,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.31109733813918855,
+        0.3084098914321825,
+        0.2949726578971521
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 33,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.31042547646243707,
+        0.30505058304842486,
+        0.27817611597836406
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.31042547646243707,
+        0.30505058304842486,
+        0.27817611597836406
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 59,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.34405784053751304,
+        0.33868294712350083,
+        0.31180848005344003
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 83,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.30839462184861993,
+        0.2948963099793394,
+        0.2274047506329367
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.30839462184861993,
+        0.2948963099793394,
+        0.2274047506329367
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 154,
+      "utility": 0.34540156389101606,
+      "quality": 0.46608355879079083,
+      "usd": 0.35973847000000003,
+      "net": [
+        0.34540156389101606,
+        0.3420269859236959,
+        0.3285286740544154,
+        0.26103711470801266
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 175,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.30502004388129983,
+        0.27802342014273873,
+        0.14304030144993327
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 354,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.30502004388129983,
+        0.27802342014273873,
+        0.14304030144993327
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 304,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.30502004388129983,
+        0.27802342014273873,
+        0.14304030144993327
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 354,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.2982861575302221,
+        0.24435398838735,
+        -0.025306857327010213
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 354,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.2982861575302221,
+        0.24435398838735,
+        -0.025306857327010213
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 354,
+      "utility": 0.3117691998159401,
+      "quality": 0.43118727898660403,
+      "usd": 0.43459762,
+      "net": [
+        0.3117691998159401,
+        0.2982861575302221,
+        0.24435398838735,
+        -0.025306857327010213
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968,
+        0.3450683119826968
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 5,
+      "utility": 0.31170721089324216,
+      "quality": 0.4312166999594978,
+      "usd": 0.43571783,
+      "net": [
+        0.31170721089324216,
+        0.31156978464117935,
+        0.3110200796329281,
+        0.3082715545916719
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34493088573063396,
+        0.3443811807223827,
+        0.3416326556811265
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 8,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34493088573063396,
+        0.3443811807223827,
+        0.3416326556811265
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 21,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34439645030594523,
+        0.3417090035989392,
+        0.3282717700639088
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34439645030594523,
+        0.3417090035989392,
+        0.3282717700639088
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 36,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34439645030594523,
+        0.3417090035989392,
+        0.3282717700639088
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 36,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34372458862919375,
+        0.33834969521518155,
+        0.31147522814512074
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34372458862919375,
+        0.33834969521518155,
+        0.31147522814512074
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 65,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.34372458862919375,
+        0.33834969521518155,
+        0.31147522814512074
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 89,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3416937340153766,
+        0.3281954221460961,
+        0.2607038627996934
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3416937340153766,
+        0.3281954221460961,
+        0.2607038627996934
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 155,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3416937340153766,
+        0.3281954221460961,
+        0.2607038627996934
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 171,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3383191560480565,
+        0.3113225323094954,
+        0.17633941361668995
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 346,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3383191560480565,
+        0.3113225323094954,
+        0.17633941361668995
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 310,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.3383191560480565,
+        0.3113225323094954,
+        0.17633941361668995
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 346,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.33158526969697877,
+        0.2776531005541067,
+        0.007992254839746471
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 346,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.33158526969697877,
+        0.2776531005541067,
+        0.007992254839746471
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 346,
+      "utility": 0.3450683119826968,
+      "quality": 0.4656694074539436,
+      "usd": 0.35976376,
+      "net": [
+        0.3450683119826968,
+        0.33158526969697877,
+        0.2776531005541067,
+        0.007992254839746471
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877,
+        0.34559916641458877
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 1,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34546174016252595,
+        0.3449120351542747,
+        0.3421635101130185
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34546174016252595,
+        0.3449120351542747,
+        0.3421635101130185
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 6,
+      "utility": 0.3121095912602657,
+      "quality": 0.4316308512963451,
+      "usd": 0.4347871,
+      "net": [
+        0.3121095912602657,
+        0.3119721650082029,
+        0.31142245999995166,
+        0.30867393495869544
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 11,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3449273047378372,
+        0.3422398580308312,
+        0.3288026244958008
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3449273047378372,
+        0.3422398580308312,
+        0.3288026244958008
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 25,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3449273047378372,
+        0.3422398580308312,
+        0.3288026244958008
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 29,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34425544306108574,
+        0.33888054964707354,
+        0.31200608257701273
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34425544306108574,
+        0.33888054964707354,
+        0.31200608257701273
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 55,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.34425544306108574,
+        0.33888054964707354,
+        0.31200608257701273
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 74,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3422245884472686,
+        0.3287262765779881,
+        0.26123471723158537
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3422245884472686,
+        0.3287262765779881,
+        0.26123471723158537
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 144,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3422245884472686,
+        0.3287262765779881,
+        0.26123471723158537
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 171,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3388500104799485,
+        0.3118533867413874,
+        0.17687026804858194
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 356,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3388500104799485,
+        0.3118533867413874,
+        0.17687026804858194
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 295,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.3388500104799485,
+        0.3118533867413874,
+        0.17687026804858194
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.33211612412887076,
+        0.2781839549859987,
+        0.008523109271638463
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.33211612412887076,
+        0.2781839549859987,
+        0.008523109271638463
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 356,
+      "utility": 0.34559916641458877,
+      "quality": 0.46631809910202277,
+      "usd": 0.35960788,
+      "net": [
+        0.34559916641458877,
+        0.33211612412887076,
+        0.2781839549859987,
+        0.008523109271638463
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333,
+        0.3410207988853333
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 4,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3408833726332705,
+        0.34033366762501926,
+        0.33758514258376304
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3408833726332705,
+        0.34033366762501926,
+        0.33758514258376304
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 7,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3408833726332705,
+        0.34033366762501926,
+        0.33758514258376304
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 19,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3403489372085818,
+        0.33766149050157573,
+        0.32422425696654533
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3403489372085818,
+        0.33766149050157573,
+        0.32422425696654533
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 31,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3403489372085818,
+        0.33766149050157573,
+        0.32422425696654533
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 45,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3396770755318303,
+        0.3343021821178181,
+        0.3074277150477573
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3396770755318303,
+        0.3343021821178181,
+        0.3074277150477573
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 63,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3396770755318303,
+        0.3343021821178181,
+        0.3074277150477573
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 110,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33764622091801316,
+        0.32414790904873264,
+        0.2566563497023299
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33764622091801316,
+        0.32414790904873264,
+        0.2566563497023299
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 169,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33764622091801316,
+        0.32414790904873264,
+        0.2566563497023299
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 220,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33427164295069306,
+        0.30727501921213196,
+        0.1722919005193265
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 442,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33427164295069306,
+        0.30727501921213196,
+        0.1722919005193265
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 331,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.33427164295069306,
+        0.30727501921213196,
+        0.1722919005193265
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 444,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3275377565996153,
+        0.27360558745674324,
+        0.003944741742383018
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 444,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3275377565996153,
+        0.27360558745674324,
+        0.003944741742383018
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 444,
+      "utility": 0.3410207988853333,
+      "quality": 0.4613284299475281,
+      "usd": 0.36729155,
+      "net": [
+        0.3410207988853333,
+        0.3275377565996153,
+        0.27360558745674324,
+        0.003944741742383018
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587,
+        0.34155717618944587
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 4,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34141974993738305,
+        0.3408700449291318,
+        0.3381215198878756
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34141974993738305,
+        0.3408700449291318,
+        0.3381215198878756
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 8,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34141974993738305,
+        0.3408700449291318,
+        0.3381215198878756
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 22,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3408853145126943,
+        0.3381978678056883,
+        0.3247606342706579
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3408853145126943,
+        0.3381978678056883,
+        0.3247606342706579
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 34,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3408853145126943,
+        0.3381978678056883,
+        0.3247606342706579
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 46,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34021345283594284,
+        0.33483855942193064,
+        0.30796409235186983
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34021345283594284,
+        0.33483855942193064,
+        0.30796409235186983
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 66,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.34021345283594284,
+        0.33483855942193064,
+        0.30796409235186983
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 113,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3381825982221257,
+        0.3246842863528452,
+        0.25719272700644247
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3381825982221257,
+        0.3246842863528452,
+        0.25719272700644247
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 169,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3381825982221257,
+        0.3246842863528452,
+        0.25719272700644247
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 235,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3348080202548056,
+        0.3078113965162445,
+        0.17282827782343904
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 442,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3348080202548056,
+        0.3078113965162445,
+        0.17282827782343904
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 334,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.3348080202548056,
+        0.3078113965162445,
+        0.17282827782343904
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 450,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.32807413390372786,
+        0.2741419647608558,
+        0.004481119046495563
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 450,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.32807413390372786,
+        0.2741419647608558,
+        0.004481119046495563
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 450,
+      "utility": 0.34155717618944587,
+      "quality": 0.4617617888036671,
+      "usd": 0.364807,
+      "net": [
+        0.34155717618944587,
+        0.32807413390372786,
+        0.2741419647608558,
+        0.004481119046495563
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286,
+        0.34281915513260286
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 4,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34268172888054005,
+        0.3421320238722888,
+        0.3393834988310326
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34268172888054005,
+        0.3421320238722888,
+        0.3393834988310326
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 7,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34268172888054005,
+        0.3421320238722888,
+        0.3393834988310326
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 21,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3421472934558513,
+        0.3394598467488453,
+        0.32602261321381487
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3421472934558513,
+        0.3394598467488453,
+        0.32602261321381487
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 31,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3421472934558513,
+        0.3394598467488453,
+        0.32602261321381487
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 43,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34147543177909984,
+        0.33610053836508763,
+        0.3092260712950268
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34147543177909984,
+        0.33610053836508763,
+        0.3092260712950268
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 65,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.34147543177909984,
+        0.33610053836508763,
+        0.3092260712950268
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 107,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3394445771652827,
+        0.3259462652960022,
+        0.25845470594959946
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3394445771652827,
+        0.3259462652960022,
+        0.25845470594959946
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 166,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3394445771652827,
+        0.3259462652960022,
+        0.25845470594959946
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 212,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3360699991979626,
+        0.3090733754594015,
+        0.17409025676659604
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 432,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3360699991979626,
+        0.3090733754594015,
+        0.17409025676659604
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 328,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.3360699991979626,
+        0.3090733754594015,
+        0.17409025676659604
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 432,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.32933611284688485,
+        0.2754039437040128,
+        0.005743097989652557
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 432,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.32933611284688485,
+        0.2754039437040128,
+        0.005743097989652557
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 432,
+      "utility": 0.34281915513260286,
+      "quality": 0.4633164382725831,
+      "usd": 0.36456784000000003,
+      "net": [
+        0.34281915513260286,
+        0.32933611284688485,
+        0.2754039437040128,
+        0.005743097989652557
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517,
+        0.34282618945477517
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 4,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34268876320271235,
+        0.3421390581944611,
+        0.3393905331532049
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34268876320271235,
+        0.3421390581944611,
+        0.3393905331532049
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 7,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34268876320271235,
+        0.3421390581944611,
+        0.3393905331532049
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 25,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3421543277780236,
+        0.3394668810710176,
+        0.3260296475359872
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3421543277780236,
+        0.3394668810710176,
+        0.3260296475359872
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 34,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3421543277780236,
+        0.3394668810710176,
+        0.3260296475359872
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 43,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34148246610127214,
+        0.33610757268725994,
+        0.30923310561719913
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34148246610127214,
+        0.33610757268725994,
+        0.30923310561719913
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 69,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.34148246610127214,
+        0.33610757268725994,
+        0.30923310561719913
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 112,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.339451611487455,
+        0.3259532996181745,
+        0.25846174027177177
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.339451611487455,
+        0.3259532996181745,
+        0.25846174027177177
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 167,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.339451611487455,
+        0.3259532996181745,
+        0.25846174027177177
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 219,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3360770335201349,
+        0.3090804097815738,
+        0.17409729108876834
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 442,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3360770335201349,
+        0.3090804097815738,
+        0.17409729108876834
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 333,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.3360770335201349,
+        0.3090804097815738,
+        0.17409729108876834
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 448,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.32934314716905716,
+        0.2754109780261851,
+        0.005750132311824863
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 448,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.32934314716905716,
+        0.2754109780261851,
+        0.005750132311824863
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 448,
+      "utility": 0.34282618945477517,
+      "quality": 0.46344176768269885,
+      "usd": 0.36578895,
+      "net": [
+        0.34282618945477517,
+        0.32934314716905716,
+        0.2754109780261851,
+        0.005750132311824863
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547,
+        0.34154355462006547
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 3,
+      "utility": 0.3159168194202038,
+      "quality": 0.4358067076978004,
+      "usd": 0.42867635000000004,
+      "net": [
+        0.3159168194202038,
+        0.31577939316814096,
+        0.3152296881598897,
+        0.3124811631186335
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 9,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34140612836800266,
+        0.3408564233597514,
+        0.3381078983184952
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 9,
+      "delivered": 9,
+      "informative": 6,
+      "utility": 0.3159168194202038,
+      "quality": 0.4358067076978004,
+      "usd": 0.42867635000000004,
+      "net": [
+        0.3159168194202038,
+        0.31577939316814096,
+        0.3152296881598897,
+        0.3124811631186335
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 20,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34087169294331393,
+        0.3381842462363079,
+        0.3247470127012775
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 44,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34087169294331393,
+        0.3381842462363079,
+        0.3247470127012775
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": false,
+      "requested": 44,
+      "delivered": 44,
+      "informative": 31,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34087169294331393,
+        0.3381842462363079,
+        0.3247470127012775
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 46,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34019983126656245,
+        0.33482493785255024,
+        0.30795047078248944
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 88,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34019983126656245,
+        0.33482493785255024,
+        0.30795047078248944
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": false,
+      "requested": 88,
+      "delivered": 88,
+      "informative": 64,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.34019983126656245,
+        0.33482493785255024,
+        0.30795047078248944
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 120,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3381689766527453,
+        0.3246706647834648,
+        0.25717910543706207
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 221,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3381689766527453,
+        0.3246706647834648,
+        0.25717910543706207
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": false,
+      "requested": 221,
+      "delivered": 221,
+      "informative": 169,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3381689766527453,
+        0.3246706647834648,
+        0.25717910543706207
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 231,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3347943986854252,
+        0.3077977749468641,
+        0.17281465625405865
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 442,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3347943986854252,
+        0.3077977749468641,
+        0.17281465625405865
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": false,
+      "requested": 442,
+      "delivered": 442,
+      "informative": 341,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.3347943986854252,
+        0.3077977749468641,
+        0.17281465625405865
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 475,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.32806051233434746,
+        0.2741283431914754,
+        0.004467497477115168
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 475,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.32806051233434746,
+        0.2741283431914754,
+        0.004467497477115168
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 883,
+      "delivered": 883,
+      "informative": 475,
+      "utility": 0.34154355462006547,
+      "quality": 0.46186426064855296,
+      "usd": 0.36605915,
+      "net": [
+        0.34154355462006547,
+        0.32806051233434746,
+        0.2741283431914754,
+        0.004467497477115168
+      ]
+    }
+  ],
+  "routerbench": [
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4591271402606647,
+      "quality": 0.6726700251889168,
+      "usd": 7.327847644444444,
+      "net": [
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4591271402606647,
+      "quality": 0.6726700251889168,
+      "usd": 7.327847644444444,
+      "net": [
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4591271402606647,
+      "quality": 0.6726700251889168,
+      "usd": 7.327847644444444,
+      "net": [
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647,
+        0.4591271402606647
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 4,
+      "utility": 0.4591271402606647,
+      "quality": 0.6726700251889168,
+      "usd": 7.327847644444444,
+      "net": [
+        0.4591271402606647,
+        0.45910988905485933,
+        0.4590408842316378,
+        0.4586958601155303
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49866787631163306,
+        0.49859887148841153,
+        0.49825384737230405
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 5,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49866787631163306,
+        0.49859887148841153,
+        0.49825384737230405
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 15,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49859887148841153,
+        0.49825384737230405,
+        0.49652872679176646
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49859887148841153,
+        0.49825384737230405,
+        0.49652872679176646
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 29,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49859887148841153,
+        0.49825384737230405,
+        0.49652872679176646
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 27,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49851477186011034,
+        0.497833349230798,
+        0.49442623608423625
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49851477186011034,
+        0.497833349230798,
+        0.49442623608423625
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 55,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49851477186011034,
+        0.497833349230798,
+        0.49442623608423625
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 62,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.4982581601737554,
+        0.4965502907990232,
+        0.4880109439253621
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.4982581601737554,
+        0.4965502907990232,
+        0.4880109439253621
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 133,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.4982581601737554,
+        0.4965502907990232,
+        0.4880109439253621
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 137,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49782903642934667,
+        0.4944046720769795,
+        0.47728285031514395
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 299,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49782903642934667,
+        0.4944046720769795,
+        0.47728285031514395
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 261,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49782903642934667,
+        0.4944046720769795,
+        0.47728285031514395
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 299,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49697294534125486,
+        0.4901242166365206,
+        0.45588057311284946
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 299,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49697294534125486,
+        0.4901242166365206,
+        0.45588057311284946
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 299,
+      "utility": 0.49868512751743843,
+      "quality": 0.7323929471032745,
+      "usd": 8.090261622222222,
+      "net": [
+        0.49868512751743843,
+        0.49697294534125486,
+        0.4901242166365206,
+        0.45588057311284946
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45783556404602344,
+      "quality": 0.6707178841309823,
+      "usd": 7.302793244444444,
+      "net": [
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45783556404602344,
+      "quality": 0.6707178841309823,
+      "usd": 7.302793244444444,
+      "net": [
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45783556404602344,
+      "quality": 0.6707178841309823,
+      "usd": 7.302793244444444,
+      "net": [
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344,
+        0.45783556404602344
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 3,
+      "utility": 0.45783556404602344,
+      "quality": 0.6707178841309823,
+      "usd": 7.302793244444444,
+      "net": [
+        0.45783556404602344,
+        0.45781831284021807,
+        0.45774930801699654,
+        0.45740428390088905
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.45783556404602344,
+      "quality": 0.6707178841309823,
+      "usd": 7.302793244444444,
+      "net": [
+        0.45783556404602344,
+        0.45781831284021807,
+        0.45774930801699654,
+        0.45740428390088905
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 7,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4987648108370536,
+        0.49869580601383207,
+        0.4983507818977246
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 21,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49869580601383207,
+        0.4983507818977246,
+        0.496625661317187
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49869580601383207,
+        0.4983507818977246,
+        0.496625661317187
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 32,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49869580601383207,
+        0.4983507818977246,
+        0.496625661317187
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 34,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4986117063855309,
+        0.4979302837562185,
+        0.4945231706096568
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4986117063855309,
+        0.4979302837562185,
+        0.4945231706096568
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 61,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4986117063855309,
+        0.4979302837562185,
+        0.4945231706096568
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 74,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49835509469917594,
+        0.4966472253244437,
+        0.48810787845078263
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49835509469917594,
+        0.4966472253244437,
+        0.48810787845078263
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 140,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.49835509469917594,
+        0.4966472253244437,
+        0.48810787845078263
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 144,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4979259709547672,
+        0.49450160660240006,
+        0.4773797848405645
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 290,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4979259709547672,
+        0.49450160660240006,
+        0.4773797848405645
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 273,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4979259709547672,
+        0.49450160660240006,
+        0.4773797848405645
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 290,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4970698798666754,
+        0.49022115116194115,
+        0.45597750763827
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 290,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4970698798666754,
+        0.49022115116194115,
+        0.45597750763827
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 290,
+      "utility": 0.49878206204285896,
+      "quality": 0.7323929471032745,
+      "usd": 8.081271222222222,
+      "net": [
+        0.49878206204285896,
+        0.4970698798666754,
+        0.49022115116194115,
+        0.45597750763827
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693,
+        0.458124015228693
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 3,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.45810676402288764,
+        0.4580377591996661,
+        0.4576927350835586
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.45810676402288764,
+        0.4580377591996661,
+        0.4576927350835586
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 5,
+      "utility": 0.458124015228693,
+      "quality": 0.6711586901763225,
+      "usd": 7.308747022222223,
+      "net": [
+        0.458124015228693,
+        0.45810676402288764,
+        0.4580377591996661,
+        0.4576927350835586
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 19,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49862979858761913,
+        0.49828477447151165,
+        0.49655965389097406
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49862979858761913,
+        0.49828477447151165,
+        0.49655965389097406
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 29,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49862979858761913,
+        0.49828477447151165,
+        0.49655965389097406
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 31,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49854569895931794,
+        0.4978642763300056,
+        0.49445716318344385
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49854569895931794,
+        0.4978642763300056,
+        0.49445716318344385
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 59,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49854569895931794,
+        0.4978642763300056,
+        0.49445716318344385
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 65,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.498289087272963,
+        0.4965812178982308,
+        0.4880418710245697
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.498289087272963,
+        0.4965812178982308,
+        0.4880418710245697
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 137,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.498289087272963,
+        0.4965812178982308,
+        0.4880418710245697
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 138,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.4978599635285543,
+        0.4944355991761871,
+        0.47731377741435155
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 292,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.4978599635285543,
+        0.4944355991761871,
+        0.47731377741435155
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 264,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.4978599635285543,
+        0.4944355991761871,
+        0.47731377741435155
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 292,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49700387244046246,
+        0.4901551437357282,
+        0.45591150021205706
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 292,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49700387244046246,
+        0.4901551437357282,
+        0.45591150021205706
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 292,
+      "utility": 0.49871605461664603,
+      "quality": 0.7323299748110832,
+      "usd": 8.082720822222221,
+      "net": [
+        0.49871605461664603,
+        0.49700387244046246,
+        0.4901551437357282,
+        0.45591150021205706
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4575394581199779,
+      "quality": 0.6703400503778337,
+      "usd": 7.302221822222222,
+      "net": [
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4575394581199779,
+      "quality": 0.6703400503778337,
+      "usd": 7.302221822222222,
+      "net": [
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4575394581199779,
+      "quality": 0.6703400503778337,
+      "usd": 7.302221822222222,
+      "net": [
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779,
+        0.4575394581199779
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 0,
+      "utility": 0.4575394581199779,
+      "quality": 0.6703400503778337,
+      "usd": 7.302221822222222,
+      "net": [
+        0.4575394581199779,
+        0.45752220691417256,
+        0.457453202090951,
+        0.45710817797484354
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4969349624988729,
+        0.4968659576756514,
+        0.4965209335595439
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 4,
+      "utility": 0.4575394581199779,
+      "quality": 0.6703400503778337,
+      "usd": 7.302221822222222,
+      "net": [
+        0.4575394581199779,
+        0.45752220691417256,
+        0.457453202090951,
+        0.45710817797484354
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 12,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4968659576756514,
+        0.4965209335595439,
+        0.4947958129790063
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4968659576756514,
+        0.4965209335595439,
+        0.4947958129790063
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 25,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4968659576756514,
+        0.4965209335595439,
+        0.4947958129790063
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 28,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4967818580473502,
+        0.49610043541803783,
+        0.4926933222714761
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4967818580473502,
+        0.49610043541803783,
+        0.4926933222714761
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 52,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4967818580473502,
+        0.49610043541803783,
+        0.4926933222714761
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 63,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49652524636099526,
+        0.49481737698626305,
+        0.48627803011260196
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49652524636099526,
+        0.49481737698626305,
+        0.48627803011260196
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 130,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49652524636099526,
+        0.49481737698626305,
+        0.48627803011260196
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 137,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49609612261658653,
+        0.4926717582642194,
+        0.4755499365023838
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 274,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49609612261658653,
+        0.4926717582642194,
+        0.4755499365023838
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 262,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.49609612261658653,
+        0.4926717582642194,
+        0.4755499365023838
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 274,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4952400315284947,
+        0.4883913028237605,
+        0.4541476593000893
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 274,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4952400315284947,
+        0.4883913028237605,
+        0.4541476593000893
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 274,
+      "utility": 0.4969522137046783,
+      "quality": 0.7301259445843828,
+      "usd": 8.082778022222222,
+      "net": [
+        0.4969522137046783,
+        0.4952400315284947,
+        0.4883913028237605,
+        0.4541476593000893
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45746782656107243,
+      "quality": 0.6703400503778337,
+      "usd": 7.308865444444445,
+      "net": [
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45746782656107243,
+      "quality": 0.6703400503778337,
+      "usd": 7.308865444444445,
+      "net": [
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45746782656107243,
+      "quality": 0.6703400503778337,
+      "usd": 7.308865444444445,
+      "net": [
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243,
+        0.45746782656107243
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 1,
+      "utility": 0.45746782656107243,
+      "quality": 0.6703400503778337,
+      "usd": 7.308865444444445,
+      "net": [
+        0.45746782656107243,
+        0.45745057535526706,
+        0.45738157053204553,
+        0.45703654641593805
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4985522735855305,
+        0.498483268762309,
+        0.4981382446462015
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 5,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4985522735855305,
+        0.498483268762309,
+        0.4981382446462015
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 13,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.498483268762309,
+        0.4981382446462015,
+        0.4964131240656639
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.498483268762309,
+        0.4981382446462015,
+        0.4964131240656639
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 30,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.498483268762309,
+        0.4981382446462015,
+        0.4964131240656639
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 28,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4983991691340078,
+        0.4977177465046954,
+        0.4943106333581337
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4983991691340078,
+        0.4977177465046954,
+        0.4943106333581337
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 53,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4983991691340078,
+        0.4977177465046954,
+        0.4943106333581337
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 71,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.49814255744765285,
+        0.4964346880729206,
+        0.48789534119925954
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.49814255744765285,
+        0.4964346880729206,
+        0.48789534119925954
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 134,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.49814255744765285,
+        0.4964346880729206,
+        0.48789534119925954
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 146,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4977134337032441,
+        0.49428906935087696,
+        0.4771672475890414
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 302,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4977134337032441,
+        0.49428906935087696,
+        0.4771672475890414
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 270,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4977134337032441,
+        0.49428906935087696,
+        0.4771672475890414
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 302,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4968573426151523,
+        0.49000861391041806,
+        0.4557649703867469
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 302,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4968573426151523,
+        0.49000861391041806,
+        0.4557649703867469
+      ]
+    },
+    {
+      "mode": "blocks",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 302,
+      "utility": 0.49856952479133587,
+      "quality": 0.7321410579345088,
+      "usd": 8.082293844444445,
+      "net": [
+        0.49856952479133587,
+        0.4968573426151523,
+        0.49000861391041806,
+        0.4557649703867469
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.46142794004812976,
+      "quality": 0.6754408060453401,
+      "usd": 7.320040644444445,
+      "net": [
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.46142794004812976,
+      "quality": 0.6754408060453401,
+      "usd": 7.320040644444445,
+      "net": [
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.46142794004812976,
+      "quality": 0.6754408060453401,
+      "usd": 7.320040644444445,
+      "net": [
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976,
+        0.46142794004812976
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 2,
+      "utility": 0.46142794004812976,
+      "quality": 0.6754408060453401,
+      "usd": 7.320040644444445,
+      "net": [
+        0.46142794004812976,
+        0.4614106888423244,
+        0.46134168401910286,
+        0.4609966599029954
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49704440414850226,
+        0.49697539932528073,
+        0.49663037520917325
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 4,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49704440414850226,
+        0.49697539932528073,
+        0.49663037520917325
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 8,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49697539932528073,
+        0.49663037520917325,
+        0.49490525462863566
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49697539932528073,
+        0.49663037520917325,
+        0.49490525462863566
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 23,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49697539932528073,
+        0.49663037520917325,
+        0.49490525462863566
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 19,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49689129969697954,
+        0.49620987706766717,
+        0.49280276392110545
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49689129969697954,
+        0.49620987706766717,
+        0.49280276392110545
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 48,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49689129969697954,
+        0.49620987706766717,
+        0.49280276392110545
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 37,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.4966346880106246,
+        0.4949268186358924,
+        0.4863874717622313
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.4966346880106246,
+        0.4949268186358924,
+        0.4863874717622313
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 123,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.4966346880106246,
+        0.4949268186358924,
+        0.4863874717622313
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 80,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49620556426621587,
+        0.4927811999138487,
+        0.47565937815201315
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49620556426621587,
+        0.4927811999138487,
+        0.47565937815201315
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49620556426621587,
+        0.4927811999138487,
+        0.47565937815201315
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49534947317812406,
+        0.4885007444733898,
+        0.45425710094971866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49534947317812406,
+        0.4885007444733898,
+        0.45425710094971866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 91,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 171,
+      "utility": 0.49706165535430763,
+      "quality": 0.7306926952141058,
+      "usd": 8.114679222222222,
+      "net": [
+        0.49706165535430763,
+        0.49534947317812406,
+        0.4885007444733898,
+        0.45425710094971866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538,
+        0.4606652038602538
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 3,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606479526544484,
+        0.4605789478312269,
+        0.4602339237151194
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606479526544484,
+        0.4605789478312269,
+        0.4602339237151194
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 6,
+      "utility": 0.4606652038602538,
+      "quality": 0.6747481108312342,
+      "usd": 7.339385844444444,
+      "net": [
+        0.4606652038602538,
+        0.4606479526544484,
+        0.4605789478312269,
+        0.4602339237151194
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 11,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.496717881950621,
+        0.4963728578345135,
+        0.4946477372539759
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.496717881950621,
+        0.4963728578345135,
+        0.4946477372539759
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 26,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.496717881950621,
+        0.4963728578345135,
+        0.4946477372539759
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 23,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4966337823223198,
+        0.49595235969300744,
+        0.4925452465464457
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4966337823223198,
+        0.49595235969300744,
+        0.4925452465464457
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 51,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4966337823223198,
+        0.49595235969300744,
+        0.4925452465464457
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 39,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49637717063596487,
+        0.49466930126123265,
+        0.48612995438757156
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49637717063596487,
+        0.49466930126123265,
+        0.48612995438757156
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 125,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49637717063596487,
+        0.49466930126123265,
+        0.48612995438757156
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 89,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49594804689155614,
+        0.492523682539189,
+        0.4754018607773534
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49594804689155614,
+        0.492523682539189,
+        0.4754018607773534
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.49594804689155614,
+        0.492523682539189,
+        0.4754018607773534
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4950919558034643,
+        0.4882432270987301,
+        0.45399958357505893
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4950919558034643,
+        0.4882432270987301,
+        0.45399958357505893
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 92,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 189,
+      "utility": 0.4968041379796479,
+      "quality": 0.7298740554156172,
+      "usd": 8.077822022222222,
+      "net": [
+        0.4968041379796479,
+        0.4950919558034643,
+        0.4882432270987301,
+        0.45399958357505893
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4601050787717605,
+      "quality": 0.6737405541561713,
+      "usd": 7.3165774444444445,
+      "net": [
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4601050787717605,
+      "quality": 0.6737405541561713,
+      "usd": 7.3165774444444445,
+      "net": [
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.4601050787717605,
+      "quality": 0.6737405541561713,
+      "usd": 7.3165774444444445,
+      "net": [
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605,
+        0.4601050787717605
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 2,
+      "utility": 0.4601050787717605,
+      "quality": 0.6737405541561713,
+      "usd": 7.3165774444444445,
+      "net": [
+        0.4601050787717605,
+        0.4600878275659551,
+        0.4600188227427336,
+        0.4596737986266261
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49707027146904714,
+        0.4970012666458256,
+        0.49665624252971813
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 5,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49707027146904714,
+        0.4970012666458256,
+        0.49665624252971813
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 7,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4970012666458256,
+        0.49665624252971813,
+        0.49493112194918054
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4970012666458256,
+        0.49665624252971813,
+        0.49493112194918054
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 24,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4970012666458256,
+        0.49665624252971813,
+        0.49493112194918054
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 15,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4969171670175244,
+        0.49623574438821205,
+        0.49282863124165033
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4969171670175244,
+        0.49623574438821205,
+        0.49282863124165033
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 47,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4969171670175244,
+        0.49623574438821205,
+        0.49282863124165033
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 39,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4966605553311695,
+        0.49495268595643727,
+        0.4864133390827762
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4966605553311695,
+        0.49495268595643727,
+        0.4864133390827762
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 116,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.4966605553311695,
+        0.49495268595643727,
+        0.4864133390827762
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 91,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49623143158676075,
+        0.4928070672343936,
+        0.475685245472558
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49623143158676075,
+        0.4928070672343936,
+        0.475685245472558
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49623143158676075,
+        0.4928070672343936,
+        0.475685245472558
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49537534049866894,
+        0.4885266117939347,
+        0.45428296827026354
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49537534049866894,
+        0.4885266117939347,
+        0.45428296827026354
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 93,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 198,
+      "utility": 0.4970875226748525,
+      "quality": 0.730302267002519,
+      "usd": 8.083311222222223,
+      "net": [
+        0.4970875226748525,
+        0.49537534049866894,
+        0.4885266117939347,
+        0.45428296827026354
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45977041400473917,
+      "quality": 0.6731738035264484,
+      "usd": 7.305565044444445,
+      "net": [
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45977041400473917,
+      "quality": 0.6731738035264484,
+      "usd": 7.305565044444445,
+      "net": [
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45977041400473917,
+      "quality": 0.6731738035264484,
+      "usd": 7.305565044444445,
+      "net": [
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917,
+        0.45977041400473917
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 4,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4971158866761576,
+        0.49704688185293605,
+        0.49670185773682857
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4971158866761576,
+        0.49704688185293605,
+        0.49670185773682857
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 5,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4971158866761576,
+        0.49704688185293605,
+        0.49670185773682857
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 12,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49704688185293605,
+        0.49670185773682857,
+        0.494976737156291
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49704688185293605,
+        0.49670185773682857,
+        0.494976737156291
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 29,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49704688185293605,
+        0.49670185773682857,
+        0.494976737156291
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 17,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49696278222463486,
+        0.4962813595953225,
+        0.49287424644876077
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49696278222463486,
+        0.4962813595953225,
+        0.49287424644876077
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 52,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.49696278222463486,
+        0.4962813595953225,
+        0.49287424644876077
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 39,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4967061705382799,
+        0.4949983011635477,
+        0.4864589542898866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4967061705382799,
+        0.4949983011635477,
+        0.4864589542898866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 120,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4967061705382799,
+        0.4949983011635477,
+        0.4864589542898866
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 97,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4962770467938712,
+        0.49285268244150404,
+        0.47573086067966847
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4962770467938712,
+        0.49285268244150404,
+        0.47573086067966847
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4962770467938712,
+        0.49285268244150404,
+        0.47573086067966847
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4954209557057794,
+        0.48857222700104513,
+        0.454328583477374
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4954209557057794,
+        0.48857222700104513,
+        0.454328583477374
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 94,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 186,
+      "utility": 0.49713313788196295,
+      "quality": 0.7303148614609573,
+      "usd": 8.080015022222224,
+      "net": [
+        0.49713313788196295,
+        0.4954209557057794,
+        0.48857222700104513,
+        0.454328583477374
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "uniform",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45985675413339433,
+      "quality": 0.673551637279597,
+      "usd": 7.325591644444444,
+      "net": [
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "disagreement",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45985675413339433,
+      "quality": 0.673551637279597,
+      "usd": 7.325591644444444,
+      "net": [
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0,
+      "method": "mixed",
+      "switched": false,
+      "requested": 0,
+      "delivered": 0,
+      "informative": 0,
+      "utility": 0.45985675413339433,
+      "quality": 0.673551637279597,
+      "usd": 7.325591644444444,
+      "net": [
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433,
+        0.45985675413339433
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "uniform",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 0,
+      "utility": 0.45985675413339433,
+      "quality": 0.673551637279597,
+      "usd": 7.325591644444444,
+      "net": [
+        0.45985675413339433,
+        0.45983950292758896,
+        0.45977049810436743,
+        0.45942547398825995
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 8,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49684771883831375,
+        0.4967787140150922,
+        0.49643368989898473
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.01,
+      "method": "mixed",
+      "switched": false,
+      "requested": 8,
+      "delivered": 8,
+      "informative": 4,
+      "utility": 0.45985675413339433,
+      "quality": 0.673551637279597,
+      "usd": 7.325591644444444,
+      "net": [
+        0.45985675413339433,
+        0.45983950292758896,
+        0.45977049810436743,
+        0.45942547398825995
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "uniform",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 7,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4967787140150922,
+        0.49643368989898473,
+        0.49470856931844714
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 40,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4967787140150922,
+        0.49643368989898473,
+        0.49470856931844714
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.05,
+      "method": "mixed",
+      "switched": true,
+      "requested": 40,
+      "delivered": 40,
+      "informative": 23,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4967787140150922,
+        0.49643368989898473,
+        0.49470856931844714
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "uniform",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 16,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.496694614386791,
+        0.49601319175747866,
+        0.49260607861091693
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 79,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.496694614386791,
+        0.49601319175747866,
+        0.49260607861091693
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.1,
+      "method": "mixed",
+      "switched": true,
+      "requested": 79,
+      "delivered": 79,
+      "informative": 47,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.496694614386791,
+        0.49601319175747866,
+        0.49260607861091693
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "uniform",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 41,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4964380027004361,
+        0.49473013332570387,
+        0.4861907864520428
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4964380027004361,
+        0.49473013332570387,
+        0.4861907864520428
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.25,
+      "method": "mixed",
+      "switched": true,
+      "requested": 198,
+      "delivered": 198,
+      "informative": 123,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.4964380027004361,
+        0.49473013332570387,
+        0.4861907864520428
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "uniform",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 94,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49600887895602735,
+        0.4925845146036602,
+        0.47546269284182463
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49600887895602735,
+        0.4925845146036602,
+        0.47546269284182463
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 0.5,
+      "method": "mixed",
+      "switched": true,
+      "requested": 397,
+      "delivered": 397,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49600887895602735,
+        0.4925845146036602,
+        0.47546269284182463
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "uniform",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49515278786793554,
+        0.4883040591632013,
+        0.45406041563953015
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "disagreement",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49515278786793554,
+        0.4883040591632013,
+        0.45406041563953015
+      ]
+    },
+    {
+      "mode": "interleaved",
+      "seed": 95,
+      "rate": 1.0,
+      "method": "mixed",
+      "switched": true,
+      "requested": 794,
+      "delivered": 794,
+      "informative": 180,
+      "utility": 0.4968649700441191,
+      "quality": 0.73044080604534,
+      "usd": 8.114231622222222,
+      "net": [
+        0.4968649700441191,
+        0.49515278786793554,
+        0.4883040591632013,
+        0.45406041563953015
+      ]
+    }
+  ]
+}

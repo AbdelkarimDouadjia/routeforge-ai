@@ -1,19 +1,18 @@
 """Prequential online stream simulator supporting full-info, bandit, sparse, delayed,
-noisy, poisoned, price-shifted, outage, and cold-start new-model regimes.
+reordered, noisy, poisoned, price-shifted, outage, and cold-start new-model regimes.
 
-Strictly enforces pre-decision information causality: outcomes at step t are NEVER
-visible before select(x_t) returns, and delayed feedback enters only at step t + delay.
+Strictly enforces pre-decision information causality and passes immutable DecisionEvent
+metadata on every immediate or delayed feedback delivery so attribution is exact.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from routeforge.data.xroutebench import RoutingDataset
-from routeforge.evaluation.metrics import compute_utility
 from routeforge.policies.base import RoutingPolicy
 from routeforge.registry.models import ModelRegistry, RoutingConstraints
 
@@ -22,7 +21,8 @@ from routeforge.registry.models import ModelRegistry, RoutingConstraints
 class StreamConfig:
     feedback_mode: str = "bandit"       # "bandit", "full_info", "none"
     feedback_rate: float = 1.0          # probability in (0, 1] that feedback arrives
-    feedback_delay: int = 0             # requests delayed before feedback arrives
+    feedback_delay: int = 0             # base requests delayed before feedback arrives
+    feedback_jitter: int = 0            # optional random delay jitter [0, jitter] causing out-of-order arrivals
     noise_rate: float = 0.0             # random label flip probability on observed feedback
     poison_start: Optional[int] = None  # step where adversarial poisoning starts
     poison_end: Optional[int] = None    # step where adversarial poisoning ends
@@ -53,6 +53,9 @@ class StreamResult:
     mean_decision_ms: float
     p95_decision_ms: float
     diagnostics: Dict[str, object]
+    assigned_strategies: Optional[List[str]] = None
+    predicted_utilities: Optional[np.ndarray] = None
+    action_probabilities: Optional[np.ndarray] = None
 
 
 def run_prequential_stream(
@@ -72,13 +75,14 @@ def run_prequential_stream(
     reg = base_registry.clone()
     rng = np.random.default_rng(config.seed + 777)
 
-    # Hold out cold-start models until cold_start_step
     if config.cold_start_step is not None:
         for m in config.cold_start_models:
             if m in reg.model_names:
                 reg.set_availability(m, False)
 
     chosen_idx = np.zeros(N, dtype=int)
+    utilities = np.full((N, len(stream.model_names)), np.nan)
+    probabilities = np.zeros_like(utilities)
     propensities = np.ones(N, dtype=np.float64)
     real_perf = np.zeros(N, dtype=np.float64)
     real_cost = np.zeros(N, dtype=np.float64)
@@ -88,6 +92,7 @@ def run_prequential_stream(
     unc_chosen = np.zeros(N, dtype=np.float64)
     obs_mask = np.zeros(N, dtype=bool)
     decision_times: List[float] = []
+    assigned_strategies: List[str] = []
 
     delayed_queue: Dict[int, List[tuple]] = defaultdict(list)
     n_fb_events = 0
@@ -95,7 +100,7 @@ def run_prequential_stream(
     name_to_idx = {m: i for i, m in enumerate(stream.model_names)}
 
     for t in range(N):
-        # 1. Apply scheduled environment changes (price shifts, outages, new-model onboarding)
+        # 1. Apply scheduled environment changes
         if config.price_shift_step is not None and t == config.price_shift_step:
             for m, mult in config.price_shift_multipliers.items():
                 if m in reg.model_names:
@@ -129,8 +134,12 @@ def run_prequential_stream(
             for evt in delayed_queue.pop(t):
                 kind = evt[0]
                 if kind == "bandit":
-                    _, x_e, a_e, p_e, it_e, ot_e, c_e, prop_e = evt
-                    policy.observe_bandit(x_e, a_e, p_e, it_e, ot_e, c_e, prop_e, reg)
+                    _, x_e, a_e, p_e, it_e, ot_e, c_e, prop_e, dec_ev = evt
+                    policy.observe_bandit(
+                        x_e, a_e, p_e, it_e, ot_e, c_e, prop_e, reg,
+                        decision_event=dec_ev,
+                        feedback_timestamp=float(t),
+                    )
                 elif kind == "full_info":
                     _, x_e, pv_e, itv_e, otv_e, cv_e = evt
                     policy.observe_full_info(x_e, pv_e, itv_e, otv_e, cv_e, reg)
@@ -144,7 +153,15 @@ def run_prequential_stream(
         # 4. Route query t using ONLY pre-decision features X_stream[t] & prompt length proxy
         est_in_tok = max(1.0, len(stream.queries[t]) / 3.6)
         dec = policy.select(
-            X_stream[t], elig_indices, reg, allow_explore=True, est_input_tokens=est_in_tok
+            X_stream[t],
+            elig_indices,
+            reg,
+            allow_explore=True,
+            est_input_tokens=est_in_tok,
+            alpha=alpha,
+            beta=beta,
+            decision_id=f"s{config.seed}_t{t}",
+            decision_timestamp=float(t),
         )
         a = dec.model_index
         if a not in elig_indices:
@@ -152,11 +169,21 @@ def run_prequential_stream(
 
         chosen_idx[t] = a
         propensities[t] = dec.propensity
+        for i in elig_indices:
+            name = stream.model_names[i]
+            utilities[t, i] = (dec.pre_assignment_utility or dec.predicted_utility).get(name, np.nan)
+            if dec.model_probabilities:
+                probabilities[t, i] = dec.model_probabilities.get(name, 0)
+            elif dec.propensity == 1:
+                probabilities[t, i] = float(i == a)
+            else:
+                probabilities[t, i] = np.nan
         pred_q_chosen[t] = dec.predicted_quality.get(dec.model_name, 0.5)
         unc_chosen[t] = dec.uncertainty.get(dec.model_name, 0.0)
         decision_times.append(dec.decision_latency_ms)
+        assigned_strategies.append(dec.assigned_strategy)
 
-        # 5. Realize true environment outcome under LIVE registry pricing
+        # 5. Realize true environment outcome under LIVE registry pricing at decision time t
         true_p = float(stream.performance[t, a])
         true_in = float(stream.input_tokens[t, a])
         true_out = float(stream.output_tokens[t, a])
@@ -169,15 +196,18 @@ def run_prequential_stream(
         real_lat[t] = true_lat
         real_util[t] = true_u
 
-        # 6. Schedule feedback delivery (if observed under feedback_rate & mode)
+        # 6. Schedule feedback delivery (with immutable DecisionEvent attached!)
         if config.feedback_mode == "none":
             continue
         if config.feedback_rate < 1.0 and rng.random() > config.feedback_rate:
             continue
 
-        obs_mask[t] = True
         n_fb_events += 1
-        deliver_at = t + 1 + config.feedback_delay
+        jitter = int(rng.integers(0, config.feedback_jitter + 1)) if config.feedback_jitter > 0 else 0
+        eff_delay = config.feedback_delay + jitter
+        deliver_at = t + 1 + eff_delay
+        # Count purchases separately from arrivals within the evaluation horizon.
+        obs_mask[t] = eff_delay == 0 or deliver_at < N
 
         if config.feedback_mode == "bandit":
             obs_p = true_p
@@ -190,11 +220,15 @@ def run_prequential_stream(
                 and rng.random() < config.poison_rate
             ):
                 obs_p = 1.0 - obs_p
-            if config.feedback_delay == 0:
-                policy.observe_bandit(X_stream[t], a, obs_p, true_in, true_out, true_c, dec.propensity, reg)
+            if eff_delay == 0:
+                policy.observe_bandit(
+                    X_stream[t], a, obs_p, true_in, true_out, true_c, dec.propensity, reg,
+                    decision_event=dec.event,
+                    feedback_timestamp=float(t),
+                )
             else:
                 delayed_queue[deliver_at].append(
-                    ("bandit", X_stream[t], a, obs_p, true_in, true_out, true_c, dec.propensity)
+                    ("bandit", X_stream[t], a, obs_p, true_in, true_out, true_c, dec.propensity, dec.event)
                 )
         elif config.feedback_mode == "full_info":
             c_vec = np.array([
@@ -202,7 +236,7 @@ def run_prequential_stream(
                 if reg.get(stream.model_names[k]).has_valid_pricing else 1e9
                 for k in range(K)
             ])
-            if config.feedback_delay == 0:
+            if eff_delay == 0:
                 policy.observe_full_info(
                     X_stream[t], stream.performance[t], stream.input_tokens[t], stream.output_tokens[t], c_vec, reg
                 )
@@ -216,6 +250,8 @@ def run_prequential_stream(
         policy_name=policy.name,
         chosen_indices=chosen_idx,
         propensities=propensities,
+        predicted_utilities=utilities,
+        action_probabilities=probabilities,
         realized_perf=real_perf,
         realized_cost=real_cost,
         realized_latency=real_lat,
@@ -228,4 +264,5 @@ def run_prequential_stream(
         mean_decision_ms=float(dt_arr.mean()) if len(dt_arr) else 0.0,
         p95_decision_ms=float(np.percentile(dt_arr, 95)) if len(dt_arr) else 0.0,
         diagnostics=policy.get_diagnostics(),
+        assigned_strategies=assigned_strategies,
     )

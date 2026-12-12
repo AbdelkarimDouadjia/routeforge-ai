@@ -1,0 +1,244 @@
+{
+  "artifact_type": "live_local_llm_execution_demonstration",
+  "note": "Real local CPU inference via llama.cpp llama-server (zero paid API spend). Strictly separated from offline cached benchmarks.",
+  "timestamp_utc": "2026-12-08T16:05:55Z",
+  "backends": [
+    {
+      "model": "smollm2-135m-local",
+      "gguf": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "port": 18081
+    },
+    {
+      "model": "qwen2.5-0.5b-local",
+      "gguf": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "port": 18082
+    }
+  ],
+  "n_live_tasks": 10,
+  "distinct_live_models_executed": [
+    "qwen2.5-0.5b-local",
+    "smollm2-135m-local"
+  ],
+  "mean_verified_quality": 0.9,
+  "mean_inference_latency_ms": 3661.61,
+  "mean_decision_latency_ms": 3.301,
+  "total_tokens_generated": 255,
+  "all_feedback_persisted_in_sqlite": 11,
+  "tasks": [
+    {
+      "task_id": "factual_1",
+      "prompt": "What is the capital of France? Answer with the city name.",
+      "objective_weights": {
+        "quality_weight": 0.35,
+        "cost_weight": 0.65
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "smollm2-135m-local",
+      "executed_model": "smollm2-135m-local",
+      "fallback_used": false,
+      "response_excerpt": "The capital of France is Paris.",
+      "prompt_tokens": 43,
+      "completion_tokens": 8,
+      "inference_latency_ms": 1011.51,
+      "decision_latency_ms": 7.772,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "factual_2",
+      "prompt": "What is the chemical symbol for water? Answer concisely.",
+      "objective_weights": {
+        "quality_weight": 0.35,
+        "cost_weight": 0.65
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "smollm2-135m-local",
+      "executed_model": "smollm2-135m-local",
+      "fallback_used": false,
+      "response_excerpt": "The chemical symbol for water is H2O.",
+      "prompt_tokens": 42,
+      "completion_tokens": 11,
+      "inference_latency_ms": 718.85,
+      "decision_latency_ms": 2.807,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "math_1",
+      "prompt": "Compute 17 * 6. State the exact integer answer.",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "The exact integer answer to 17 * 6 is 102.",
+      "prompt_tokens": 43,
+      "completion_tokens": 18,
+      "inference_latency_ms": 4125.31,
+      "decision_latency_ms": 2.589,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "math_2",
+      "prompt": "If a train travels 120 km in 2 hours, what is its average speed in km/h?",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "To determine the average speed of the train, we use the formula for average speed, which is the total distance traveled divided by the total time taken. Here are the steps:\n\n1. Identify the total dist",
+      "prompt_tokens": 52,
+      "completion_tokens": 80,
+      "inference_latency_ms": 12013.65,
+      "decision_latency_ms": 2.651,
+      "verified_outcome_quality": 0.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "json_1",
+      "prompt": "Return a valid JSON object with a single key \"status\" set to \"ok\". Output JSON only.",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "```json\n{\n  \"status\": \"ok\"\n}\n```",
+      "prompt_tokens": 50,
+      "completion_tokens": 14,
+      "inference_latency_ms": 2839.85,
+      "decision_latency_ms": 3.108,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "code_1",
+      "prompt": "Write a one-line Python function named add(a, b) that returns a + b.",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "```python\ndef add(a, b):\n    return a + b\n```",
+      "prompt_tokens": 47,
+      "completion_tokens": 17,
+      "inference_latency_ms": 4030.29,
+      "decision_latency_ms": 2.623,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "factual_3",
+      "prompt": "Which planet is known as the Red Planet?",
+      "objective_weights": {
+        "quality_weight": 0.35,
+        "cost_weight": 0.65
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "smollm2-135m-local",
+      "executed_model": "smollm2-135m-local",
+      "fallback_used": false,
+      "response_excerpt": "The Red Planet is known as the \"Red Planet\" because of the reddish hue of its atmosphere. The atmosphere of Mars is composed primarily of iron oxide, which gives it a reddish-brown appearance. The pla",
+      "prompt_tokens": 39,
+      "completion_tokens": 66,
+      "inference_latency_ms": 3523.14,
+      "decision_latency_ms": 2.916,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "math_3",
+      "prompt": "What is the square root of 144? Give the number.",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "The square root of 144 is 12.",
+      "prompt_tokens": 44,
+      "completion_tokens": 14,
+      "inference_latency_ms": 2702.3,
+      "decision_latency_ms": 2.673,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "code_2",
+      "prompt": "In Python, which keyword defines a class? Answer with the keyword.",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "The keyword in Python that defines a class is `class`.",
+      "prompt_tokens": 43,
+      "completion_tokens": 13,
+      "inference_latency_ms": 2494.16,
+      "decision_latency_ms": 2.58,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    },
+    {
+      "task_id": "json_2",
+      "prompt": "Output a JSON object with key \"language\" and value \"python\".",
+      "objective_weights": {
+        "quality_weight": 0.98,
+        "cost_weight": 0.02
+      },
+      "execution_mode": "live_openai_compatible",
+      "routed_model": "qwen2.5-0.5b-local",
+      "executed_model": "qwen2.5-0.5b-local",
+      "fallback_used": false,
+      "response_excerpt": "```json\n{\n  \"language\": \"python\"\n}\n```",
+      "prompt_tokens": 43,
+      "completion_tokens": 14,
+      "inference_latency_ms": 3157.03,
+      "decision_latency_ms": 3.291,
+      "verified_outcome_quality": 1.0,
+      "feedback_accepted": true
+    }
+  ],
+  "live_outage_fallback_demo": {
+    "simulated_outage_backend": "smollm2-135m-local (port 18081 terminated)",
+    "routed_primary_model": "smollm2-135m-local",
+    "executed_fallback_model": "qwen2.5-0.5b-local",
+    "fallback_used": true,
+    "fallback_reason": "primary_smollm2-135m-local_failed:URLError:<urlopen error [Errno 111] Connection refused>",
+    "execution_mode": "live_openai_compatible",
+    "response_excerpt": "19",
+    "total_tokens": 46,
+    "inference_latency_ms": 962.59,
+    "attempts": [
+      {
+        "model": "smollm2-135m-local",
+        "execution_mode": "live_openai_compatible",
+        "ok": false,
+        "error": "URLError:<urlopen error [Errno 111] Connection refused>"
+      },
+      {
+        "model": "qwen2.5-0.5b-local",
+        "execution_mode": "live_openai_compatible",
+        "ok": true,
+        "latency_ms": 962.59
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "commit": "5d4209c65fe90f70beab1f6400e1e340a4c45ac2",
+  "dirty": true,
+  "utc": "2026-12-12T17:07:26.201403+00:00",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "python": "3.12.1",
+  "command": [
+    "scripts/m3_headroom.py",
+    "results/phase3/m3-headroom-01"
+  ],
+  "dependencies": {
+    "scipy": "1.18.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.10.0",
+    "pyarrow": "26.0.1"
+  },
+  "hashes": {
+    "data/routerbench/manifest.json": "fabc3586c8e1eec43445198f930f2e46621da532fba7d39139bcc02330b8d0f4",
+    "data/xroutebench/manifest.json": "95d7675d67a275ac2889f5667cce392b93ef5d5e055429fa53525eb73d79efa0",
+    "scripts/m2_provenance.py": "31ab4745f271f22a41ba2f8e01b9adcaf02bb23b53609b020fc386872889e43e",
+    "scripts/m3_headroom.py": "536c8549f43fb97684357008cfb080566af388219c6f8291f63fb87013ff4cbc",
+    "scripts/phase3_baselines.py": "1d87245b5afd848c92b955ceb45a4922cd2148ea4c15aa7e3cb13c4d5bcf6a0c",
+    "src/routeforge/__init__.py": "7bd0239175619a3ea8166287e64a457abaa18e319ac6190631b197c9360e6d64",
+    "src/routeforge/benchmarks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/benchmarks/vllm_sr_harness.py": "64fbddccb998b7ca42eab707f3d6065d359fa308633d10bdba9add97ffc805ef",
+    "src/routeforge/cli.py": "d96cb2ac6a7ce72eb0fc5a158144e26d385af6e0b75abc83e633708f8eb68a80",
+    "src/routeforge/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/data/routerbench.py": "bf1e02e5685e68395ed8f10c4a26a5996a3891a6c5f4f597cd58cb365517a821",
+    "src/routeforge/data/xroutebench.py": "b9261406a666c0a459362d85e2df61482451be7d4d295c783ce4f26f37532de3",
+    "src/routeforge/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/evaluation/metrics.py": "b3f984e0d62e0d80c96da721d2d220d4308ace6c996e1956bd5a4094c96bc7c3",
+    "src/routeforge/evaluation/selective.py": "c50361283c3d6ef0426040789491dcc5e133738e4bf3331477c0027ff01ef291",
+    "src/routeforge/experiments/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/experiments/run_all.py": "79f67ca296db2638746b0dc3fa863408660ec222c1f7b8b0e6e47cc50aebf12e",
+    "src/routeforge/experiments/run_phase2.py": "96b114863cfa6cbf0b2adbe6d78a929ea9457500446697b36b4d861e668695a2",
+    "src/routeforge/features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/features/extractor.py": "1219939ae92bb1702e75f54ff021b047c323dfb41e22bd7197af31a82d361962",
+    "src/routeforge/learning/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/learning/stream_runner.py": "3344be3b3649738f33d4d160fa9785e42a4c222ef5f586d0fc5fe75373443b09",
+    "src/routeforge/policies/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/policies/base.py": "a27320d051880d8d79aea3109cb8d850ba8f655151a35cb83c57137492df9368",
+    "src/routeforge/policies/baselines.py": "be0029534f62dd5a2f30a97987a200d38a8b3beae1d66841432e738353f20aba",
+    "src/routeforge/policies/competitors.py": "479c31f79134659eb6b6d32667bc0cf4ef43c04a35fc7131efcbfa19a7a903ab",
+    "src/routeforge/policies/meta_router.py": "616359e0d12f4ad498c10830dcf2c96c4b39231d65cba37542a75dd0410104ca",
+    "src/routeforge/policies/routeforge_sga.py": "f9092b710ba9fc4498f1de238a706e5cf49e02667c2341d65e029952d5dc44f8",
+    "src/routeforge/policies/safety.py": "1d5514b68a0f769717b470a2e20de6b2dd681741781188e4460aefc453df27e7",
+    "src/routeforge/registry/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/registry/models.py": "8e1194edadd4f26d32e3911725a6cc1e006eab9a523e521b930878491fa0c355",
+    "src/routeforge/replay/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/replay/engine.py": "21f696b33816bcbdc3d0d4c80181966cc717dd91526503a37ed32701dededa6a",
+    "src/routeforge/security/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/routeforge/security/guard.py": "d39a615a3c1a52008ff8fd966fae0f1e6156a31ab15dc64a5a79e4f250e4e94b"
+  },
+  "config": {
+    "previous": "15ac8ab5e4baed217fa32ce6553dcc0cae1361a5a832bb7855f6157185acd352",
+    "split": 42,
+    "settings": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "split_seed": 42,
+      "settings": [
+        [
+          0.8,
+          0.2
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "modes": [
+        "blocks",
+        "interleaved"
+      ],
+      "pilot_fraction": 0.2,
+      "fees": [
+        0.0,
+        0.0002,
+        0.001,
+        0.005
+      ],
+      "features": {
+        "n_svd": 48,
+        "max_features": 8000,
+        "random_state": 42
+      }
+    },
+    "fee": 0.0002,
+    "evaluator": "retrospective paired seed deltas and headroom"
+  },
+  "config_sha256": "0a49416d9bf0b7ec8d64cdc146c3a2ceddf95dac556371c1ca9d348e8684f76a"
+}

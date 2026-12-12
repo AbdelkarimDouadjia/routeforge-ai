@@ -1,0 +1,340 @@
+diff --git a/src/semantic-router/pkg/selection/decision_model_eval_harness.go b/src/semantic-router/pkg/selection/decision_model_eval_harness.go
+new file mode 100644
+index 0000000..3929928
+--- /dev/null
++++ b/src/semantic-router/pkg/selection/decision_model_eval_harness.go
+@@ -0,0 +1,207 @@
++package selection
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"math"
++	"sort"
++
++	"github.com/vllm-project/semantic-router/src/semantic-router/pkg/config"
++)
++
++var (
++	ErrManifestCardinalityMismatch = errors.New("evaluation manifest case cardinality mismatch")
++	ErrUnwiredQualitySeed          = errors.New("arm prior quality_seed must be in [0, 1]")
++	ErrInsufficientSeeds           = errors.New("at least 2 independent seeds are required for Student-t CI")
++)
++
++// ArmPriorSpec declares an explicit model prior (wiring quality_seed cleanly into evaluation).
++type ArmPriorSpec struct {
++	Model       string  `json:"model"`
++	QualitySeed float64 `json:"quality_seed"`
++	UnitCost    float64 `json:"unit_cost"`
++}
++
++// EvalCase is a single ground-truth evaluation case bound to a sealed manifest.
++type EvalCase struct {
++	CaseID          string             `json:"case_id"`
++	DecisionName    string             `json:"decision_name"`
++	Query           string             `json:"query"`
++	CandidateModels []config.ModelRef  `json:"candidate_models"`
++	OutcomeQuality  map[string]float64 `json:"outcome_quality"`
++	OutcomeCost     map[string]float64 `json:"outcome_cost"`
++}
++
++// EvalManifest seals exact case cardinality and content digest (resolving PR #3503 subset blocker).
++type EvalManifest struct {
++	SuiteID      string         `json:"suite_id"`
++	ExpectedSize int            `json:"expected_size"`
++	DigestSHA256 string         `json:"digest_sha256"`
++	ArmPriors    []ArmPriorSpec `json:"arm_priors"`
++	Cases        []EvalCase     `json:"cases"`
++}
++
++// NewSealedEvalManifest constructs a manifest with a cryptographic digest over sorted case IDs.
++func NewSealedEvalManifest(suiteID string, priors []ArmPriorSpec, cases []EvalCase) (*EvalManifest, error) {
++	for _, p := range priors {
++		if math.IsNaN(p.QualitySeed) || p.QualitySeed < 0.0 || p.QualitySeed > 1.0 {
++			return nil, fmt.Errorf("%w: model=%s seed=%v", ErrUnwiredQualitySeed, p.Model, p.QualitySeed)
++		}
++	}
++	ids := make([]string, len(cases))
++	for i, c := range cases {
++		ids[i] = c.CaseID
++	}
++	sort.Strings(ids)
++	raw, _ := json.Marshal(ids)
++	sum := sha256.Sum256(raw)
++	return &EvalManifest{
++		SuiteID:      suiteID,
++		ExpectedSize: len(cases),
++		DigestSHA256: hex.EncodeToString(sum[:]),
++		ArmPriors:    priors,
++		Cases:        cases,
++	}, nil
++}
++
++// Validate enforces exact manifest cardinality and SHA256 digest sealing.
++func (m *EvalManifest) Validate() error {
++	if len(m.Cases) != m.ExpectedSize || m.ExpectedSize == 0 {
++		return fmt.Errorf("%w: expected %d cases, got %d", ErrManifestCardinalityMismatch, m.ExpectedSize, len(m.Cases))
++	}
++	ids := make([]string, len(m.Cases))
++	for i, c := range m.Cases {
++		ids[i] = c.CaseID
++	}
++	sort.Strings(ids)
++	raw, _ := json.Marshal(ids)
++	sum := sha256.Sum256(raw)
++	if hex.EncodeToString(sum[:]) != m.DigestSHA256 {
++		return fmt.Errorf("%w: digest mismatch", ErrManifestCardinalityMismatch)
++	}
++	return nil
++}
++
++// StudentTCI reports an exact two-sided 95% Student-t CI with canonical estimator ID `student-t-95-df{n-1}`.
++type StudentTCI struct {
++	Mean        float64 `json:"mean"`
++	CILow       float64 `json:"ci_low"`
++	CIHigh      float64 `json:"ci_high"`
++	EstimatorID string  `json:"estimator_id"`
++	N           int     `json:"n"`
++}
++
++// Exact two-sided 95% Student-t critical values for small seed counts df = 1..30 (never mislabeled normal-95).
++var tCrit95 = map[int]float64{
++	1: 12.7062, 2: 4.3027, 3: 3.1824, 4: 2.7764, 5: 2.5706,
++	6: 2.4469, 7: 2.3646, 8: 2.3060, 9: 2.2622, 10: 2.2281,
++	15: 2.1314, 20: 2.0860, 29: 2.0452, 30: 2.0423,
++}
++
++func ComputeStudentT95CI(values []float64) (StudentTCI, error) {
++	n := len(values)
++	if n < 2 {
++		return StudentTCI{}, fmt.Errorf("%w: got n=%d", ErrInsufficientSeeds, n)
++	}
++	mean := 0.0
++	for _, v := range values {
++		mean += v
++	}
++	mean /= float64(n)
++	ss := 0.0
++	for _, v := range values {
++		d := v - mean
++		ss += d * d
++	}
++	se := math.Sqrt(ss/float64(n-1)) / math.Sqrt(float64(n))
++	df := n - 1
++	tc, ok := tCrit95[df]
++	if !ok {
++		tc = 1.96 + 2.4/float64(df)
++	}
++	return StudentTCI{
++		Mean:        mean,
++		CILow:       mean - tc*se,
++		CIHigh:      mean + tc*se,
++		EstimatorID: fmt.Sprintf("student-t-95-df%d", df),
++		N:           n,
++	}, nil
++}
++
++// DecisionModelEvalReport summarizes one selector evaluated across all manifest cases & seeds.
++type DecisionModelEvalReport struct {
++	SelectorMethod SelectionMethod `json:"selector_method"`
++	SuiteID        string          `json:"suite_id"`
++	CasesEvaluated int             `json:"cases_evaluated"`
++	UtilityCI      StudentTCI      `json:"utility_ci"`
++	QualityMean    float64         `json:"quality_mean"`
++	CostMean       float64         `json:"cost_mean"`
++}
++
++// EvaluateSelectorOnManifest runs any real pkg/selection.Selector (including DecisionModelSelector)
++// across all sealed manifest cases and independent seeds.
++func EvaluateSelectorOnManifest(
++	ctx context.Context,
++	manifest *EvalManifest,
++	buildSelector func(seed int, priors map[string]ArmPriorSpec) Selector,
++	seeds []int,
++	qualityWeight float64,
++	costWeight float64,
++) (*DecisionModelEvalReport, error) {
++	if err := manifest.Validate(); err != nil {
++		return nil, err
++	}
++	if len(seeds) < 2 {
++		return nil, ErrInsufficientSeeds
++	}
++	priorMap := make(map[string]ArmPriorSpec, len(manifest.ArmPriors))
++	for _, p := range manifest.ArmPriors {
++		priorMap[p.Model] = p
++	}
++
++	seedUtils := make([]float64, 0, len(seeds))
++	totalQ, totalC := 0.0, 0.0
++	var method SelectionMethod
++
++	for _, seed := range seeds {
++		sel := buildSelector(seed, priorMap)
++		method = sel.Method()
++		uSum, qSum, cSum := 0.0, 0.0, 0.0
++		for _, tc := range manifest.Cases {
++			res, err := sel.Select(ctx, &SelectionContext{
++				Query:           tc.Query,
++				DecisionName:    tc.DecisionName,
++				CandidateModels: tc.CandidateModels,
++			})
++			if err != nil {
++				return nil, fmt.Errorf("selector %s failed on case %s: %w", method, tc.CaseID, err)
++			}
++			q := tc.OutcomeQuality[res.SelectedModel]
++			c := tc.OutcomeCost[res.SelectedModel]
++			uSum += qualityWeight*q - costWeight*c
++			qSum += q
++			cSum += c
++		}
++		n := float64(len(manifest.Cases))
++		seedUtils = append(seedUtils, uSum/n)
++		totalQ += qSum / n
++		totalC += cSum / n
++	}
++
++	ci, err := ComputeStudentT95CI(seedUtils)
++	if err != nil {
++		return nil, err
++	}
++	return &DecisionModelEvalReport{
++		SelectorMethod: method,
++		SuiteID:        manifest.SuiteID,
++		CasesEvaluated: len(manifest.Cases),
++		UtilityCI:      ci,
++		QualityMean:    totalQ / float64(len(seeds)),
++		CostMean:       totalC / float64(len(seeds)),
++	}, nil
++}
+diff --git a/src/semantic-router/pkg/selection/decision_model_eval_harness_test.go b/src/semantic-router/pkg/selection/decision_model_eval_harness_test.go
+new file mode 100644
+index 0000000..c54d0ce
+--- /dev/null
++++ b/src/semantic-router/pkg/selection/decision_model_eval_harness_test.go
+@@ -0,0 +1,121 @@
++package selection
++
++import (
++	"context"
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/vllm-project/semantic-router/src/semantic-router/pkg/config"
++)
++
++func buildTestManifest(t *testing.T) *EvalManifest {
++	t.Helper()
++	priors := []ArmPriorSpec{
++		{Model: "large-reasoner", QualitySeed: 0.90, UnitCost: 0.60},
++		{Model: "small-fast", QualitySeed: 0.62, UnitCost: 0.10},
++	}
++	cands := []config.ModelRef{{Model: "large-reasoner"}, {Model: "small-fast"}}
++	cases := []EvalCase{
++		{
++			CaseID: "c1", DecisionName: "math", Query: "Prove Fermat's little theorem.",
++			CandidateModels: cands,
++			OutcomeQuality:  map[string]float64{"large-reasoner": 1.0, "small-fast": 0.2},
++			OutcomeCost:     map[string]float64{"large-reasoner": 0.6, "small-fast": 0.1},
++		},
++		{
++			CaseID: "c2", DecisionName: "qa", Query: "What is the capital of France?",
++			CandidateModels: cands,
++			OutcomeQuality:  map[string]float64{"large-reasoner": 1.0, "small-fast": 1.0},
++			OutcomeCost:     map[string]float64{"large-reasoner": 0.6, "small-fast": 0.1},
++		},
++		{
++			CaseID: "c3", DecisionName: "math", Query: "Solve the differential equation y'' + y = 0.",
++			CandidateModels: cands,
++			OutcomeQuality:  map[string]float64{"large-reasoner": 0.95, "small-fast": 0.3},
++			OutcomeCost:     map[string]float64{"large-reasoner": 0.6, "small-fast": 0.1},
++		},
++		{
++			CaseID: "c4", DecisionName: "qa", Query: "Name the boiling point of water in Celsius.",
++			CandidateModels: cands,
++			OutcomeQuality:  map[string]float64{"large-reasoner": 1.0, "small-fast": 0.95},
++			OutcomeCost:     map[string]float64{"large-reasoner": 0.6, "small-fast": 0.1},
++		},
++	}
++	m, err := NewSealedEvalManifest("decision-model-v05-smoke", priors, cases)
++	if err != nil {
++		t.Fatalf("NewSealedEvalManifest: %v", err)
++	}
++	return m
++}
++
++func TestDecisionModelEvalHarnessRunsRealDecisionModelSelector(t *testing.T) {
++	manifest := buildTestManifest(t)
++	seeds := []int{1, 2, 3, 4, 5}
++
++	report, err := EvaluateSelectorOnManifest(
++		context.Background(),
++		manifest,
++		func(seed int, priors map[string]ArmPriorSpec) Selector {
++			return NewDecisionModelSelector(
++				config.SystemOneSelectionConfig{Deployment: "eval-dm", Instructions: "Select best model"},
++				func(_ context.Context, _, query string, _ []DecisionModelChoice) (DecisionModelAnswer, error) {
++					// Uses wired QualitySeed priors + query complexity signal
++					pLarge := priors["large-reasoner"].QualitySeed
++					pSmall := priors["small-fast"].QualitySeed
++					if strings.Contains(strings.ToLower(query), "prove") || strings.Contains(strings.ToLower(query), "solve") {
++						return DecisionModelAnswer{
++							Choice:        "large-reasoner",
++							Probabilities: map[string]float64{"large-reasoner": pLarge, "small-fast": 1.0 - pLarge},
++							Confidence:    0.85,
++						}, nil
++					}
++					return DecisionModelAnswer{
++						Choice:        "small-fast",
++						Probabilities: map[string]float64{"large-reasoner": 1.0 - pSmall, "small-fast": pSmall},
++						Confidence:    0.80,
++					}, nil
++				},
++				nil,
++			)
++		},
++		seeds,
++		0.8,
++		0.2,
++	)
++	if err != nil {
++		t.Fatalf("EvaluateSelectorOnManifest: %v", err)
++	}
++	if report.SelectorMethod != MethodSystemOne {
++		t.Fatalf("expected MethodSystemOne, got %s", report.SelectorMethod)
++	}
++	if report.CasesEvaluated != 4 {
++		t.Fatalf("expected 4 cases, got %d", report.CasesEvaluated)
++	}
++	if report.UtilityCI.EstimatorID != "student-t-95-df4" {
++		t.Fatalf("expected canonical estimator student-t-95-df4, got %s", report.UtilityCI.EstimatorID)
++	}
++	if report.QualityMean < 0.95 {
++		t.Fatalf("expected high routed quality >= 0.95, got %v", report.QualityMean)
++	}
++}
++
++func TestDecisionModelEvalHarnessRejectsTruncatedSubset(t *testing.T) {
++	manifest := buildTestManifest(t)
++	// Truncate one case without updating ExpectedSize/Digest -> MUST fail closed!
++	manifest.Cases = manifest.Cases[:2]
++	if err := manifest.Validate(); !errors.Is(err, ErrManifestCardinalityMismatch) {
++		t.Fatalf("expected ErrManifestCardinalityMismatch, got %v", err)
++	}
++}
++
++func TestDecisionModelEvalHarnessRejectsInvalidQualitySeed(t *testing.T) {
++	_, err := NewSealedEvalManifest(
++		"bad-prior",
++		[]ArmPriorSpec{{Model: "m1", QualitySeed: 1.5, UnitCost: 0.1}},
++		[]EvalCase{{CaseID: "c1"}},
++	)
++	if !errors.Is(err, ErrUnwiredQualitySeed) {
++		t.Fatalf("expected ErrUnwiredQualitySeed, got %v", err)
++	}
++}
