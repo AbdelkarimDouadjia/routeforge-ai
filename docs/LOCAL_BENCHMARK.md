@@ -87,3 +87,39 @@ families, larger models, long contexts and GPU deployments remain untested.
   exploratory and unsuitable for independent significance claims or production
   promotion. Use unseen templates, counterbalanced model order, repeated runs
   and separately metered verifier costs before drawing deployment conclusions.
+
+## Milestone 2 · Regrading and diagnostic design
+
+I regraded the original 120 cells with the archived verifier. The recomputed report matched apart from Python decision timers. It contains **60 distinct prompt strings across five templates**, with one response per model per prompt, no repetitions. Both model digests match the newer collection. Only four of 40 evaluation prompts had different correctness between models. The smaller model alone passed one and the larger alone passed three. Even perfect hindsight could improve on fixed 1.5B by only one success, or 2.5 percentage points. As a sensitivity calculation, a two-sided exact sign test on four discordant binary pairs cannot achieve p below 0.125 even with unanimous wins, assuming independent exchangeable signs. These template variants do not establish that independence. The tie between learned policies says little about performance on other workloads.
+
+### Why change the task interface?
+
+The previous 53 length stops confounded following the format with solving the underlying problem. The [new diagnostic](../scripts/m2_local.py) limits the response to a JSON string containing A or B and includes Python semantics, math, French classification and Arabic extraction. Exact JSON decoding and checking the option key replace answer matching by substring. No generated code is executed. All tasks, correct options and displayed labels were committed at 1346ccc before collection. Each of four groups has four A and four B keys. Both models see all 32 questions once. The smaller model runs first on the first half, the larger first on the second. There are no repeated generations. Seed 413 is used for task and label shuffling and inference. Generation uses temperature 0, 12 tokens, a 1,024-token context, two CPU threads and GPU offload disabled.
+
+The machine remained an i7-8550U with eight logical threads, about 24 GiB RAM and an MX130 with 2 GiB VRAM. A few minutes of CPU inference at the previous pilot’s median 4–5 seconds per call permitted about 64 calls. Eight items per group balance the answer key and allow a first observation from each arm before six later decisions. Even for 32 independent Bernoulli questions the worst-case standard error of one model’s accuracy would be 8.8 percentage points. On the 24-question evaluation subset it would be 10.2 points. This is sized to diagnose gross response collapse and attainable headroom. It cannot resolve modest adaptation gains. Shared tasks and template effects make those illustrative precision calculations optimistic.
+
+The evaluator collects the full matrix. The router sees the current group, chooses an arm and can get only the selected grade through a callback. Two initial cases per group alternate arms. Compare both fixed models with frozen and online Beta(1,1) greedy policies on the remaining 24 decisions. Ties resolve to the smaller model. Only online incorporates later grades. This replay rule was coded separately while collection ran and is exploratory. The fixed policies share the evaluation subset but do not require paid calibration. No learning or observation decision can read the hidden option key. Latencies are observed client times under other concurrent work. Resident sizes are Ollama snapshots at the start of each batch. No peak-memory, energy or monetary inference is implied.
+
+### Reproduce the diagnostic
+
+Follow the [setup checks](LOCAL_SETUP.md), use the same local model digests and run from the project root. Only the Python standard library is needed for collection and analysis. The collector refuses an existing output directory. To regrade without inference, copy only the manifest and answer log into a fresh directory, pass its path and add `--replay`. Model generation need not be bit-identical across machines.
+
+~~~powershell
+python scripts/m2_local.py results/phase3/local/choices-02
+python -m pytest --strict-markers -ra tests/test_m2_local.py tests/test_phase3_local.py
+~~~
+
+The collection command for choices-01 used `python -c "from scripts.m2_local import collect,Path; collect(Path('results/phase3/local/choices-01'))"` followed by a separate `python scripts/m2_local.py results/phase3/local/choices-01 --replay`. The working tree contained unrelated ongoing edits. The [manifest](../results/phase3/local/choices-01/manifest.json) records the source revision, collector and transport hashes with LF normalization, full model digests, configuration hash and Ollama version. The [analysis](../results/phase3/local/choices-01/report.json) records hashes of the evaluator, canonical manifest and [answers](../results/phase3/local/choices-01/answers.jsonl).
+
+### What happened
+
+All 64 responses passed JSON format validation, with zero length stops or transport errors. Yet the models favored B on 59/64 calls even though B was correct on exactly half. That imbalance could reflect prompt wording, decoding constraints or model tendencies. No intervention here isolates which explanation holds. A mirrored-option experiment using the identical questions and a second decoding interface would test this. The collector does not repeat generations. The old and new tasks differ in both interface and content, so their absolute accuracies cannot quantify an improvement from the format change alone.
+
+| Qwen2.5 | Correct | Times choosing B | Median first content | Median end-to-end | Decode tokens/s | Sampled resident bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.5B | 15/32 | 29 | 2.30 s | 2.91 s | 12.49 | 404,442,624 |
+| 1.5B | 18/32 | 30 | 4.59 s | 5.16 s | 7.37 | 1,009,457,664 |
+
+Both batches of each model reported zero VRAM bytes at the sample times. The 64 measured client durations sum to about 293.4 seconds. The counterbalanced runs used the same two locally installed model digests as the earlier 120-response pilot and Ollama 0.17.7. Collector source hashes matched commit 1346ccc. The separate replay implementation is recorded in 26c0393. Reanalysis reproduced the saved report exactly.
+
+On 24 evaluation cases the smaller fixed model passed 12. The larger, frozen and online policies each passed 13. A diagnostic constant-B classifier also passed 13. Only three prompts had different correctness across models. A hindsight chooser could reach 14. One online selection differed from frozen without changing correctness. Charging for online feedback cannot improve the measured accuracy comparison on this trace. The result is too small and option-sensitive to identify a general adaptation effect. Treat these examples as development data.

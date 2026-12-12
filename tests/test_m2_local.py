@@ -69,3 +69,17 @@ def test_local_report_validates_source_cells(local, tmp_path):
     manifest.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="settings"):
         run()
+
+
+def test_archival_local_regrade(local):
+    folder = Path(__file__).resolve().parents[1] / "results/v0.3/local/pilot"
+    tasks = json.loads((folder / "manifest.json").read_text("utf8"))["tasks"]
+    assert len({t["prompt"] for t in tasks}) == 60
+    stored = json.loads((folder / "report.json").read_text("utf8"))
+    regraded = local.old.summarize(folder)
+    for result in (stored, regraded):
+        for row in result["replay"].values():
+            row.pop("median_decision_ns")
+    assert regraded == stored
+    arms = [stored["replay"][name]["decisions"] for name in local.MODELS]
+    assert sum(a["correct"] != b["correct"] for a, b in zip(*arms, strict=True)) == 4
