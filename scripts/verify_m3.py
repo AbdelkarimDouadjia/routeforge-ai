@@ -26,7 +26,10 @@ def require(ok, message):
 
 def recompute_archived():
     """Compare evaluation functions without issuing a new Git-bound study receipt."""
-    from m3_screen import screen
+    from m3_screen import ROOT as cache, screen
+    # The locked screen caches downloads under .venv/m3-arb and creates only the
+    # last directory. Installs without a project .venv (CI) need the parent.
+    cache.mkdir(parents=True, exist_ok=True)
     from m3_external import evaluate
     from m3_sensitivity import run
     from m3_stats import CONFIG, inversion_check, simulate
