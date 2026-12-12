@@ -1,0 +1,230 @@
+{
+  "utc": "2026-12-12T17:01:11.775097+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "python": "3.12.1",
+  "ollama": {
+    "version": "0.17.7"
+  },
+  "revision": "08af82f56b576b7a091cd99f77df96a96950117d",
+  "dirty": false,
+  "sources": {
+    "m3_local.py": "cd9d28c3de5f68dad599117c8ec667728001e78c1760ea8298ea3875de3d63f9",
+    "m2_local.py": "79558e7882270627835ba2090bfc6fe2f929dbd49a6d49580b76d1db1c3e0ef7",
+    "phase3_local.py": "09780d2a49913c0c8a10826584f4926078cfccb7735024d6dfa18680fb338325"
+  },
+  "inputs": {
+    "results/phase3/local/choices-01/answers.jsonl": "8e9d59eafc4fad88f484f78949d92dc779ae7fe631a8fa7eab85e64caca97522",
+    "results/phase3/local/choices-01/manifest.json": "58c4d8f0e77e3652a22a8f9c6dcdc99baa68b820d5bcb90d56b0beeabbd5e21d",
+    "data/routerbench/manifest.json": "ff71ac0c57990646a64013637c32b0148477fc293ecb1879c6dd2936fd3538f1",
+    "data/xroutebench/manifest.json": "d4ad21a8bdd512cdedcaaf866c00751d0d5b029ba4916e453ba0dccaa5584486"
+  },
+  "command": [
+    "scripts/m3_local.py",
+    "results/phase3/m3-local-01"
+  ],
+  "models": [
+    {
+      "name": "qwen2.5:0.5b",
+      "model": "qwen2.5:0.5b",
+      "modified_at": "2026-02-06T17:52:57.896218+01:00",
+      "size": 397821319,
+      "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "494.03M",
+        "quantization_level": "Q4_K_M"
+      }
+    },
+    {
+      "name": "qwen2.5:1.5b",
+      "model": "qwen2.5:1.5b",
+      "modified_at": "2026-02-06T17:51:13.4780117+01:00",
+      "size": 986061892,
+      "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "1.5B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  ],
+  "config_sha256": "b3773cede0ff6e9fb4865180ee44c8f34057ca9dceada53130c94aa3741e47a2",
+  "config": {
+    "tasks": [
+      {
+        "id": 36,
+        "group": "fr",
+        "prompt": "Le colis numéro 71 contient 16 livres. Combien de livres ? Return only the integer.",
+        "expected": 16
+      },
+      {
+        "id": 25,
+        "group": "python",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nPython: which creates an empty set?\nA: set()\nB: {}",
+        "expected": "A"
+      },
+      {
+        "id": 1,
+        "group": "ar",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nرقم الغرفة 23 ورقم الطابق 2. ما رقم الغرفة؟\nA: 2\nB: 23",
+        "expected": "B"
+      },
+      {
+        "id": 21,
+        "group": "fr",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nLa facture est déjà réglée. Est-elle payée ?\nA: oui\nB: non",
+        "expected": "A"
+      },
+      {
+        "id": 35,
+        "group": "python",
+        "prompt": "Python 3 output of print(sum([4, 9, 2][1:]))? Return only the integer.",
+        "expected": 11
+      },
+      {
+        "id": 34,
+        "group": "python",
+        "prompt": "Python 3 output of print(len('route' * 3))? Return only the integer.",
+        "expected": 15
+      },
+      {
+        "id": 19,
+        "group": "ar",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nموعد الاجتماع يوم الأحد لا السبت. متى الاجتماع؟\nA: الأحد\nB: السبت",
+        "expected": "A"
+      },
+      {
+        "id": 6,
+        "group": "ar",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nالرحلة من تونس إلى روما. ما الوجهة؟\nA: روما\nB: تونس",
+        "expected": "A"
+      },
+      {
+        "id": 31,
+        "group": "math",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nAt 60 km/h, distance in 30 minutes?\nA: 120 km\nB: 30 km",
+        "expected": "B"
+      },
+      {
+        "id": 37,
+        "group": "fr",
+        "prompt": "Sur 65 billets disponibles, 23 sont vendus. Combien reste-t-il ? Return only the integer.",
+        "expected": 42
+      },
+      {
+        "id": 14,
+        "group": "fr",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nLe service était excellent. Quel sentiment ?\nA: négatif\nB: positif",
+        "expected": "B"
+      },
+      {
+        "id": 10,
+        "group": "fr",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nMon colis est en retard. Quel problème ?\nA: livraison\nB: paiement",
+        "expected": "A"
+      },
+      {
+        "id": 18,
+        "group": "fr",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nLe train arrive avant midi. Quelle heure est possible ?\nA: 13h\nB: 11h",
+        "expected": "B"
+      },
+      {
+        "id": 0,
+        "group": "math",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nMedian of 1, 2, 12?\nA: 2\nB: 5",
+        "expected": "A"
+      },
+      {
+        "id": 29,
+        "group": "python",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nPython 3 output: print(7//2)\nA: 3\nB: 3.5",
+        "expected": "A"
+      },
+      {
+        "id": 2,
+        "group": "ar",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nترسل منى رسالة إلى ليلى. من المرسلة؟\nA: ليلى\nB: منى",
+        "expected": "B"
+      },
+      {
+        "id": 20,
+        "group": "math",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nWhich is larger?\nA: 0.61\nB: 0.509",
+        "expected": "A"
+      },
+      {
+        "id": 26,
+        "group": "python",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nPython 3: which expression raises ZeroDivisionError?\nA: 0%1\nB: 1%0",
+        "expected": "B"
+      },
+      {
+        "id": 3,
+        "group": "math",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nThe perimeter of a square of side 7 is?\nA: 49\nB: 28",
+        "expected": "B"
+      },
+      {
+        "id": 39,
+        "group": "ar",
+        "prompt": "اشترى عمر 6 صناديق، في كل صندوق 7 أقلام. كم عدد الأقلام؟ Return only the integer.",
+        "expected": 42
+      },
+      {
+        "id": 33,
+        "group": "math",
+        "prompt": "How many minutes pass from 09:45 to 10:25? Return only the integer.",
+        "expected": 40
+      },
+      {
+        "id": 32,
+        "group": "math",
+        "prompt": "Four packs of 9, then remove 8. How many items remain? Return only the integer.",
+        "expected": 28
+      },
+      {
+        "id": 38,
+        "group": "ar",
+        "prompt": "رقم الحافلة 45 ورقم المقعد 17. ما رقم المقعد؟ Return only the integer.",
+        "expected": 17
+      },
+      {
+        "id": 30,
+        "group": "python",
+        "prompt": "Choose the correct option. Answer with a JSON string, either \"A\" or \"B\".\nPython 3 output: print(list(range(3))[1])\nA: 2\nB: 1",
+        "expected": "B"
+      }
+    ],
+    "seed": 8029,
+    "options": {
+      "num_thread": 2,
+      "num_gpu": 0,
+      "num_ctx": 1024,
+      "num_predict": 12,
+      "temperature": 0,
+      "seed": 413
+    },
+    "choices": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "numeric": {
+      "type": "integer"
+    }
+  }
+}

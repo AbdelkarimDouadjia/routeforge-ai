@@ -123,3 +123,38 @@ All 64 responses passed JSON format validation, with zero length stops or transp
 Both batches of each model reported zero VRAM bytes at the sample times. The 64 measured client durations sum to about 293.4 seconds. The counterbalanced runs used the same two locally installed model digests as the earlier 120-response pilot and Ollama 0.17.7. Collector source hashes matched commit 1346ccc. The separate replay implementation is recorded in 26c0393. Reanalysis reproduced the saved report exactly.
 
 On 24 evaluation cases the smaller fixed model passed 12. The larger, frozen and online policies each passed 13. A diagnostic constant-B classifier also passed 13. Only three prompts had different correctness across models. A hindsight chooser could reach 14. One online selection differed from frozen without changing correctness. Charging for online feedback cannot improve the measured accuracy comparison on this trace. The result is too small and option-sensitive to identify a general adaptation effect. Treat these examples as development data.
+
+## Milestone 3 · Reversing the options reversed the apparent winner
+
+[Live responses](../results/phase3/m3-local-01/answers.jsonl) · [Settings and task keys](../results/phase3/m3-local-01/manifest.json) · [Independent regrade](../results/phase3/m3-local-01/report.json)
+
+**Development diagnostic.** Qwen2.5 1.5B led on the original order of 16 selected questions. The 0.5B model led after reversing their options. The correct answer text stayed fixed. Both models heavily favored the second position. The result gives little reason to train an online router on this interface.
+
+The [collector](../scripts/m3_local.py) at 08af82f selected two A-key and two B-key questions from each of four M2 groups using seed 8029, independently of model outcomes. It swapped the option texts, reversed the keys and kept the original prompt stem and JSON string constraints. This uses the archived first order and a new second order. The machines, model digests, Ollama version, temperature, sampling seed, output schema and token limits matched. Order is confounded with collection session, cache state and batch position. No unchanged same-session control isolates run variability. This diagnoses positional sensitivity in the tested interface. It cannot distinguish prompt bias from grammar constraints or model behavior.
+
+Eight additional prompts required a JSON integer without supplied answer choices. They cover arithmetic, Python output, French and Arabic extraction or reasoning. The [evaluator](../scripts/m3_local_score.py) checks strict integer type and exact value, rejects booleans and trailing text, and treats incomplete responses as failures. No generated code is run. The two models received the same 24 prompts in separate batches. This produced **48 new generations**, including 32 calls on previously studied questions. Only eight new underlying questions were introduced. The 16 pairs per model resolve a gross effect within a few minutes on this CPU. At worst a binomial standard error would be 12.5 points for 16 independent questions and 17.7 points for eight. Shared topics and template effects make those illustrative figures optimistic. No significance, equivalence or protected evaluation claim follows.
+
+| Correct grades | 0.5B | 1.5B | Hindsight oracle |
+|---|---:|---:|---:|
+| Original subset, out of 16 | 7 | 10 | 10 |
+| Reversed subset, out of 16 | 10 | 8 | 10 |
+| Correct in both orders, out of 16 | 1 | 2 | 3 |
+| Both orders scored, same model per question, out of 32 | 17 | 18 | 19 |
+| Numeric controls, out of 8 | 3 | 5 | 5 |
+
+The oracle knows outcomes and is unavailable at decision time. Among 32 model-question pairs, **29 kept the same letter** and thereby selected different answer content. The small model moved B to B 14 times, A to A once and B to A once. The larger moved B to B 14 times and A to B twice. The original full 32-question regrade confirmed 29 and 30 B predictions, respectively. Reconstructing the calibration and subsequent selected-action updates independently matched every historical online and frozen decision and both 13/24 scores. Only one extra success was available with perfect selection on that suffix. The two option permutations are dependent. Treating them as separate routing opportunities can reward matching position artifacts. On numeric controls there were three tied successes, three tied failures and two wins for the larger model. A router could not beat that fixed model on numeric accuracy even with hindsight. This small, same-family portfolio does not justify another live adaptation run or a general conclusion against contextual routing.
+
+The machine reported i7-8550U, 23.9 GiB RAM and an MX130 with 2 GiB VRAM. Ollama 0.17.7 reported GGUF Q4_K_M and Apache 2.0 for both local tags, consistent with the [0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) and [1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) cards. The comparison preserves model identity for the reversal. A much larger unrelated installed model was excluded from this CPU time budget. No model was downloaded or redistributed. Training overlap with these prompts is unknown. Settings used two CPU threads, no GPU offload, context 1,024 and a 12-token cap. All 48 calls yielded valid answers. Total client times summed to 160.8 seconds. Decode rate divides output tokens by total evaluation time. Resident bytes are Ollama samples every eight calls, with zero reported VRAM. They exclude other host memory. No power or monetary efficiency is inferred from these measurements.
+
+| Model | Median first content | Median latency | Decode tokens/s | Sampled bytes |
+|---|---:|---:|---:|---:|
+| 0.5B | 1.34 s | 1.74 s | 20.15 | 404,442,624 |
+| 1.5B | 4.14 s | 4.65 s | 8.63 | 1,009,457,664 |
+
+After [setup and strict checks](LOCAL_SETUP.md), use the first command to regrade the archive without a daemon. The second and third commands require the two installed models on loopback and an unused directory. The report records normalized text hashes. New generation timing and content may vary.
+
+~~~powershell
+python scripts/m3_local_score.py results/phase3/m3-local-01
+python scripts/m3_local.py results/phase3/m3-local-02
+python scripts/m3_local_score.py results/phase3/m3-local-02 --save
+~~~
