@@ -82,3 +82,16 @@ index 8228adc..53ddad5 100644
 -                        ValueError, f"^{path}:5: duplicate id '{prefix}1'$"
 +                        ValueError, f"^{re.escape(str(path))}:5: duplicate id '{prefix}1'$"
 ```
+
+## Milestone 2 refresh · December 12, 2026
+
+Fetched both repositories again in isolated sparse clones. The previous working directories already contained applied patches. Checking against those directories produced expected duplicate-file failures. Instead, use a temporary Git index populated with each fetched revision (`git read-tree origin/main` with a separate GIT_INDEX_FILE), and `git apply --cached --check` with the LF-normalized patch from the RouteForge Git blob. On Windows the CRLF copy of the historical tie patch failed against LF index contents. Both original patches passed after normalization.
+
+* [LLMRouter f026119a](https://github.com/ulab-uiuc/LLMRouter/tree/f026119a18376596ea7254c20493ab5987ed0953) remains unchanged. The GitHub API still shows [#210](https://github.com/ulab-uiuc/LLMRouter/issues/210), [#209](https://github.com/ulab-uiuc/LLMRouter/pull/209) and [#213](https://github.com/ulab-uiuc/LLMRouter/pull/213) open. All three original helper tests passed locally again including the example dataset. They missed the duplicate-index failure described above.
+* [vLLM Semantic Router 3dfc5dd](https://github.com/vllm-project/semantic-router/tree/3dfc5dd2ecaab760ee24695dfae34ea15bc59bc1) advanced ten commits. No changes were observed in the selection and Python policy evaluation directories relative to ede209e. [Publisher failover #8658](https://github.com/vllm-project/semantic-router/pull/8658) is relevant when drawing conclusions from multiple deployments sharing a gateway. The earlier objections to the Go harness still stand. Its new files passed the patch check only. No Go binary was available. The earlier Windows test fix remains relevant and unsubmitted.
+
+### Revised local package for #210
+
+[The narrower patch](llmrouter_issue210_knn_only.patch) targets kNN alone. It leaves the original winner rule and query order in place by default, resets duplicate indices before selection, and adds an optional `optional.tie_breaking: cheapest` rule. Only exact top-performance ties enter cost selection. Missing or invalid tied prices produce an error. When eligible prices match, model name determines the label. This still assumes comparable numeric prices, a single embedding per query and stable model IDs. The default retains row-order dependence by design. Teams with unpriced data must supply audited costs before choosing cheapest mode.
+
+Apply the LF patch in a clean checkout of the pinned head, then run `python -m pytest -q tests/test_knn_tie_breaking.py`. Eight cases passed with the project virtualenv on Windows, using an isolated copy of the two unmodified upstream source files and the patch. The helper loads directly, without GPU dependencies. The first run exposed an integer-typed test fixture that rejected fractional performance under pandas. Changing its initial dtype to float fixed that fixture. The full trainer and package import graph remain unverified. Confirm integration and preferred behavior with maintainers before submission. No external issue or PR was opened.
