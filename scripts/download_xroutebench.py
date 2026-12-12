@@ -14,7 +14,10 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE = "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/main"
+BASE = "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/main"  # recorded manifest source, unchanged
+# Immutable upstream commit whose files match every manifest SHA-256 (checked 2026-12-12).
+REVISION = "ea4b6e1b29d9a734f55f0a637baf326bad6aa681"
+DOWNLOAD_BASE = f"https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/{REVISION}"
 FILES = [
     "README.md",
     "llm_candidates/train.parquet",
@@ -46,7 +49,7 @@ def _download_with_retry(url: str, dst: Path, retries: int = 4, timeout: float =
     last_exc: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "RouteForge-AI/0.2"})
+            req = urllib.request.Request(url, headers={"User-Agent": "RouteForge-AI/0.3"})
             with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out:
                 while True:
                     buf = resp.read(1 << 20)
@@ -84,7 +87,7 @@ def download_all(root: Path = Path("data/xroutebench"), strict_manifest: bool = 
                 need_download = True
         if need_download:
             print(f"Downloading {rel}...")
-            _download_with_retry(f"{BASE}/{rel}", dst)
+            _download_with_retry(f"{DOWNLOAD_BASE}/{rel}", dst)
         h = _sha256_file(dst)
         if rel in expected and expected[rel]["sha256"] != h:
             dst.unlink(missing_ok=True)

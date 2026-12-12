@@ -1,5 +1,9 @@
 # Next session
 
+## Resume at v0.3.0 release preparation
+
+Read [the release checklist](RELEASE_CHECKLIST.md). 0.3.0 aligns version metadata, makes `routeforge serve` and the Docker app frozen by default, refuses non-loopback hosts without `--allow-non-loopback`, pins dataset downloads to immutable upstream commits (manifests unchanged), adds `httpx2` to remove the Starlette test-client warning, moves CI to Node 24 actions and lets `verify_m2.py` read moved frozen inputs at d09f9cb. The [PR draft](RELEASE_PR.md), [release notes](RELEASE_NOTES_v0.3.0.md) and [LLMRouter issue comment](contribution/LLMROUTER_PR.md) are prepared, not sent. Outstanding owner actions and their exact commands are in the checklist. Do not start a new study.
+
 ## Resume after release audit · 0.3 local research release candidate
 
 Read [the release checklist](RELEASE_CHECKLIST.md) first. Code verified at 6cb4f68: 84 tests, 9/9 and 4/4 forced-exit stages, strict manifests, verify_m2, verify_m3 and audit_release passed locally. The release-documentation commit adds licensing notices, the AutoBench exclusion audit, the demo script, the maintainer PR draft and portfolio copy. The owner authorized a private push of this branch and CI verification within free usage only. A public release, visibility change, merge into main, version tag, upstream comment or PR still need explicit approval. The research is complete. Do not open a new study for this release. Fix only genuine blockers, such as remote CI failures, without weakening acceptance criteria.

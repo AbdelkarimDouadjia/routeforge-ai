@@ -1,4 +1,6 @@
-# RouteForge AI · 0.3 local research release candidate
+# RouteForge AI · v0.3.0 local research release
+
+This is a local research-engineering release, not a production-ready public inference service. [Release notes](RELEASE_NOTES_v0.3.0.md) · [Verification](RELEASE_CHECKLIST.md)
 
 ## Evidence people can check
 

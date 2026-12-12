@@ -1,5 +1,7 @@
 # Three-minute local walkthrough
 
+Verified December 12, 2026 with v0.3.0, Ollama 0.17.7 and both Qwen2.5 tags on CPU: the frozen server answered `4` from `qwen2.5:1.5b` without fallback, the smoke test showed an HTTPError on `qwen2.5:0.5b`, a correct `4` from the fallback and feedback credited to `qwen2.5:1.5b` after restart. Your outputs and latencies may differ. Show what actually happens.
+
 Run [setup](LOCAL_SETUP.md) first. Use PowerShell from the repository root with the project environment on PATH in both terminals. Start Ollama on loopback. Check the two installed models and rehearse before recording. Use only a disposable local database. No download is part of the demo.
 
 ### 0:00–0:35 · Start frozen serving
@@ -45,7 +47,7 @@ Point out the selected attempt, actual responder and usage. Keep signed decision
 python scripts/serve_local.py --smoke
 ~~~
 
-This separate research smoke test uses a temporary database. It maps the first model to an intentionally absent backend ID. The second answer is real Ollama inference. Show the failed and successful attempts, actual output and exact-match score. The harness closes the store, creates another application against the same file and submits signed feedback. Compare the evaluated model with the executed model. A failed model receives no answer-quality label. Explain that this tests application restart, while the independent crash harnesses terminate processes. The frozen server remains unchanged. If a call fails, show the error and check model tags, free memory and loopback connectivity.
+This separate smoke test runs in **research mode** on a temporary database, so it shows one learner update. The frozen server above never updates. It maps the first model to an intentionally absent backend ID. The second answer is real Ollama inference. Show the failed and successful attempts, actual output and exact-match score. The harness closes the store, creates another application against the same file and submits signed feedback. Compare the evaluated model with the executed model. A failed model receives no answer-quality label. Explain that this tests application restart, while the independent crash harnesses terminate processes. The frozen server remains unchanged. If a call fails, show the error and check model tags, free memory and loopback connectivity.
 
 ### 2:05–3:00 · Explain the decision
 

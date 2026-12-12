@@ -64,16 +64,18 @@ The local benchmark ran 48 new CPU generations with Qwen2.5 0.5B and 1.5B throug
 
 ## Reliability and testing
 
-| Check | Result on 6cb4f68 (Windows, local) |
+| Check | Result |
 |---|---:|
-| Automated test suite | 84/84 passed |
+| Automated test suite | All passing locally and in CI on Ubuntu and Windows |
 | Learner forced-process-exit recovery | 9/9 stages |
 | Settlement forced-process-exit recovery | 4/4 stages |
-| Strict dataset manifests | 15/15 files |
-| Archived evidence verifiers (M2, M3) | Passed |
+| Strict dataset manifests | 15/15 files from pinned upstream revisions |
+| Archived evidence verifiers and full M3 recomputation | Passed |
 | Dependency audit (pip-audit) | No known vulnerabilities |
 
-Feedback, budget effects, learner state, random state and checkpoints commit in one SQLite transaction. Unknown provider charges stay reserved until reconciled. Remote CI results are recorded in the [release checklist](docs/RELEASE_CHECKLIST.md).
+Exact counts, commits and CI run links are in the [release checklist](docs/RELEASE_CHECKLIST.md).
+
+Feedback, budget effects, learner state, random state and checkpoints commit in one SQLite transaction. Unknown provider charges stay reserved until reconciled. 
 
 ## Quick install
 
@@ -105,6 +107,8 @@ python scripts/check_crash_recovery.py
 python scripts/check_attempt_crashes.py
 python scripts/verify_m3.py --recompute
 ~~~
+
+**Offline service:** `routeforge serve` starts frozen routing on 127.0.0.1 with offline dry-run responses. `--research` enables learner updates. Non-loopback hosts are refused.
 
 **Live demo** (needs local Ollama with `qwen2.5:0.5b` and `qwen2.5:1.5b`): `python scripts/serve_local.py --smoke` runs the outage, fallback and restart check, and `python scripts/serve_local.py` starts the frozen loopback service with [Studio](http://127.0.0.1:8000/studio/) and [API docs](http://127.0.0.1:8000/docs). No paid provider is configured.
 

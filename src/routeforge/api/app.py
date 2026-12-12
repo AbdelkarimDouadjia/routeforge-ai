@@ -33,6 +33,7 @@ import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from routeforge import __version__
 from routeforge.data.xroutebench import load_xroutebench
 from routeforge.features.extractor import PreDecisionFeaturizer
 from routeforge.inference.providers import (
@@ -323,8 +324,8 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(
         title="RouteForge AI",
-        version="0.2.0",
-        description="Self-learning, cost-aware, and experimental uncertainty-gated LLM routing engine.",
+        version=__version__,
+        description="Local research LLM routing service. Trusted single-writer loopback use only; demo API keys are public.",
     )
     state = RouteForgeState(
         data_root=data_root,
@@ -363,7 +364,7 @@ def create_app(
 
     @app.get("/health")
     def health() -> Dict[str, Any]:
-        return {"status": "ok", "version": "0.2.0", "uptime_seconds": round(time.time() - state.started_at, 2)}
+        return {"status": "ok", "version": __version__, "uptime_seconds": round(time.time() - state.started_at, 2)}
 
     @app.get("/ready")
     def ready() -> Dict[str, Any]:
@@ -371,7 +372,7 @@ def create_app(
             raise HTTPException(status_code=503, detail="Service not ready")
         return {
             "ready": True,
-            "version": "0.2.0",
+            "version": __version__,
             "dataset_source": state.dataset_source,
             "n_models": len(state.registry),
             "active_policy": (state.price_fixed_policy if frozen else state.sga_policy).policy_version,
@@ -965,4 +966,6 @@ def create_app(
     return app
 
 
-app = create_app(warm_start=False)
+# Module-level app for `uvicorn routeforge.api.app:app` (Docker). User-facing
+# launchers serve frozen routing. Research mode needs an explicit create_app call.
+app = create_app(warm_start=False, frozen=True)

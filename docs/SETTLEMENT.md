@@ -28,7 +28,7 @@ The API keeps the unrounded policy estimate, decision-time tariffs, per-attempt 
 | dispatched | Committed before entering the backend. A stale dispatch remains a liability until a verified receipt arrives. |
 | unreconciled | Failed or timed out with unknown billing, or missing provider token counts. Keep the existing hold. |
 | metered | Provider counts priced using decision-time rates. Replaces the hold when execution is saved. Quality feedback does not charge it again. |
-| external | A standalone route reserves an estimate. Caller-attested feedback may meter usage. Admin settlement is independent of feedback and wins if supplied first. |
+| external | A standalone route reserves an estimate. Caller-attested feedback may meter usage, which is supported only under the trusted local threat model: an untrusted feedback writer could understate usage and free budget. Admin settlement is independent of feedback and wins if supplied first. |
 | settled | An administrator has reconciled the charge against a verified receipt. This may include a zero invoice for a timeout. |
 | released, canceled, expired | No billable attempt was sent. Dry completion after failed live attempts never cancels their holds. |
 

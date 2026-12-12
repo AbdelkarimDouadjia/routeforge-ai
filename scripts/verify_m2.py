@@ -1,6 +1,7 @@
 """Verify original comparison, frozen inputs, registered screens and cost identities."""
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import math
 from statistics import mean
@@ -8,6 +9,12 @@ from statistics import mean
 from scipy.stats import binom
 
 ROOT = Path("results/phase3")
+# Milestone 2 commit whose tracked files match every frozen input digest. Later
+# releases may edit some of those files (for example the package version), so
+# frozen inputs are read from this revision when the working tree has moved on.
+# Digests must still match exactly; no other bytes are accepted.
+SOURCE_REVISION = "d09f9cbd859c1ba822805586b826de9a70cd0419"
+moved_inputs = set()
 
 
 def read(path):
@@ -17,6 +24,25 @@ def read(path):
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def matches(raw, digest):
+    data = raw.replace(b"\r\n", b"\n")
+    variants = [raw, data, data.replace(b"\n", b"\r\n")]
+    # PowerShell here-string with LF body and a final Windows newline.
+    if data.endswith(b"\n"):
+        variants.append(data[:-1] + b"\r\n")
+    return digest in {hashlib.sha256(b).hexdigest() for b in variants}
+
+
+def recorded_bytes(path):
+    """Bytes of a frozen input at the recorded Milestone 2 revision, or b"" without Git history."""
+    try:
+        out = subprocess.run(["git", "show", f"{SOURCE_REVISION}:{path}"],
+                             capture_output=True, check=False)
+    except OSError:
+        return b""
+    return out.stdout if out.returncode == 0 else b""
 
 
 def verify():
@@ -31,14 +57,10 @@ def verify():
         if run == "information-01":
             inputs.append(("scripts/m2_value.py", meta["config"]["pilot_source"]))
         for path, digest in inputs:
-            raw = Path(path).read_bytes()
-            data = raw.replace(b"\r\n", b"\n")
-            variants = [raw, data, data.replace(b"\n", b"\r\n")]
-            # PowerShell here-string with LF body and a final Windows newline.
-            if data.endswith(b"\n"):
-                variants.append(data[:-1] + b"\r\n")
-            require(digest in {hashlib.sha256(b).hexdigest() for b in variants},
-                    f"{run} changed input {path}")
+            if matches(Path(path).read_bytes(), digest):
+                continue
+            require(matches(recorded_bytes(path), digest), f"{run} changed input {path}")
+            moved_inputs.add(path)
     sim = read(ROOT/"registered-01/result.json")
     require(set(sim)=={"selective_harm","random_gain","policy_null","bad_audit"}, "Missing stress cases")
     for case, report in sim.items():
@@ -107,3 +129,6 @@ def verify():
 
 if __name__ == "__main__":
     verify()
+    if moved_inputs:
+        print(f"Frozen inputs verified at recorded revision {SOURCE_REVISION[:7]}; "
+              f"working tree later changed {len(moved_inputs)}: {', '.join(sorted(moved_inputs))}")

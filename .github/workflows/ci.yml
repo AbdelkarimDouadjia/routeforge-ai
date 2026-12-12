@@ -22,8 +22,11 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          # verify_m2 reads frozen inputs at the recorded Milestone 2 revision.
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12.1"
           cache: "pip"
@@ -34,7 +37,7 @@ jobs:
           python -m pip install -r requirements-windows-py312.txt -e ".[dev]"
           python -m pip check
       - name: Cache xRouteBench dataset
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             data/xroutebench/llm_candidates
@@ -49,7 +52,7 @@ jobs:
       - name: Download & SHA256-verify xRouteBench dataset
         run: python scripts/download_xroutebench.py --strict-manifest
       - name: Cache RouterBench external dataset
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/routerbench/routerbench_0shot.pkl
           key: routerbench-${{ hashFiles('data/routerbench/manifest.json') }}

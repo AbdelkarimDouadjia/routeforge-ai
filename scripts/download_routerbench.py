@@ -9,7 +9,10 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE = "https://huggingface.co/datasets/withmartian/routerbench/resolve/main"
+BASE = "https://huggingface.co/datasets/withmartian/routerbench/resolve/main"  # recorded manifest source, unchanged
+# Immutable upstream commit whose files match every manifest SHA-256 (checked 2026-12-12).
+REVISION = "784021482c3f320c6619ed4b3bb3b41a21424fcb"
+DOWNLOAD_BASE = f"https://huggingface.co/datasets/withmartian/routerbench/resolve/{REVISION}"
 FILES = ["routerbench_0shot.pkl"]
 
 
@@ -37,7 +40,7 @@ def download_routerbench(root: Path = Path("data/routerbench"), strict_manifest:
             tmp = dst.with_suffix(".pkl.part")
             for attempt in range(1, 4):
                 try:
-                    req = urllib.request.Request(f"{BASE}/{rel}", headers={"User-Agent": "RouteForge-AI/0.2"})
+                    req = urllib.request.Request(f"{DOWNLOAD_BASE}/{rel}", headers={"User-Agent": "RouteForge-AI/0.3"})
                     with urllib.request.urlopen(req, timeout=120.0) as resp, tmp.open("wb") as out:
                         while True:
                             buf = resp.read(1 << 20)
