@@ -1,5 +1,27 @@
 # Upstream verification, 2026-12-12
 
+## Milestone 3 · kNN batch label draft
+
+Use the [complete M3 patch](llmrouter_issue210_m3.patch) alone. It includes the earlier narrow helper, two trainer-path regression cases and configuration documentation. LF SHA-256 is 03c295f11e3677792aa0ac43f06f4fc9151d57146a0c0f362dab47a745311ab1. No upstream submission or acceptance.
+
+**Maintainer summary.** [Issue 210](https://github.com/ulab-uiuc/LLMRouter/issues/210) reports row-order sensitivity. The proposed kNN option preserves first maxima by default, resets ambiguous DataFrame indices and permits explicit cheapest selection among exact top performers. It requires finite nonnegative numeric costs in comparable units on all tied winners, then uses stable model names for equal costs. No latency or token proxy. It changes batch training labels only. Model-vote ties, other routers and online updates are outside this patch. Keep the default for unpriced data.
+
+At review, #210 remained open without comments. [PR 208](https://github.com/ulab-uiuc/LLMRouter/pull/208) adds another first-maximum path for incremental training. [PR 209](https://github.com/ulab-uiuc/LLMRouter/pull/209) documents this sensitivity and varies row ordering in drift experiments. Neither supplies this opt-in batch policy. [PR 213](https://github.com/ulab-uiuc/LLMRouter/pull/213) concerns fallback statistics. Coordinate with #210's author before submission and reconcile batch and incremental targets if #208 lands. The alternative vLLM harness stays on hold after the upstream refresh at [9bed14c](https://github.com/vllm-project/semantic-router/tree/9bed14c5809d3c421e2630c56c01ea408ed9c2b2).
+
+**Reproduce.** After [local setup](../LOCAL_SETUP.md) and strict dataset checks, use a fresh path.
+
+~~~powershell
+git clone --filter=blob:none --sparse https://github.com/ulab-uiuc/LLMRouter.git .venv/knn-review
+git -C .venv/knn-review checkout --detach f026119a18376596ea7254c20493ab5987ed0953
+python scripts/m3_knn_check.py .venv/knn-review
+~~~
+
+[The check](../../scripts/m3_knn_check.py) extracts pinned Git blobs into a temporary directory, normalizes patch line endings and checks then applies the patch. On Windows Python 3.12.1, pandas 3.1.2, scikit-learn 1.10.0, PyYAML 6.0.4 and pytest 9.2.0, **10/10 passed**. Eight exercise the helper. Two run real YAML and JSONL ingestion, DataLoader, MetaRouter, KNNRouter, BaseTrainer, KNNRouterTrainer, scikit-learn fit and prediction, and a temporary pickle save. Embeddings are controlled vectors. Heavy package initializers and Torch are isolated, inference calls forbidden. The first isolation attempt wrongly classified Python integers as tensors in SciPy. A dedicated dummy tensor type corrected that fixture. Full package imports, real Torch, Longformer embeddings, checkpoint reload and upstream CI remain untested. In a fully installed upstream checkout apply the LF patch and run python -m pytest -q tests/test_knn_tie_breaking.py tests/test_knn_tie_fit.py before submission.
+
+**Sensitivity.** Using the pinned generic xRouteBench splits, the default exactly reproduced existing labels in original order. Reversing rows changed the selected model for 4,198 of 4,487 train query strings and 3,581 of 3,729 test strings. There were 4,199 and 3,581 ties respectively. Two train strings map to multiple embedding IDs. Check that grouping by query is appropriate before use. These unpriced files support a sensitivity claim only. They cannot establish cost savings or better routing accuracy.
+
+## Earlier verification
+
 These are local findings. No issue, PR or upstream write was made. Both historical patches passed `git apply --check` and applied in separate clean sparse clones at the revisions below. Windows line endings in the patch files triggered whitespace warnings on apply. Preserve the originals as historical artifacts.
 
 ## LLMRouter

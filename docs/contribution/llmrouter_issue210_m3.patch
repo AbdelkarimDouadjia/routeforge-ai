@@ -1,0 +1,189 @@
+diff --git a/llmrouter/models/knnrouter/README.md b/llmrouter/models/knnrouter/README.md
+--- a/llmrouter/models/knnrouter/README.md
++++ b/llmrouter/models/knnrouter/README.md
+@@ -52,4 +52,15 @@
+
+ ## Configuration Parameters
++
++### Training labels
++
++Set `optional.tie_breaking` to `first` (default) or `cheapest`. The default
++takes the first maximum-performance row per query. In cheapest mode only
++exact ties for maximum performance are resolved by ascending `cost`, then
++by model name. Provide finite, non-negative numeric costs in comparable
++units on **each tied winner** in the training JSONL. Unpriced ties raise
++an error. No prices are inferred from tokens or latency. Use one embedding
++per query and stable model names. This only changes kNN label construction
++during fitting. It does not resolve inference-time voting ties.
+
+ ### Hyperparameters (`hparam` in config)
+diff --git a/llmrouter/models/knnrouter/router.py b/llmrouter/models/knnrouter/router.py
+--- a/llmrouter/models/knnrouter/router.py
++++ b/llmrouter/models/knnrouter/router.py
+@@ -8,4 +8,5 @@
+ from sklearn.neighbors import KNeighborsClassifier
+ from llmrouter.models.meta_router import MetaRouter
++from llmrouter.utils.dataframe_utils import knn_training_rows
+ from llmrouter.utils import load_model, get_longformer_embedding, call_api, generate_task_query, calculate_task_performance
+
+@@ -32,4 +33,5 @@
+         embedding: [0.10, 0.25, 0.70, 0.50]
+     optional:
++      tie_breaking: first  # or cheapest, requiring numeric cost for tied winners
+       knn_model_path: "configs/knn_model.pkl"
+       n_neighbors: 2
+@@ -56,8 +58,8 @@
+         self.knn_model = KNeighborsClassifier(**knn_params)
+
+-        # Select the best-performing model for each query
+-        routing_best = self.routing_data_train.loc[
+-            self.routing_data_train.groupby("query")["performance"].idxmax()
+-        ].reset_index(drop=True)
++        routing_best = knn_training_rows(
++            self.routing_data_train,
++            (self.cfg.get("optional") or {}).get("tie_breaking", "first"),
++        )
+
+         # Prepare embedding and label arrays for KNN training
+diff --git a/llmrouter/utils/dataframe_utils.py b/llmrouter/utils/dataframe_utils.py
+--- a/llmrouter/utils/dataframe_utils.py
++++ b/llmrouter/utils/dataframe_utils.py
+@@ -15,2 +15,29 @@
+     df.rename(columns={"gt": "ground_truth"}, inplace=True)
+     return df
++
++
++def knn_training_rows(frame, tie_breaking="first"):
++    """Keep idxmax semantics by default. Cheapest uses exact ties and explicit cost."""
++    if tie_breaking not in ("first", "cheapest"):
++        raise ValueError("tie_breaking must be first or cheapest")
++    rows = frame.reset_index(drop=True)
++    indices = rows.groupby("query")["performance"].idxmax()
++    if tie_breaking == "cheapest":
++        import math
++        from numbers import Real
++
++        maximum = rows.groupby("query")["performance"].transform("max")
++        top = rows[rows["performance"].eq(maximum)]
++        ties = top[top.duplicated("query", keep=False)]
++        if len(ties):
++            if "cost" not in ties or not all(
++                isinstance(c, Real) and not isinstance(c, bool)
++                and math.isfinite(c) and c >= 0 for c in ties["cost"]
++            ):
++                raise ValueError("Tied winners require finite non-negative numeric cost")
++            if ties["model_name"].isna().any():
++                raise ValueError("Tied winners require model names")
++            ordered = ties.sort_values(["cost", "model_name"], kind="stable")
++            chosen = ordered.drop_duplicates("query")
++            indices.loc[chosen["query"]] = chosen.index.to_numpy()
++    return rows.loc[indices].reset_index(drop=True)
+diff --git a/tests/test_knn_tie_breaking.py b/tests/test_knn_tie_breaking.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_knn_tie_breaking.py
+@@ -0,0 +1,51 @@
++"""Small, offline checks for the kNN training label rule."""
++from pathlib import Path
++import runpy
++
++import pandas as pd
++import pytest
++
++
++pick = runpy.run_path(
++    str(Path(__file__).resolve().parents[1] / "llmrouter/utils/dataframe_utils.py")
++)["knn_training_rows"]
++
++
++def rows():
++    return pd.DataFrame(dict(query=["z", "z", "a", "a"], model_name=["Z", "B", "A", "B"],
++                             performance=[1., 1., 1., 0.], cost=[.3, .1, .2, .01]))
++
++
++def test_default_order_and_nonunique_index():
++    d = rows()
++    legacy = d.loc[d.groupby("query").performance.idxmax()].reset_index(drop=True)
++    pd.testing.assert_frame_equal(pick(d), legacy)
++    d.index = [0, 0, 1, 1]
++    pd.testing.assert_frame_equal(pick(d), legacy)
++    assert pick(d, "cheapest").model_name.tolist() == ["A", "B"]
++
++
++def test_exact_ties_only_and_equal_cost_order():
++    d = rows()
++    d.loc[0, "cost"] = .1
++    for frame in (d, d.iloc[::-1]):
++        assert pick(frame, "cheapest").model_name.tolist() == ["A", "B"]
++    d.loc[1, "performance"] = .99999
++    assert pick(d, "cheapest").model_name.tolist() == ["A", "Z"]
++
++
++@pytest.mark.parametrize("bad", [None, -1, float("inf"), "0.01", True])
++def test_bad_price(bad):
++    d = rows()
++    d["cost"] = d["cost"].astype(object)
++    d.loc[0, "cost"] = bad
++    with pytest.raises(ValueError, match="cost"):
++        pick(d, "cheapest")
++
++
++def test_no_silent_fallback():
++    d = rows().drop(columns="cost")
++    with pytest.raises(ValueError, match="cost"):
++        pick(d, "cheapest")
++    with pytest.raises(ValueError, match="tie_breaking"):
++        pick(d, "unsupported")
+diff --git a/tests/test_knn_tie_fit.py b/tests/test_knn_tie_fit.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_knn_tie_fit.py
+@@ -0,0 +1,48 @@
++"""Exercise configuration, JSONL labels, embedding alignment and actual fit."""
++import importlib
++import json
++
++import numpy as np
++import pytest
++import yaml
++
++
++@pytest.mark.parametrize("mode,expected", [(None, "Z"), ("cheapest", "B")])
++def test_knn_tie_fit(tmp_path, monkeypatch, mode, expected):
++    from llmrouter.models.knnrouter import KNNRouter, KNNRouterTrainer
++
++    class Embedding:
++        def __init__(self, vector):
++            self.vector = vector
++
++        def numpy(self):
++            return np.array(self.vector, dtype=float)
++
++    data = importlib.import_module("llmrouter.data.data_loader")
++    embeddings = [Embedding([1., 0.]), Embedding([0., 1.])]
++    monkeypatch.setattr(data, "load_pt", lambda path: embeddings)
++    (tmp_path / "fixture.pt").touch()
++    rows = [
++        dict(query="z", embedding_id=0, model_name="Z", performance=1., cost=.3),
++        dict(query="z", embedding_id=0, model_name="B", performance=1., cost=.1),
++        dict(query="a", embedding_id=1, model_name="A", performance=1., cost=.2),
++        dict(query="a", embedding_id=1, model_name="B", performance=.9, cost=.01),
++    ]
++    routing = tmp_path / "train.jsonl"
++    routing.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
++    config = {
++        "hparam": {"n_neighbors": 1},
++        "data_path": {"routing_data_train": str(routing),
++                      "query_embedding_data": str(tmp_path / "fixture.pt")},
++        "model_path": {"ini_model_path": str(tmp_path / "absent.pkl"),
++                       "save_model_path": str(tmp_path / "result.pkl")},
++    }
++    if mode:
++        config["optional"] = {"tie_breaking": mode}
++    path = tmp_path / "config.yaml"
++    path.write_text(yaml.safe_dump(config), encoding="utf-8")
++    router = KNNRouter(str(path))
++    assert router.model_name_list == ["A", expected]
++    KNNRouterTrainer(router).train()
++    assert (tmp_path / "result.pkl").stat().st_size > 0
++    assert router.knn_model.predict([[1., 0.], [0., 1.]]).tolist() == [expected, "A"]
