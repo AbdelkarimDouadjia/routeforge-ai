@@ -1,0 +1,7 @@
+{
+  "scripts/m2_selective.py": "fdb4f341709a260f43344cb19d5740bd19849cb352489b205d4727a431f10bf3",
+  "scripts/m2_provenance.py": "31ab4745f271f22a41ba2f8e01b9adcaf02bb23b53609b020fc386872889e43e",
+  "src/routeforge/evaluation/selective.py": "c50361283c3d6ef0426040789491dcc5e133738e4bf3331477c0027ff01ef291",
+  "docs/research/PROTECTED_EVALUATION_PROTOCOL.md": "3e2d37c6a4adb9c88d2dfe200ebb9ef6eb944e990d65bde653e2c64d3a762402",
+  "requirements-windows-py312.txt": "26f25ff2092ae5f81a439bb94c96282bbe96e05f921cb998851b655b99be18aa"
+}

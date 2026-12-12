@@ -1,0 +1,59 @@
+{
+  "report": {
+    "seed": 413,
+    "repetitions": 200,
+    "horizon_pairs": 500,
+    "scores": {
+      "null": {
+        "positive_crossings": 1,
+        "negative_crossings": 0,
+        "median_first_positive": 184.0,
+        "median_first_negative": null,
+        "positive_at_end_without_current_gain": 0
+      },
+      "gain": {
+        "positive_crossings": 181,
+        "negative_crossings": 0,
+        "median_first_positive": 253.0,
+        "median_first_negative": null,
+        "positive_at_end_without_current_gain": 0
+      },
+      "harm": {
+        "positive_crossings": 0,
+        "negative_crossings": 183,
+        "median_first_positive": null,
+        "median_first_negative": 232.0,
+        "positive_at_end_without_current_gain": 0
+      },
+      "harm_selective": {
+        "positive_crossings": 200,
+        "negative_crossings": 0,
+        "median_first_positive": 147.0,
+        "median_first_negative": null,
+        "positive_at_end_without_current_gain": 200
+      },
+      "null_fast_success": {
+        "positive_crossings": 200,
+        "negative_crossings": 0,
+        "median_first_positive": 76.0,
+        "median_first_negative": null,
+        "positive_at_end_without_current_gain": 125
+      },
+      "reversal": {
+        "positive_crossings": 103,
+        "negative_crossings": 0,
+        "median_first_positive": 143.0,
+        "median_first_negative": null,
+        "positive_at_end_without_current_gain": 10
+      }
+    }
+  },
+  "revision": "b068390af5b8e6bd940f5fb23b5a493bfdbb38e5",
+  "numpy": "2.5.5",
+  "python": "3.12.1",
+  "hashes": {
+    "scripts/stress_monitor.py": "353060688fdd23bef4ad223e1dc391800b897595b1f54d57984cc6b9738e1c33",
+    "src/routeforge/policies/safety.py": "1d5514b68a0f769717b470a2e20de6b2dd681741781188e4460aefc453df27e7",
+    "results/v0.3/monitor.json": "5107541433cc4fdf4165c43d148a04dfd449cb10e507a21fa09c5bae7f46c99b"
+  }
+}
