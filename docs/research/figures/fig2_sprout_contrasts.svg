@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+  <title>Protected SPROUT Test Contrasts and Sensitivity Checks</title>
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }</style>
+  <rect width="980" height="440" fill="#ffffff"/>
+  <text x="24" y="28" font-size="16" font-weight="700">Figure 2. Protected SPROUT Test Evaluation (RA-38, n = 6,637) and RA-39 Sensitivity Checks</text>
+  <text x="24" y="47" font-size="12" fill="#64748b">Paired family-stratified bootstrap 95% CIs (2,000 resamples); primary margin = -3.0 pt macro accuracy</text>
+  <text x="225" y="76" font-size="13" font-weight="700">Cost-Save Contrast (percentage points)</text>
+  <rect x="225" y="86" width="250" height="290" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="242.9" y1="86" x2="242.9" y2="376" stroke="#e2e8f0"/>
+  <text x="242.9" y="394" font-size="11" text-anchor="middle" fill="#64748b">-2</text>
+  <line x1="314.3" y1="86" x2="314.3" y2="376" stroke="#e2e8f0"/>
+  <text x="314.3" y="394" font-size="11" text-anchor="middle" fill="#64748b">+0</text>
+  <line x1="385.7" y1="86" x2="385.7" y2="376" stroke="#e2e8f0"/>
+  <text x="385.7" y="394" font-size="11" text-anchor="middle" fill="#64748b">+2</text>
+  <line x1="457.1" y1="86" x2="457.1" y2="376" stroke="#e2e8f0"/>
+  <text x="457.1" y="394" font-size="11" text-anchor="middle" fill="#64748b">+4</text>
+  <line x1="314.3" y1="86" x2="314.3" y2="376" stroke="#475569" stroke-width="1.4"/>
+  <text x="217" y="131.4" font-size="11" text-anchor="end">RFX - Mixture (Primary, all)</text>
+  <line x1="410.9" y1="127.4" x2="427.1" y2="127.4" stroke="#2563eb" stroke-width="2.6"/>
+  <line x1="410.9" y1="122.4" x2="410.9" y2="132.4" stroke="#2563eb" stroke-width="2"/>
+  <line x1="427.1" y1="122.4" x2="427.1" y2="132.4" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="419.2" cy="127.4" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+  <text x="433.1" y="131.4" font-size="10" fill="#0f172a">+2.94 [+2.71, +3.16]</text>
+  <text x="217" y="172.9" font-size="11" text-anchor="end">RFX - Mixture (non-overlap)</text>
+  <line x1="413.4" y1="168.9" x2="429.5" y2="168.9" stroke="#0d9488" stroke-width="2.6"/>
+  <line x1="413.4" y1="163.9" x2="413.4" y2="173.9" stroke="#0d9488" stroke-width="2"/>
+  <line x1="429.5" y1="163.9" x2="429.5" y2="173.9" stroke="#0d9488" stroke-width="2"/>
+  <circle cx="421.3" cy="168.9" r="4.2" fill="#0d9488" stroke="#fff" stroke-width="1"/>
+  <text x="435.5" y="172.9" font-size="10" fill="#0f172a">+3.00 [+2.78, +3.23]</text>
+  <text x="217" y="214.3" font-size="11" text-anchor="end">Always gpt-4o-mini - Mixture (RA-39)</text>
+  <line x1="407.9" y1="210.3" x2="421.2" y2="210.3" stroke="#64748b" stroke-width="2.6"/>
+  <line x1="407.9" y1="205.3" x2="407.9" y2="215.3" stroke="#64748b" stroke-width="2"/>
+  <line x1="421.2" y1="205.3" x2="421.2" y2="215.3" stroke="#64748b" stroke-width="2"/>
+  <circle cx="414.3" cy="210.3" r="4.2" fill="#64748b" stroke="#fff" stroke-width="1"/>
+  <text x="427.2" y="214.3" font-size="10" fill="#0f172a">+2.80 [+2.62, +2.99]</text>
+  <text x="217" y="255.7" font-size="11" text-anchor="end">RFX - Avengers-Pro (Holm p&lt;0.001)</text>
+  <line x1="351.5" y1="251.7" x2="363.7" y2="251.7" stroke="#ea580c" stroke-width="2.6"/>
+  <line x1="351.5" y1="246.7" x2="351.5" y2="256.7" stroke="#ea580c" stroke-width="2"/>
+  <line x1="363.7" y1="246.7" x2="363.7" y2="256.7" stroke="#ea580c" stroke-width="2"/>
+  <circle cx="357.6" cy="251.7" r="4.2" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+  <text x="369.7" y="255.7" font-size="10" fill="#0f172a">+1.21 [+1.04, +1.38]</text>
+  <text x="217" y="297.1" font-size="11" text-anchor="end">RFX - CARROT-kNN (Holm p=0.88)</text>
+  <line x1="302.3" y1="293.1" x2="317.2" y2="293.1" stroke="#7c3aed" stroke-width="2.6"/>
+  <line x1="302.3" y1="288.1" x2="302.3" y2="298.1" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="317.2" y1="288.1" x2="317.2" y2="298.1" stroke="#7c3aed" stroke-width="2"/>
+  <circle cx="309.8" cy="293.1" r="4.2" fill="#7c3aed" stroke="#fff" stroke-width="1"/>
+  <text x="323.2" y="297.1" font-size="10" fill="#0f172a">-0.13 [-0.34, +0.08]</text>
+  <text x="217" y="338.6" font-size="11" text-anchor="end">RFX - Task-Family LP (uses label)</text>
+  <line x1="255.7" y1="334.6" x2="267.4" y2="334.6" stroke="#dc2626" stroke-width="2.6"/>
+  <line x1="255.7" y1="329.6" x2="255.7" y2="339.6" stroke="#dc2626" stroke-width="2"/>
+  <line x1="267.4" y1="329.6" x2="267.4" y2="339.6" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="261.5" cy="334.6" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+  <text x="273.4" y="338.6" font-size="10" fill="#0f172a">-1.48 [-1.64, -1.31]</text>
+  <text x="710" y="76" font-size="13" font-weight="700">Macro Accuracy Contrast (percentage points)</text>
+  <rect x="710" y="86" width="250" height="290" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="743.3" y1="86" x2="743.3" y2="376" stroke="#e2e8f0"/>
+  <text x="743.3" y="394" font-size="11" text-anchor="middle" fill="#64748b">-4</text>
+  <line x1="810.0" y1="86" x2="810.0" y2="376" stroke="#e2e8f0"/>
+  <text x="810.0" y="394" font-size="11" text-anchor="middle" fill="#64748b">-2</text>
+  <line x1="876.7" y1="86" x2="876.7" y2="376" stroke="#e2e8f0"/>
+  <text x="876.7" y="394" font-size="11" text-anchor="middle" fill="#64748b">+0</text>
+  <line x1="943.3" y1="86" x2="943.3" y2="376" stroke="#e2e8f0"/>
+  <text x="943.3" y="394" font-size="11" text-anchor="middle" fill="#64748b">+2</text>
+  <line x1="876.7" y1="86" x2="876.7" y2="376" stroke="#475569" stroke-width="1.4"/>
+  <line x1="776.7" y1="86" x2="776.7" y2="376" stroke="#dc2626" stroke-dasharray="5,3" stroke-width="1.5"/>
+  <text x="780.7" y="100" font-size="10" fill="#dc2626">-3 pt margin</text>
+  <text x="702" y="131.4" font-size="11" text-anchor="end">RFX - Mixture (Primary, all)</text>
+  <line x1="792.5" y1="127.4" x2="918.4" y2="127.4" stroke="#2563eb" stroke-width="2.6"/>
+  <line x1="792.5" y1="122.4" x2="792.5" y2="132.4" stroke="#2563eb" stroke-width="2"/>
+  <line x1="918.4" y1="122.4" x2="918.4" y2="132.4" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="853.9" cy="127.4" r="4.2" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+  <text x="924.4" y="131.4" font-size="10" fill="#0f172a">-0.68 [-2.52, +1.25]</text>
+  <text x="702" y="172.9" font-size="11" text-anchor="end">RFX - Mixture (non-overlap, FAILS)</text>
+  <line x1="770.6" y1="168.9" x2="906.9" y2="168.9" stroke="#dc2626" stroke-width="2.6"/>
+  <line x1="770.6" y1="163.9" x2="770.6" y2="173.9" stroke="#dc2626" stroke-width="2"/>
+  <line x1="906.9" y1="163.9" x2="906.9" y2="173.9" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="838.9" cy="168.9" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+  <text x="912.9" y="172.9" font-size="10" fill="#0f172a">-1.13 [-3.18, +0.91]</text>
+  <text x="702" y="214.3" font-size="11" text-anchor="end">RFX - Mixture (no near-dup, FAILS)</text>
+  <line x1="766.3" y1="210.3" x2="895.3" y2="210.3" stroke="#dc2626" stroke-width="2.6"/>
+  <line x1="766.3" y1="205.3" x2="766.3" y2="215.3" stroke="#dc2626" stroke-width="2"/>
+  <line x1="895.3" y1="205.3" x2="895.3" y2="215.3" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="830.7" cy="210.3" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+  <text x="901.3" y="214.3" font-size="10" fill="#0f172a">-1.38 [-3.31, +0.56]</text>
+  <text x="702" y="255.7" font-size="11" text-anchor="end">Always gpt-4o-mini - Mixture (RA-39)</text>
+  <line x1="760.5" y1="251.7" x2="880.9" y2="251.7" stroke="#64748b" stroke-width="2.6"/>
+  <line x1="760.5" y1="246.7" x2="760.5" y2="256.7" stroke="#64748b" stroke-width="2"/>
+  <line x1="880.9" y1="246.7" x2="880.9" y2="256.7" stroke="#64748b" stroke-width="2"/>
+  <circle cx="819.3" cy="251.7" r="4.2" fill="#64748b" stroke="#fff" stroke-width="1"/>
+  <text x="886.9" y="255.7" font-size="10" fill="#0f172a">-1.72 [-3.48, +0.13]</text>
+  <text x="702" y="297.1" font-size="11" text-anchor="end">RFX - Avengers-Pro (AvP higher)</text>
+  <line x1="758.2" y1="293.1" x2="868.2" y2="293.1" stroke="#ea580c" stroke-width="2.6"/>
+  <line x1="758.2" y1="288.1" x2="758.2" y2="298.1" stroke="#ea580c" stroke-width="2"/>
+  <line x1="868.2" y1="288.1" x2="868.2" y2="298.1" stroke="#ea580c" stroke-width="2"/>
+  <circle cx="813.4" cy="293.1" r="4.2" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+  <text x="874.2" y="297.1" font-size="10" fill="#0f172a">-1.90 [-3.55, -0.25]</text>
+  <text x="702" y="338.6" font-size="11" text-anchor="end">RFX - gpt-4o ref (FAILS 3-pt)</text>
+  <line x1="729.7" y1="334.6" x2="915.5" y2="334.6" stroke="#dc2626" stroke-width="2.6"/>
+  <line x1="729.7" y1="329.6" x2="729.7" y2="339.6" stroke="#dc2626" stroke-width="2"/>
+  <line x1="915.5" y1="329.6" x2="915.5" y2="339.6" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="823.7" cy="334.6" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+  <text x="921.5" y="338.6" font-size="10" fill="#0f172a">-1.59 [-4.41, +1.16]</text>
+  <text x="350" y="418" font-size="11" text-anchor="middle" fill="#64748b">Cost save difference vs. gpt-4o (pt; &gt;0 favors first method)</text>
+  <text x="835" y="418" font-size="11" text-anchor="middle" fill="#64748b">Macro accuracy difference (pt; CI lower bound &gt; -3 pt passes)</text>
+</svg>
