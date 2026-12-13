@@ -73,7 +73,7 @@ Exact commits, hashes, and CI run links for `v0.3.0` are recorded in [RELEASE_CH
 
 ## Quick Install & Reproduce (`v0.3.0`)
 
-Requires Python 3.12 and [uv](https://docs.astral.sh/uv/). PowerShell commands below (on Linux/macOS activate `.venv/bin` instead):
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/). PowerShell commands below (on Linux/macOS omit `-r requirements-windows-py312.txt` and activate `.venv/bin` instead; see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)):
 
 ~~~powershell
 uv venv --python 3.12

@@ -51,7 +51,7 @@ flowchart TB
 Auditing all **161,520 raw records** in LLMRouterBench's 13-model performance-cost setting (`ynulihao/LLMRouterBench` @ `811df08b`, `bench-release.tar.gz` SHA-256 `b79f8cde...c8f1`) revealed that `BaselineDataLoader` and `AvengersProAdaptor` collapse distinct states into `(score=0, cost=0)`:
 * **1,574 API execution failures** (`1,251` on `qwen3-235b-a22b-thinking-2507`; `hle` 920, `livecodebench` 216, `mmlupro` 194).
 * **504 graded responses with unlogged `$0` cost** (`499` on `gpt-5` in `hle`, mean `7,898` / median `5,106` completion tokens, mean score `0.2645`). On seed-42 test (`n = 3,738`), `gpt-5` has `151` zero-cost rows: `39` graded correct plus `112` with `(score=0, cost=0)`, of which `108` are graded-incorrect HLE answers with real token usage and `4` are empty/zero-usage rows (correcting Round 2's earlier filled-row attribution).
-* **112 empty responses**, **47 zero-usage rows**, **304 adaptor-filled absent cells** (`278` `gpt-5-chat` on `tau2` plus `26` from two prompt-text mismatches), and missing `encoding="utf-8"` in `baselines/data_loader.py` (silently skipping 3 datasets under Windows `cp1252`).
+* **112 empty responses**, **47 zero-usage rows**, **304 adaptor-filled absent cells** (`278` `gpt-5-chat` on `tau2` plus `26` from two prompt-text mismatches), and missing `encoding="utf-8"` in `baselines/data_loader.py` (skipping 3 datasets after logging a warning under Windows `cp1252`).
 
 ![Missing-Outcome Sensitivity and Equal-Budget Development Comparison](figures/fig4_missing_outcomes_and_fairness.svg)
 
